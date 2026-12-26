@@ -3,7 +3,13 @@
 // Independent read-backs from fixed public gateways (Swarm, Arweave) + strictly validated Filecoin retrieval_url.
 // Verdict: any mismatch → 'disputed'; else count verified → 3 'three agree' · 2 'two agree' · 1 'one verified' · 0 'none verified'.
 import { jcs, sha256Hex, verifyEd25519Hex, parseEd25519Pub, SLUG_RE } from './shared.mjs';
-import { getFamily, updateFamily, rateLimit } from './kv.mjs';
+// ./kv.mjs (L2) is loaded lazily ONLY inside handleSeal so pure sealMessage is importable in Node
+// before L2's kv.mjs is merged. Wrangler/esbuild bundles the literal dynamic import into one Worker script.
+let kvModulePromise = null;
+function loadKv() {
+  if (!kvModulePromise) kvModulePromise = import('./kv.mjs');
+  return kvModulePromise;
+}
 
 export const SIDE_LABELS = Object.freeze({
   swarm: 'Swarm · free tier shared stamp (~25 h rent, alpha)',
@@ -197,6 +203,8 @@ export async function handleSeal(request, env, ctx, url) {
 
   const slug = m[1];
   if (!SLUG_RE.test(slug)) return json({ ok: false, error: 'bad_slug', message: 'Invalid family web name.' }, 400);
+
+  const { getFamily, updateFamily, rateLimit } = await loadKv();
 
   try {
     if (method === 'GET') {

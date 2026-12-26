@@ -80,11 +80,10 @@ export function createArweaveStorage({
     try {
       // Unauthenticated read-only GET (no private key needed, no payment headers).
       const u = turboFactory.unauthenticated();
-      if (typeof u.getFreeStatus === 'function') {
-        if (address) return await u.getFreeStatus(address);
-      }
-      const c = getClient();
-      return await c.getFreeStatus(address || undefined);
+      if (address) return await u.getFreeStatus(address);
+      if (turboClient) return await turboClient.getFreeStatus();
+      if (privateKey) return await getClient().getFreeStatus();
+      return { error: 'signer_address_missing' };
     } catch (e) {
       return { error: safeErrCode(e) };
     }

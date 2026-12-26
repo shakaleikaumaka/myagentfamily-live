@@ -836,3 +836,70 @@ test('Filecoin adapter: chain 314 refused unconditionally, deposit cap ≤2 tUSD
   assert.equal(rDl.readback_method, 'synapse-download');
   assert.deepEqual(rDl.gateways_ok, []);
 });
+
+// ---------------------------------------------------------------------------
+// scripts/triangle-proof.mjs — offline dry-run & safety flags
+// ---------------------------------------------------------------------------
+test('triangle-proof: tester capsule roundtrip, verdict rules, secret scrub guard, CLI arg parsing', async () => {
+  const tp = await import('../scripts/triangle-proof.mjs');
+  const cap = await tp.buildTesterCapsule();
+  assert.equal(cap.restoreOk, true);
+  assert.ok(cap.packBytes.length < 100_000);
+  assert.match(cap.capsuleSha256, /^[0-9a-f]{64}$/);
+
+  assert.equal(tp.computeVerdict({ swarm: { status: 'verified', verified: true }, filecoin: { status: 'verified', verified: true }, arweave: { status: 'verified', verified: true } }), 'three agree');
+  assert.equal(tp.computeVerdict({ swarm: { status: 'verified', verified: true }, filecoin: { status: 'not_yet_visible', verified: false }, arweave: { status: 'verified', verified: true } }), 'two agree');
+  assert.equal(tp.computeVerdict({ swarm: { status: 'verified', verified: true }, filecoin: { status: 'not_enabled' }, arweave: { status: 'not_enabled' } }), 'one verified');
+  assert.equal(tp.computeVerdict({}), 'none verified');
+  assert.equal(tp.computeVerdict({ swarm: { status: 'verified', verified: true }, arweave: { status: 'mismatch', verified: false } }), 'disputed');
+
+  assert.throws(() => tp.assertNoSecrets('{"x":"' + 'deadbeef'.repeat(8) + '"}', ['deadbeef'.repeat(8)]), /secret_scrub_guard/);
+  assert.equal(tp.assertNoSecrets('{"public":"ok"}', ['deadbeef'.repeat(8)]), true);
+
+  const d = tp.parseTriangleArgs([]);
+  assert.equal(d.dryRun, true);
+  assert.equal(d.live, false);
+  assert.equal(d.yesSwarm, false);
+  assert.equal(d.yesFilecoinCalib, false);
+  assert.equal(d.yesArweaveLock, false);
+
+  // Secret-shaped argv refused without echoing secret
+  assert.throws(() => tp.parseTriangleArgs(['--private-key', '11'.repeat(32)]), /never|refused|keys/i);
+
+  // Offline dry-run via injected fetchImpl + fake turboFactory + empty temp vaultDir — ZERO uploads, exitCode 0
+  const tmpV = mkdtempSync(join(tmpdir(), 'l8-vault-empty-'));
+  writeFileSync(join(tmpV, 'ADDRESSES.json'), JSON.stringify({ turboArweaveSigner: '0x1111111111111111111111111111111111111111' }));
+  try {
+    const fetchMethods = [];
+    const fakeFetch = async (url, init = {}) => {
+      fetchMethods.push((init.method || 'GET').toUpperCase());
+      const u = String(url);
+      if (u.includes('provenance-gateway.datafund.io/api/v1/pricing')) {
+        return new Response(JSON.stringify({ x402_enabled: true, currency: 'USDC', network: 'base', free_tier: { enabled: true, header: 'X-Payment-Mode: free' } }), { status: 200 });
+      }
+      return new Response('offline-test-no-rpc', { status: 503 });
+    };
+    const fakeTurboFactory = { unauthenticated: () => ({ getFreeStatus: async () => ({ bytesRemaining: 10485760 }) }), authenticated: () => { throw new Error('must never authenticate in dry-run'); } };
+    const r = await tp.main({ argv: ['--dry-run'], fetchImpl: fakeFetch, turboFactory: fakeTurboFactory, vaultDir: tmpV, writeOutputs: false, log: () => {} });
+    assert.equal(r.exitCode, 0);
+    assert.equal(r.summary.dry_run, true);
+    assert.equal(r.summary.uploads_performed, 0);
+    assert.equal(r.summary.payments_signed, 0);
+    assert.deepEqual(Object.keys(r.summary.ready), ['swarm', 'filecoin', 'arweave']);
+    assert.equal(r.summary.ready.swarm, true);
+    assert.equal(r.summary.ready.arweave, true);
+    assert.equal(r.summary.ready.filecoin, false);
+    assert.ok(r.summary.blockers.some((b) => b.includes('filecoin calibration needs tFIL + tUSDFC from faucet')));
+    assert.ok(fetchMethods.every((m) => m === 'GET'), 'dry-run issued ONLY GET requests (zero POSTs/uploads)');
+
+    // --live --yes-arweave-lock WITHOUT OHANA_ARWEAVE_YES=1 must NOT upload Arweave
+    const rAr = await tp.main({
+      argv: ['--live', '--yes-arweave-lock'], fetchImpl: fakeFetch, turboFactory: fakeTurboFactory, vaultDir: tmpV, writeOutputs: false, env: {}, log: () => {},
+    });
+    assert.equal(rAr.exitCode, 0);
+    assert.equal(rAr.summary.readbacks.arweave.status, 'refused');
+    assert.equal(rAr.summary.readbacks.arweave.error, 'arweave_env_yes_required');
+    assert.equal(rAr.summary.sides.arweave, null);
+    assert.equal(rAr.summary.consent_proofs.arweave, null);
+  } finally { rmSync(tmpV, { recursive: true, force: true }); }
+});
