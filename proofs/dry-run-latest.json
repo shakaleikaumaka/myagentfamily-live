@@ -1,0 +1,174 @@
+{
+  "dry_run": true,
+  "ran_at_utc": "2026-12-26T04:50:30.622Z",
+  "in_window": true,
+  "proof_spec": "myagentfamily-triangle-proof/1",
+  "capsule_sha256": "50d0702b54654ee6a26508ebb3faffeec060a9d96f3d0db486e9ad41ac6b1d43",
+  "pack_bytes": 2042,
+  "capsule_file_count": 4,
+  "pack_under_100k_for_turbo_free": true,
+  "capsule_restore_selfcheck": true,
+  "capsule_signer_pub_b64u": "tMtRmSmm3nf-0T_M9fKegqTz39Vf-23gUc-pw7T2OP0",
+  "side_labels": {
+    "swarm": "Swarm · free tier shared stamp (~25 h rent, alpha)",
+    "filecoin": "Filecoin · calibration testnet",
+    "arweave": "Arweave · mainnet, permanent & locked"
+  },
+  "consent_gates_local": {
+    "swarm": {
+      "ok": true,
+      "record": {
+        "consent": "ohana-swarm-consent/0.1",
+        "scope": "swarm-public-copy",
+        "agent_ref": "triangle-house-tester",
+        "artist_choice": "public",
+        "no_takedown_ack": true,
+        "owner_pub": "TOl6v5amKRfSC5F5KyAhmaDlNyrdXlyzbwdUHS5Gh8c",
+        "ts": "2026-12-26T04:50:30.623Z",
+        "sig": "mbDEyO7tN5_NdU_6gj_wxberPukGxa7i5tPqJA-dhKbtsVsgYpOHvJK3pmr6cS--pcSKXj0G188Fz6v86v90BQ"
+      }
+    },
+    "filecoin": {
+      "ok": true,
+      "record": {
+        "consent": "ohana-filecoin-consent/0.1",
+        "scope": "filecoin-network-copy",
+        "network": "filecoin",
+        "chain": "calibration",
+        "agent_ref": "triangle-house-tester",
+        "choice": "ciphertext-copy",
+        "owner_pub": "TOl6v5amKRfSC5F5KyAhmaDlNyrdXlyzbwdUHS5Gh8c",
+        "ts": "2026-12-26T04:50:30.624Z",
+        "sig": "rdFd24TQKY-h8c-1XXQpG0fNnwOdqyPcijDEjGlxBEiuqSLGt0YBrucHo9VCHOvm7zjXgfCGz-ChDYTjzMpIAw"
+      }
+    },
+    "arweave_local_selftest_only": {
+      "ok": true,
+      "note": "Local signature-gate self-test on throwaway key — NOT Shaka’s human tap approval for Arweave."
+    }
+  },
+  "ready": {
+    "swarm": true,
+    "filecoin": false,
+    "arweave": true
+  },
+  "ready_note": "ready = transport + free/testnet funds availability. Upload permissions are separate and NEVER granted by dry-run.",
+  "read_only_checks": {
+    "swarm_pricing": {
+      "reachable": true,
+      "status": 200,
+      "free_tier_enabled": true,
+      "free_tier": {
+        "enabled": true,
+        "header": "X-Payment-Mode: free"
+      },
+      "x402_enabled": true,
+      "network": "base",
+      "currency": "USDC",
+      "stamp_quote_usd_paid_only": 0.013878
+    },
+    "turbo_get_free_status": {
+      "signer_address": "0xcc8fdf8b2a13387b45275876feb1a810e4fcb2a1",
+      "result": {
+        "bytesRemaining": 10485760
+      }
+    },
+    "filecoin_check_only": {
+      "ok": true,
+      "chain_id": 314159,
+      "network": "calibration",
+      "label": "Filecoin · calibration testnet",
+      "wallet_address": "0x828DAce2edC701748ec26b7565F2101f7AEC3019",
+      "tFIL_balance": "0",
+      "tUSDFC_balance": "0",
+      "tFIL_wei": "0",
+      "tUSDFC_wei": "0",
+      "filecoin_pay": {
+        "funds": "0",
+        "available_funds": "0",
+        "debt": "0",
+        "runway_days": "unbounded (nothing is being paid for yet)",
+        "raw": {
+          "funds": "0",
+          "availableFunds": "0",
+          "debt": "0",
+          "lockupRatePerEpoch": "0",
+          "lockupRatePerMonth": "0",
+          "totalLockup": "0",
+          "totalFixedLockup": "0",
+          "totalRateBasedLockup": "0",
+          "runwayInEpochs": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "fundedUntilEpoch": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "fundedUntil": null,
+          "grossCoverageInEpochs": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "epoch": "4364473"
+        }
+      },
+      "service_approval": {
+        "isApproved": false,
+        "raw": {
+          "isApproved": false,
+          "rateAllowance": "0",
+          "lockupAllowance": "0",
+          "rateUsage": "0",
+          "lockupUsage": "0",
+          "maxLockupPeriod": "0"
+        }
+      },
+      "upload_costs": {
+        "ready": false,
+        "deposit_needed_tusdfc": "0.6200000046905792",
+        "needs_fwss_max_approval": true,
+        "raw": {
+          "rates": {
+            "perEpoch": "1388888943178",
+            "perMonth": "120000004690718924"
+          },
+          "fees": {
+            "createDataSetFee": "25000000000000000",
+            "addPiecesFee": "11000000000000000",
+            "total": "36000000000000000"
+          },
+          "lockups": {
+            "rateDeltaPerEpoch": "1388888943178",
+            "lifecycleLockup": "500000000000000000",
+            "reserveReplenishment": "0",
+            "streamingLockup": "120000004690579200",
+            "cdnLockup": "0",
+            "cacheMissLockup": "0",
+            "total": "620000004690579200"
+          },
+          "depositNeeded": "620000004690579200",
+          "needsFwssMaxApproval": true,
+          "ready": false,
+          "account": {
+            "availableFunds": "0",
+            "debt": "0",
+            "runwayInEpochs": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+          }
+        }
+      },
+      "piece_sizes_checked": [
+        2042
+      ],
+      "ready_for_upload": false,
+      "blockers": [
+        "filecoin calibration needs tFIL for gas from faucet (https://forest-explorer.chainsafe.dev/funds.html)",
+        "filecoin calibration needs tUSDFC for storage from faucet (https://forest-explorer.chainsafe.dev/faucet/calibnet_usdfc)",
+        "filecoin storage prepare (deposit ≤ 2 tUSDFC + operator approval into Filecoin Pay) required after faucet funding"
+      ],
+      "read_errors": {},
+      "signed_anything": false,
+      "checked_at": "2026-12-26T04:50:32.190Z"
+    }
+  },
+  "uploads_performed": 0,
+  "payments_signed": 0,
+  "blockers": [
+    "Arweave tap requires Shaka explicit yes: --live --yes-arweave-lock AND OHANA_ARWEAVE_YES=1 (permanent locked ciphertext; never done in dry-run)",
+    "filecoin calibration needs tFIL + tUSDFC from faucet (wallet 0x828DAce2edC701748ec26b7565F2101f7AEC3019)",
+    "filecoin calibration needs tFIL for gas from faucet (https://forest-explorer.chainsafe.dev/funds.html)",
+    "filecoin calibration needs tUSDFC for storage from faucet (https://forest-explorer.chainsafe.dev/faucet/calibnet_usdfc)",
+    "filecoin storage prepare (deposit ≤ 2 tUSDFC + operator approval into Filecoin Pay) required after faucet funding"
+  ]
+}
