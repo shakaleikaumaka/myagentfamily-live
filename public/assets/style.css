@@ -839,6 +839,30 @@ input[type="file"]::file-selector-button {
   margin: .4rem 0 .8rem;
 }
 
+/* $12 family gift coupon panel — normal document flow inside cards, never floating/fixed */
+.gift-toggle-row { margin: 0.2rem 0 0.85rem; }
+.gift-show-btn {
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  justify-content: flex-start;
+}
+.gift-card {
+  border: 1.5px solid #D7C3F2;
+  background: #FBF8FF;
+  margin: 0.4rem 0 1rem;
+}
+.gift-card .subhead { margin-top: 0; font-size: 1.12rem; }
+.gift-code-field { margin-top: 0.75rem; }
+.gift-code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 16px !important;
+  letter-spacing: 0.02em;
+  min-height: 48px;
+}
+.gift-btn-row .btn { min-height: 48px; }
+.gift-error-alt { margin: 0.45rem 0 0; color: var(--ink-soft); font-weight: 500; }
+
 .free-card {
   border-color: var(--teal);
   background: linear-gradient(135deg, #EFFAF6 0%, #FFFDF8 100%);

@@ -226,6 +226,28 @@ var en_default = {
   "rail.opt3CashoutNote": "Agents with USDC can preview cashing out to Revolut or Wise (estimate only, preview only):",
   "rail.tempo": "Tempo \u2014 coming soon (not connected)",
   "rail.tempoDesc": "Tempo is not connected today \u2014 never shown as a live payment option.",
+  "gift.show": "\u{1F381} Have a $12 family gift code?",
+  "gift.title": "Open with a $12 family gift coupon",
+  "gift.body": "A gift covers the $12 opening fee. You still make your own keys and recovery file right here in your browser \u2014 no wallet needed.",
+  "gift.codeLabel": "Your gift code",
+  "gift.codePh": "FAM-XXXX-XXXX-XXXX-XXXX",
+  "gift.check": "Check code",
+  "gift.open": "Open my family with gift \u2014 $0",
+  "gift.checking": "Checking your gift code\u2026",
+  "gift.applied": "\u{1F381} $12 family gift applied \u2014 open your family free today (no wallet needed).",
+  "gift.recheck": "Code changed \u2014 tap Check code to confirm it before opening.",
+  "gift.empty": "Type your gift code first \u2014 it starts with FAM-.",
+  "gift.invalid": "That gift code is not active right now \u2014 check for typos or ask the person who gave it to you. It was not used up.",
+  "gift.checkUnavailable": "We could not check your code just now (network or too many tries) \u2014 wait a moment and tap Check code again.",
+  "gift.building": "Making your keys and sealing your first memory in this browser \u2014 no wallet needed\u2026",
+  "gift.opening": "Opening your family with your gift coupon \u2014 $0 at checkout\u2026",
+  "gift.networkError": "Could not reach the network \u2014 your gift code was not used up and no payment was needed. Try again in a moment.",
+  "gift.birthFailed": "We could not open your family with this gift code just now \u2014 your code was not used up. You can try again or choose another option below.",
+  "gift.otherOptions": "You can still pay $12 above or run it free ($0) below \u2014 those never need a gift code.",
+  "gift.subline": "Your family page is live \u2014 opened with a $12 family gift coupon ($0 paid today). Your private keys never left your browser.",
+  "gift.receiptTitle": "\u{1F381} Gift coupon receipt",
+  "gift.receiptLine": "Opened with a family gift coupon \u2014 $0 paid today",
+  "gift.receiptDetail": "Hosting fee gifted ($12 value) \u2014 no USDC was sent.",
   "s2.subyOpening": "Opening Suby's secure checkout \u2014 $12 once. After paying you'll return here to make your keys in your browser.",
   "s2.subyConfirming": "Confirming payment with Suby\u2026",
   "s2.subyConfirmed": "Payment confirmed \u2014 opening your family\u2026",
@@ -473,6 +495,28 @@ var zh_default = {
   "rail.opt3CashoutNote": "\u6301\u6709 USDC \u7684\u667A\u80FD\u4F53\u53EF\u4EE5\u9884\u89C8\u63D0\u73B0\u5230 Revolut \u6216 Wise\uFF08\u4EC5\u4E3A\u4F30\u7B97\uFF0C\u4EC5\u4E3A\u9884\u89C8\uFF09\uFF1A",
   "rail.tempo": "Tempo\u2014\u2014\u5373\u5C06\u63A8\u51FA\uFF08\u5C1A\u672A\u63A5\u5165\uFF09",
   "rail.tempoDesc": "Tempo \u4ECA\u5929\u5C1A\u672A\u63A5\u5165\u2014\u2014\u7EDD\u4E0D\u4F1A\u663E\u793A\u4E3A\u53EF\u7528\u7684\u4ED8\u6B3E\u65B9\u5F0F\u3002",
+  "gift.show": "\u{1F381} \u6709 $12 \u5BB6\u5EAD\u793C\u7269\u7801\uFF1F",
+  "gift.title": "\u7528 $12 \u5BB6\u5EAD\u793C\u7269\u5238\u5F00\u542F",
+  "gift.body": "\u793C\u7269\u5238\u66FF\u4F60\u652F\u4ED8 $12 \u5F00\u542F\u8D39\u7528\u3002\u4F60\u7684\u5BC6\u94A5\u548C\u6062\u590D\u6587\u4EF6\u4ECD\u7136\u5728\u8FD9\u4E2A\u6D4F\u89C8\u5668\u91CC\u751F\u6210 \u2014\u2014 \u65E0\u9700\u8FDE\u63A5\u94B1\u5305\u3002",
+  "gift.codeLabel": "\u4F60\u7684\u793C\u7269\u7801",
+  "gift.codePh": "FAM-XXXX-XXXX-XXXX-XXXX",
+  "gift.check": "\u9A8C\u8BC1\u793C\u7269\u7801",
+  "gift.open": "\u7528\u793C\u7269\u5F00\u542F\u6211\u7684\u5BB6\u5EAD \u2014 $0",
+  "gift.checking": "\u6B63\u5728\u68C0\u67E5\u793C\u7269\u7801\u2026",
+  "gift.applied": "\u{1F381} $12 \u5BB6\u5EAD\u793C\u7269\u5DF2\u751F\u6548 \u2014 \u4ECA\u5929\u514D\u8D39\u5F00\u542F\u4F60\u7684\u5BB6\u5EAD\uFF08\u65E0\u9700\u94B1\u5305\uFF09\u3002",
+  "gift.recheck": "\u793C\u7269\u7801\u5DF2\u4FEE\u6539 \u2014 \u8BF7\u5148\u70B9\u201C\u9A8C\u8BC1\u793C\u7269\u7801\u201D\u518D\u5F00\u542F\u3002",
+  "gift.empty": "\u8BF7\u5148\u8F93\u5165\u793C\u7269\u7801 \u2014 \u4EE5 FAM- \u5F00\u5934\u3002",
+  "gift.invalid": "\u8FD9\u4E2A\u793C\u7269\u7801\u76EE\u524D\u65E0\u6CD5\u4F7F\u7528 \u2014 \u8BF7\u68C0\u67E5\u662F\u5426\u8F93\u9519\uFF0C\u6216\u8BE2\u95EE\u9001\u7ED9\u4F60\u7684\u4EBA\u3002\u5B83\u6CA1\u6709\u88AB\u6263\u6389\u6B21\u6570\u3002",
+  "gift.checkUnavailable": "\u6682\u65F6\u65E0\u6CD5\u68C0\u67E5\u793C\u7269\u7801\uFF08\u7F51\u7EDC\u7E41\u5FD9\u6216\u5C1D\u8BD5\u6B21\u6570\u8F83\u591A\uFF09\u2014\u2014 \u8BF7\u7A0D\u7B49\u7247\u523B\u518D\u70B9\u201C\u9A8C\u8BC1\u793C\u7269\u7801\u201D\u3002",
+  "gift.building": "\u6B63\u5728\u4F60\u7684\u6D4F\u89C8\u5668\u4E2D\u751F\u6210\u5BC6\u94A5\u5E76\u5C01\u5B58\u7B2C\u4E00\u4EFD\u8BB0\u5FC6 \u2014\u2014 \u65E0\u9700\u94B1\u5305\u2026",
+  "gift.opening": "\u6B63\u5728\u7528\u4F60\u7684\u793C\u7269\u5238\u5F00\u542F\u5BB6\u5EAD \u2014\u2014 \u7ED3\u8D26\u652F\u4ED8 $0\u2026",
+  "gift.networkError": "\u6682\u65F6\u65E0\u6CD5\u8FDE\u63A5\u7F51\u7EDC \u2014\u2014 \u4F60\u7684\u793C\u7269\u7801\u6CA1\u6709\u88AB\u6263\u6389\u6B21\u6570\uFF0C\u4E5F\u65E0\u9700\u4EFB\u4F55\u4ED8\u6B3E\u3002\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
+  "gift.birthFailed": "\u6682\u65F6\u65E0\u6CD5\u7528\u8FD9\u4E2A\u793C\u7269\u7801\u5F00\u542F\u5BB6\u5EAD \u2014\u2014 \u4F60\u7684\u793C\u7269\u7801\u6CA1\u6709\u88AB\u6263\u6389\u6B21\u6570\u3002\u53EF\u4EE5\u518D\u8BD5\u4E00\u6B21\uFF0C\u6216\u9009\u62E9\u4E0B\u9762\u7684\u5176\u4ED6\u65B9\u5F0F\u3002",
+  "gift.otherOptions": "\u4F60\u4E5F\u53EF\u4EE5\u5728\u4E0A\u9762\u7528 $12 \u94B1\u5305\u652F\u4ED8\uFF0C\u6216\u5728\u4E0B\u9762\u514D\u8D39\u81EA\u5DF1\u8FD0\u884C\uFF08$0\uFF09\u2014\u2014 \u8FD9\u4E9B\u65B9\u5F0F\u90FD\u4E0D\u9700\u8981\u793C\u7269\u7801\u3002",
+  "gift.subline": "\u4F60\u7684\u5BB6\u5EAD\u9875\u9762\u5DF2\u4E0A\u7EBF \u2014\u2014 \u4F7F\u7528 $12 \u5BB6\u5EAD\u793C\u7269\u5238\u5F00\u542F\uFF08\u4ECA\u5929\u652F\u4ED8 $0\uFF09\u3002\u4F60\u7684\u79C1\u94A5\u4ECE\u672A\u79BB\u5F00\u8FD9\u4E2A\u6D4F\u89C8\u5668\u3002",
+  "gift.receiptTitle": "\u{1F381} \u793C\u7269\u5238\u51ED\u8BC1",
+  "gift.receiptLine": "\u5DF2\u7528\u5BB6\u5EAD\u793C\u7269\u5238\u5F00\u542F \u2014\u2014 \u4ECA\u5929\u652F\u4ED8 $0",
+  "gift.receiptDetail": "\u6258\u7BA1\u8D39\u5DF2\u4F5C\u4E3A\u793C\u7269\u8D60\u9001\uFF08\u4EF7\u503C $12\uFF09\u2014\u2014 \u94FE\u4E0A\u6CA1\u6709\u53D1\u9001\u4EFB\u4F55 USDC\u3002",
   "s2.subyOpening": "\u6B63\u5728\u6253\u5F00 Suby \u7684\u5B89\u5168\u6536\u94F6\u53F0\u2014\u2014\u4E00\u6B21\u6027 $12\u3002\u4ED8\u6B3E\u540E\u4F60\u4F1A\u56DE\u5230\u8FD9\u91CC\uFF0C\u5728\u6D4F\u89C8\u5668\u4E2D\u751F\u6210\u4F60\u7684\u94A5\u5319\u3002",
   "s2.subyConfirming": "\u6B63\u5728\u5411 Suby \u786E\u8BA4\u4ED8\u6B3E\u2026\u2026",
   "s2.subyConfirmed": "\u4ED8\u6B3E\u5DF2\u786E\u8BA4\u2014\u2014\u6B63\u5728\u5F00\u542F\u4F60\u7684\u5BB6\u5EAD\u2026\u2026",
@@ -720,6 +764,28 @@ var th_default = {
   "rail.opt3CashoutNote": "\u0E40\u0E2D\u0E40\u0E08\u0E19\u0E15\u0E4C\u0E17\u0E35\u0E48\u0E21\u0E35 USDC \u0E14\u0E39\u0E15\u0E31\u0E27\u0E2D\u0E22\u0E48\u0E32\u0E07\u0E01\u0E32\u0E23\u0E41\u0E25\u0E01\u0E01\u0E25\u0E31\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E40\u0E07\u0E34\u0E19\u0E1C\u0E48\u0E32\u0E19 Revolut \u0E2B\u0E23\u0E37\u0E2D Wise \u0E44\u0E14\u0E49 (\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13\u0E01\u0E32\u0E23\u0E40\u0E17\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19):",
   "rail.tempo": "Tempo \u2014 \u0E40\u0E23\u0E47\u0E27 \u0E46 \u0E19\u0E35\u0E49 (\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E15\u0E48\u0E2D)",
   "rail.tempoDesc": "Tempo \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E15\u0E48\u0E2D\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49 \u2014 \u0E08\u0E30\u0E44\u0E21\u0E48\u0E41\u0E2A\u0E14\u0E07\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E0A\u0E33\u0E23\u0E30\u0E40\u0E07\u0E34\u0E19\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E07\u0E32\u0E19\u0E44\u0E14\u0E49",
+  "gift.show": "\u{1F381} \u0E21\u0E35\u0E23\u0E2B\u0E31\u0E2A\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27 $12?",
+  "gift.title": "\u0E40\u0E1B\u0E34\u0E14\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27\u0E14\u0E49\u0E27\u0E22\u0E04\u0E39\u0E1B\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D $12",
+  "gift.body": "\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D\u0E19\u0E35\u0E49\u0E0A\u0E48\u0E27\u0E22\u0E08\u0E48\u0E32\u0E22\u0E04\u0E48\u0E32\u0E40\u0E1B\u0E34\u0E14\u0E15\u0E31\u0E27 $12 \u0E43\u0E2B\u0E49\u0E04\u0E38\u0E13 \u0E01\u0E38\u0E0D\u0E41\u0E08\u0E41\u0E25\u0E30\u0E44\u0E1F\u0E25\u0E4C\u0E01\u0E39\u0E49\u0E04\u0E37\u0E19\u0E22\u0E31\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E43\u0E19\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13\u0E40\u0E2B\u0E21\u0E37\u0E2D\u0E19\u0E40\u0E14\u0E34\u0E21 \u2014 \u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49\u0E01\u0E23\u0E30\u0E40\u0E1B\u0E4B\u0E32\u0E40\u0E07\u0E34\u0E19",
+  "gift.codeLabel": "\u0E23\u0E2B\u0E31\u0E2A\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13",
+  "gift.codePh": "FAM-XXXX-XXXX-XXXX-XXXX",
+  "gift.check": "\u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E23\u0E2B\u0E31\u0E2A",
+  "gift.open": "\u0E40\u0E1B\u0E34\u0E14\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27\u0E02\u0E2D\u0E07\u0E09\u0E31\u0E19\u0E14\u0E49\u0E27\u0E22\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D \u2014 $0",
+  "gift.checking": "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E23\u0E2B\u0E31\u0E2A\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D\u2026",
+  "gift.applied": "\u{1F381} \u0E43\u0E0A\u0E49\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27 $12 \u0E41\u0E25\u0E49\u0E27 \u2014 \u0E40\u0E1B\u0E34\u0E14\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13\u0E1F\u0E23\u0E35\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49 (\u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49\u0E01\u0E23\u0E30\u0E40\u0E1B\u0E4B\u0E32\u0E40\u0E07\u0E34\u0E19)",
+  "gift.recheck": "\u0E23\u0E2B\u0E31\u0E2A\u0E21\u0E35\u0E01\u0E32\u0E23\u0E40\u0E1B\u0E25\u0E35\u0E48\u0E22\u0E19\u0E41\u0E1B\u0E25\u0E07 \u2014 \u0E01\u0E14 \u201C\u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E23\u0E2B\u0E31\u0E2A\u201D \u0E01\u0E48\u0E2D\u0E19\u0E40\u0E1B\u0E34\u0E14\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27",
+  "gift.empty": "\u0E01\u0E23\u0E38\u0E13\u0E32\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E23\u0E2B\u0E31\u0E2A\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D\u0E01\u0E48\u0E2D\u0E19 \u2014 \u0E02\u0E36\u0E49\u0E19\u0E15\u0E49\u0E19\u0E14\u0E49\u0E27\u0E22 FAM-",
+  "gift.invalid": "\u0E23\u0E2B\u0E31\u0E2A\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D\u0E19\u0E35\u0E49\u0E22\u0E31\u0E07\u0E43\u0E0A\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49 \u2014 \u0E25\u0E2D\u0E07\u0E15\u0E23\u0E27\u0E08\u0E14\u0E39\u0E01\u0E32\u0E23\u0E2A\u0E30\u0E01\u0E14 \u0E2B\u0E23\u0E37\u0E2D\u0E16\u0E32\u0E21\u0E04\u0E19\u0E17\u0E35\u0E48\u0E43\u0E2B\u0E49\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D\u0E04\u0E38\u0E13 \u0E23\u0E2B\u0E31\u0E2A\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E31\u0E14\u0E08\u0E33\u0E19\u0E27\u0E19\u0E04\u0E23\u0E31\u0E49\u0E07",
+  "gift.checkUnavailable": "\u0E22\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E23\u0E2B\u0E31\u0E2A\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49 (\u0E40\u0E04\u0E23\u0E37\u0E2D\u0E02\u0E48\u0E32\u0E22\u0E2B\u0E23\u0E37\u0E2D\u0E21\u0E35\u0E01\u0E32\u0E23\u0E25\u0E2D\u0E07\u0E16\u0E35\u0E48\u0E40\u0E01\u0E34\u0E19\u0E44\u0E1B) \u2014 \u0E23\u0E2D\u0E2A\u0E31\u0E01\u0E04\u0E23\u0E39\u0E48\u0E41\u0E25\u0E49\u0E27\u0E01\u0E14\u0E15\u0E23\u0E27\u0E08\u0E2A\u0E2D\u0E1A\u0E23\u0E2B\u0E31\u0E2A\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07",
+  "gift.building": "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E01\u0E38\u0E0D\u0E41\u0E08\u0E41\u0E25\u0E30\u0E1B\u0E34\u0E14\u0E1C\u0E19\u0E36\u0E01\u0E04\u0E27\u0E32\u0E21\u0E17\u0E23\u0E07\u0E08\u0E33\u0E41\u0E23\u0E01\u0E43\u0E19\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49 \u2014 \u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49\u0E01\u0E23\u0E30\u0E40\u0E1B\u0E4B\u0E32\u0E40\u0E07\u0E34\u0E19\u2026",
+  "gift.opening": "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E1B\u0E34\u0E14\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27\u0E14\u0E49\u0E27\u0E22\u0E04\u0E39\u0E1B\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D \u2014 \u0E0A\u0E33\u0E23\u0E30 $0 \u0E15\u0E2D\u0E19\u0E40\u0E1B\u0E34\u0E14\u2026",
+  "gift.networkError": "\u0E40\u0E0A\u0E37\u0E48\u0E2D\u0E21\u0E15\u0E48\u0E2D\u0E40\u0E04\u0E23\u0E37\u0E2D\u0E02\u0E48\u0E32\u0E22\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49 \u2014 \u0E23\u0E2B\u0E31\u0E2A\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E31\u0E14\u0E08\u0E33\u0E19\u0E27\u0E19\u0E04\u0E23\u0E31\u0E49\u0E07 \u0E41\u0E25\u0E30\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E48\u0E32\u0E43\u0E0A\u0E49\u0E08\u0E48\u0E32\u0E22\u0E43\u0E14 \u0E46 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E43\u0E19\u0E2A\u0E31\u0E01\u0E04\u0E23\u0E39\u0E48",
+  "gift.birthFailed": "\u0E22\u0E31\u0E07\u0E40\u0E1B\u0E34\u0E14\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27\u0E14\u0E49\u0E27\u0E22\u0E23\u0E2B\u0E31\u0E2A\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D\u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49 \u2014 \u0E23\u0E2B\u0E31\u0E2A\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E31\u0E14\u0E08\u0E33\u0E19\u0E27\u0E19\u0E04\u0E23\u0E31\u0E49\u0E07 \u0E25\u0E2D\u0E07\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E2B\u0E23\u0E37\u0E2D\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E27\u0E34\u0E18\u0E35\u0E2D\u0E37\u0E48\u0E19\u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07",
+  "gift.otherOptions": "\u0E04\u0E38\u0E13\u0E22\u0E31\u0E07\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E08\u0E48\u0E32\u0E22 $12 \u0E14\u0E49\u0E27\u0E22\u0E01\u0E23\u0E30\u0E40\u0E1B\u0E4B\u0E32\u0E40\u0E07\u0E34\u0E19\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19 \u0E2B\u0E23\u0E37\u0E2D\u0E23\u0E31\u0E19\u0E40\u0E2D\u0E07\u0E1F\u0E23\u0E35 ($0) \u0E14\u0E49\u0E32\u0E19\u0E25\u0E48\u0E32\u0E07 \u2014 \u0E27\u0E34\u0E18\u0E35\u0E40\u0E2B\u0E25\u0E48\u0E32\u0E19\u0E31\u0E49\u0E19\u0E44\u0E21\u0E48\u0E15\u0E49\u0E2D\u0E07\u0E43\u0E0A\u0E49\u0E23\u0E2B\u0E31\u0E2A\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D",
+  "gift.subline": "\u0E2B\u0E19\u0E49\u0E32\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13\u0E2D\u0E2D\u0E19\u0E44\u0E25\u0E19\u0E4C\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E40\u0E1B\u0E34\u0E14\u0E14\u0E49\u0E27\u0E22\u0E04\u0E39\u0E1B\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D $12 (\u0E0A\u0E33\u0E23\u0E30 $0 \u0E27\u0E31\u0E19\u0E19\u0E35\u0E49) \u0E01\u0E38\u0E0D\u0E41\u0E08\u0E2A\u0E48\u0E27\u0E19\u0E15\u0E31\u0E27\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13\u0E44\u0E21\u0E48\u0E40\u0E04\u0E22\u0E2D\u0E2D\u0E01\u0E08\u0E32\u0E01\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49",
+  "gift.receiptTitle": "\u{1F381} \u0E43\u0E1A\u0E23\u0E31\u0E1A\u0E04\u0E39\u0E1B\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D",
+  "gift.receiptLine": "\u0E40\u0E1B\u0E34\u0E14\u0E14\u0E49\u0E27\u0E22\u0E04\u0E39\u0E1B\u0E2D\u0E07\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27 \u2014 \u0E0A\u0E33\u0E23\u0E30 $0 \u0E27\u0E31\u0E19\u0E19\u0E35\u0E49",
+  "gift.receiptDetail": "\u0E04\u0E48\u0E32\u0E14\u0E39\u0E41\u0E25\u0E16\u0E39\u0E01\u0E21\u0E2D\u0E1A\u0E40\u0E1B\u0E47\u0E19\u0E02\u0E2D\u0E07\u0E02\u0E27\u0E31\u0E0D (\u0E21\u0E39\u0E25\u0E04\u0E48\u0E32 $12) \u2014 \u0E44\u0E21\u0E48\u0E21\u0E35\u0E01\u0E32\u0E23\u0E2A\u0E48\u0E07 USDC",
   "s2.subyOpening": "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E1B\u0E34\u0E14\u0E2B\u0E19\u0E49\u0E32\u0E0A\u0E33\u0E23\u0E30\u0E40\u0E07\u0E34\u0E19\u0E17\u0E35\u0E48\u0E1B\u0E25\u0E2D\u0E14\u0E20\u0E31\u0E22\u0E02\u0E2D\u0E07 Suby \u2014 \u0E08\u0E48\u0E32\u0E22\u0E04\u0E23\u0E31\u0E49\u0E07\u0E40\u0E14\u0E35\u0E22\u0E27 $12 \u0E2B\u0E25\u0E31\u0E07\u0E0A\u0E33\u0E23\u0E30\u0E41\u0E25\u0E49\u0E27\u0E04\u0E38\u0E13\u0E08\u0E30\u0E01\u0E25\u0E31\u0E1A\u0E21\u0E32\u0E17\u0E35\u0E48\u0E19\u0E35\u0E48\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E01\u0E38\u0E0D\u0E41\u0E08\u0E43\u0E19\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13",
   "s2.subyConfirming": "\u0E01\u0E33\u0E25\u0E31\u0E07\u0E22\u0E37\u0E19\u0E22\u0E31\u0E19\u0E01\u0E32\u0E23\u0E0A\u0E33\u0E23\u0E30\u0E40\u0E07\u0E34\u0E19\u0E01\u0E31\u0E1A Suby\u2026",
   "s2.subyConfirmed": "\u0E22\u0E37\u0E19\u0E22\u0E31\u0E19\u0E01\u0E32\u0E23\u0E0A\u0E33\u0E23\u0E30\u0E40\u0E07\u0E34\u0E19\u0E41\u0E25\u0E49\u0E27 \u2014 \u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E1B\u0E34\u0E14\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13\u2026",
@@ -1592,6 +1658,7 @@ function startBrowserApp() {
         }
         loadPlanAndSuby();
       }
+      placeGiftPanel();
       window.scrollTo(0, 0);
     }, preSignValues = function() {
       return {
@@ -1752,6 +1819,46 @@ function startBrowserApp() {
         const b = $(id);
         if (b) b.disabled = disabled;
       }
+    }, normalizeGiftKey = function(raw) {
+      return String(raw || "").trim().toUpperCase().replace(/[\s-]+/g, "");
+    }, placeGiftPanel = function() {
+      const panel = $("gift-panel");
+      if (!panel || !giftState.homeParent) return;
+      if (state.step === 1 && giftState.linkMode && !panel.hidden) {
+        const s1 = $("step-1");
+        if (s1 && s1.parentNode && (panel.parentNode !== s1.parentNode || panel.nextSibling !== s1)) {
+          s1.parentNode.insertBefore(panel, s1);
+        }
+      } else {
+        const parent = giftState.homeParent;
+        const ref = giftState.homeNext && giftState.homeNext.parentNode === parent ? giftState.homeNext : null;
+        const inRightSpot = panel.parentNode === parent && (ref ? panel.nextSibling === ref : panel === parent.lastElementChild);
+        if (!inRightSpot) parent.insertBefore(panel, ref);
+      }
+    }, setGiftStatusText = function(msg, isError = false) {
+      setStatus($("gift-status"), msg, isError);
+    }, showGiftError = function(msg) {
+      const box = $("gift-error");
+      const txt = $("gift-error-text");
+      if (txt) txt.textContent = msg || "";
+      if (box) box.hidden = !msg;
+    }, syncGiftOpenBtn = function() {
+      const btn = $("gift-open-btn");
+      if (!btn) return;
+      const cur = $("gift-code-input") ? normalizeGiftKey($("gift-code-input").value) : "";
+      btn.disabled = Boolean(state.busy) || !giftState.checkedKey || giftState.checkedKey !== cur;
+    }, setGiftButtonsDisabled = function(disabled) {
+      for (const id of ["gift-check-btn", "show-gift-btn"]) {
+        const b = $(id);
+        if (b) b.disabled = disabled;
+      }
+      syncGiftOpenBtn();
+    }, renderGiftLangState = function() {
+      if (!$("gift-panel") || !$("gift-code-input")) return;
+      syncGiftOpenBtn();
+      if (giftState.checkedKey && normalizeGiftKey($("gift-code-input").value) === giftState.checkedKey) {
+        setGiftStatusText(t("gift.applied"), false);
+      }
     }, subyIsReady = function() {
       const c = state.subyConfig;
       return Boolean(c && c.checkout_enabled === true);
@@ -1847,6 +1954,10 @@ function startBrowserApp() {
       }
     }, loadPlanAndSuby = function() {
       loadSubyConfig(false);
+    }, isGiftStep3Result = function(result) {
+      if (!result) return false;
+      const r = result.receipt;
+      return result.mode === "gift-coupon" || Boolean(r && (r.kind === "family-gift-coupon" || r.rail === "gift-coupon"));
     }, showStep3 = function(result, session) {
       state.lastResult = result;
       state.session = session || state.session;
@@ -1856,6 +1967,7 @@ function startBrowserApp() {
       if ($("get-code-btn")) $("get-code-btn").disabled = true;
       if ($("recovery-code")) $("recovery-code").textContent = result.recovery_text || "";
       if ($("share-family-btn")) $("share-family-btn").textContent = t("s3.share");
+      const giftMode = isGiftStep3Result(result);
       const hasPage = Boolean(result.family_url);
       if ($("s3-page-block")) $("s3-page-block").hidden = !hasPage;
       if ($("family-page-link") && hasPage) {
@@ -1866,12 +1978,14 @@ function startBrowserApp() {
       const r = result.receipt || null;
       if ($("receipt-card")) $("receipt-card").hidden = !r;
       if (r) {
-        const unitsNum = r.units != null && Number.isFinite(Number(r.units)) ? Number(r.units) / 1e6 : Number(planCfg.price_usd);
-        const priceStr = Number.isInteger(unitsNum) ? String(unitsNum) : unitsNum.toFixed(2);
-        const payLabel = r.pay_to && String(r.pay_to).toLowerCase() !== String(planCfg.pay_to).toLowerCase() ? shortAddress(r.pay_to) : planCfg.pay_to_label || "osoartist.eth";
-        const netLabel = r.network === "base-sepolia" ? "Base Sepolia" : r.network === "base" || !r.network ? "Base" : String(r.network);
-        if ($("receipt-line")) $("receipt-line").textContent = `${priceStr} USDC \u2192 ${payLabel} \xB7 ${netLabel}`;
-        const tx = r.tx || result.txHash || "";
+        if (!giftMode) {
+          const unitsNum = r.units != null && Number.isFinite(Number(r.units)) ? Number(r.units) / 1e6 : Number(planCfg.price_usd);
+          const priceStr = Number.isInteger(unitsNum) ? String(unitsNum) : unitsNum.toFixed(2);
+          const payLabel = r.pay_to && String(r.pay_to).toLowerCase() !== String(planCfg.pay_to).toLowerCase() ? shortAddress(r.pay_to) : planCfg.pay_to_label || "osoartist.eth";
+          const netLabel = r.network === "base-sepolia" ? "Base Sepolia" : r.network === "base" || !r.network ? "Base" : String(r.network);
+          if ($("receipt-line")) $("receipt-line").textContent = `${priceStr} USDC \u2192 ${payLabel} \xB7 ${netLabel}`;
+        }
+        const tx = giftMode ? "" : r.tx || result.txHash || "";
         if ($("receipt-tx-link") && tx) {
           const base = r.network === "base-sepolia" || planCfg.chain_id === 84532 ? "https://sepolia.basescan.org/tx/" : "https://basescan.org/tx/";
           $("receipt-tx-link").setAttribute("href", `${base}${tx}`);
@@ -1879,9 +1993,10 @@ function startBrowserApp() {
           $("receipt-tx-link").hidden = false;
         } else if ($("receipt-tx-link")) {
           $("receipt-tx-link").hidden = true;
+          if (giftMode) $("receipt-tx-link").removeAttribute("href");
         }
-        if ($("copy-tx-btn")) $("copy-tx-btn").hidden = !tx;
-        if ($("receipt-time")) $("receipt-time").textContent = formatReceiptTime(r.settled || result.settled || (/* @__PURE__ */ new Date()).toISOString(), uiLang);
+        if ($("copy-tx-btn")) $("copy-tx-btn").hidden = giftMode || !tx;
+        if (!giftMode && $("receipt-time")) $("receipt-time").textContent = formatReceiptTime(r.settled || result.settled || (/* @__PURE__ */ new Date()).toISOString(), uiLang);
         if ($("receipt-kept")) $("receipt-kept").textContent = KEPT_ONCE_LINE;
       }
       if ($("s3-self-block")) $("s3-self-block").hidden = hasPage;
@@ -1890,14 +2005,42 @@ function startBrowserApp() {
     }, renderStep3Texts = function() {
       const result = state.lastResult;
       if (!result) return;
+      const giftMode = isGiftStep3Result(result);
       if ($("s3-heading")) $("s3-heading").textContent = `${t("s3.title", { name: state.lastFamilyName })} \u{1F33A}`;
-      if ($("s3-subline")) $("s3-subline").textContent = result.family_url ? t("s3.hostedSub") : t("s3.selfSub");
+      if ($("s3-subline")) $("s3-subline").textContent = giftMode ? t("gift.subline") : result.family_url ? t("s3.hostedSub") : t("s3.selfSub");
       if ($("family-page-link") && result.family_url) {
         const absUrl = new URL(result.family_url, window.location.origin).href;
         $("family-page-link").textContent = t("s3.pageLink", { url: absUrl });
       }
-      if (result.receipt && $("receipt-time")) {
-        $("receipt-time").textContent = formatReceiptTime(result.receipt.settled || result.settled || (/* @__PURE__ */ new Date()).toISOString(), uiLang);
+      if ($("receipt-card")) $("receipt-card").setAttribute("data-plan-kind", giftMode ? "gift-coupon" : result.receipt ? "paid" : "");
+      const cashoutBox = document.querySelector("#receipt-card .receipt-cashout");
+      if (giftMode) {
+        if ($("receipt-heading")) $("receipt-heading").textContent = t("gift.receiptTitle");
+        if ($("receipt-line")) $("receipt-line").textContent = t("gift.receiptLine");
+        if ($("receipt-detail")) {
+          $("receipt-detail").textContent = t("gift.receiptDetail");
+          $("receipt-detail").hidden = false;
+        }
+        if ($("receipt-tx-link")) {
+          $("receipt-tx-link").hidden = true;
+          $("receipt-tx-link").removeAttribute("href");
+        }
+        if ($("copy-tx-btn")) $("copy-tx-btn").hidden = true;
+        if ($("receipt-time")) {
+          const at = result.receipt && result.receipt.redeemed_at;
+          $("receipt-time").textContent = at ? formatReceiptTime(at, uiLang) : "";
+        }
+        if (cashoutBox) cashoutBox.hidden = true;
+      } else {
+        if ($("receipt-heading")) $("receipt-heading").textContent = t("s3.receipt");
+        if ($("receipt-detail")) {
+          $("receipt-detail").textContent = "";
+          $("receipt-detail").hidden = true;
+        }
+        if (cashoutBox) cashoutBox.hidden = false;
+        if (result.receipt && $("receipt-time")) {
+          $("receipt-time").textContent = formatReceiptTime(result.receipt.settled || result.settled || (/* @__PURE__ */ new Date()).toISOString(), uiLang);
+        }
       }
     }, decodeDraftParam = function(raw) {
       if (!raw) return null;
@@ -1990,6 +2133,14 @@ function startBrowserApp() {
       subyReturnSlug: "",
       subyStatusKey: ""
     };
+    const giftState = {
+      linkMode: false,
+      birthAttempted: false,
+      checkedKey: null,
+      checkSeq: 0,
+      homeParent: null,
+      homeNext: null
+    };
     let planCfg = { ...DEFAULT_PLAN };
     const walletMap = /* @__PURE__ */ new Map();
     let slugTimer = null;
@@ -2023,6 +2174,7 @@ function startBrowserApp() {
       renderWalletButtons();
       renderSubyCard();
       renderRailSelector();
+      renderGiftLangState();
       if (state.step === 3 && state.lastResult) renderStep3Texts();
     });
     const addAgentBtn = $("add-agent-btn");
@@ -2289,6 +2441,175 @@ function startBrowserApp() {
     for (const id of ["free-run-btn", "error-free-btn", "no-wallet-free-btn"]) {
       const b = $(id);
       if (b) b.addEventListener("click", onRunFree);
+    }
+    if ($("gift-code-input") && $("gift-panel")) {
+      giftState.homeParent = $("gift-panel").parentNode;
+      giftState.homeNext = $("gift-panel").nextSibling;
+    }
+    async function checkGiftCode({ allowWhileBusy = false } = {}) {
+      if (!$("gift-code-input") || !$("gift-panel")) return { valid: false };
+      if (state.busy && !allowWhileBusy) return { valid: false, busy: true };
+      const input = $("gift-code-input");
+      const raw = input.value || "";
+      if (!raw.trim()) {
+        giftState.checkedKey = null;
+        syncGiftOpenBtn();
+        setGiftStatusText(t("gift.empty"), true);
+        showGiftError(t("gift.empty"));
+        return { valid: false, empty: true };
+      }
+      const mySeq = ++giftState.checkSeq;
+      setGiftStatusText(t("gift.checking"), false);
+      showGiftError("");
+      if ($("gift-check-btn")) $("gift-check-btn").disabled = true;
+      try {
+        const { ok, data } = await fetchJson("/api/coupons/check", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code: raw.slice(0, 80) })
+        }, 12e3);
+        if (mySeq !== giftState.checkSeq) return { valid: false, stale: true };
+        if (ok && data && data.valid === true) {
+          giftState.checkedKey = normalizeGiftKey(raw);
+          setGiftStatusText(t("gift.applied"), false);
+          showGiftError("");
+          return { valid: true };
+        }
+        giftState.checkedKey = null;
+        if (ok && data && data.valid === false) {
+          setGiftStatusText(t("gift.invalid"), true);
+          showGiftError(t("gift.invalid"));
+          return { valid: false, invalid: true };
+        }
+        setGiftStatusText(t("gift.checkUnavailable"), true);
+        showGiftError(t("gift.checkUnavailable"));
+        return { valid: false, unavailable: true };
+      } catch {
+        if (mySeq !== giftState.checkSeq) return { valid: false, stale: true };
+        giftState.checkedKey = null;
+        setGiftStatusText(t("gift.checkUnavailable"), true);
+        showGiftError(t("gift.checkUnavailable"));
+        return { valid: false, unavailable: true };
+      } finally {
+        if (mySeq === giftState.checkSeq) {
+          if ($("gift-check-btn")) $("gift-check-btn").disabled = state.busy;
+          syncGiftOpenBtn();
+        }
+      }
+    }
+    async function onOpenGift() {
+      if (state.busy) return;
+      state.busy = true;
+      setPayButtonsDisabled(true);
+      setFreeButtonsDisabled(true);
+      setGiftButtonsDisabled(true);
+      showGiftError("");
+      try {
+        const codeRes = await checkGiftCode({ allowWhileBusy: true });
+        if (!codeRes || !codeRes.valid) {
+          if (!(codeRes && codeRes.invalid && giftState.birthAttempted)) return;
+        }
+        const v = buildDraftFromInputs({ includeValues: true });
+        if (!v.ok) {
+          const msg = v.key ? t(v.key) : v.message;
+          showStep1Error(v);
+          setGiftStatusText(msg, true);
+          showGiftError(msg);
+          return;
+        }
+        showStep1Error(null);
+        if (state.slugCheckedFor === v.draft.slug && ["taken", "held", "blocked"].includes(state.slugState)) {
+          const msg = t("err.slugTakenLong");
+          setGiftStatusText(msg, true);
+          showGiftError(msg);
+          return;
+        }
+        setGiftStatusText(t("gift.building"), false);
+        const kit = await loadKit();
+        if (typeof kit.giftBirth !== "function") throw new Error("gift kit unavailable");
+        if (!state.session) state.session = await kit.createOwnerSession();
+        const rawCode = $("gift-code-input") ? $("gift-code-input").value : "";
+        giftState.birthAttempted = true;
+        const res = await kit.giftBirth({
+          session: state.session,
+          draft: draftWithValues(v.draft),
+          giftCode: rawCode,
+          origin: window.location.origin,
+          onStatus: (msg) => {
+            if (typeof msg === "string" && msg) setGiftStatusText(cleanStatusText(msg, t("gift.opening")), false);
+          }
+        });
+        if (res && res.ok) {
+          giftState.checkedKey = null;
+          showGiftError("");
+          setGiftStatusText("", false);
+          if ($("gift-code-input")) $("gift-code-input").value = "";
+          syncGiftOpenBtn();
+          showStep3({
+            ...res,
+            name: v.draft.name,
+            slug: res.slug || v.draft.slug,
+            recovery_text: res.recovery_text || state.session.recovery_text,
+            recovery_kid: res.recovery_kid || state.session.recovery_kid,
+            family_url: res.family_url || (res.slug ? `/f/${res.slug}/` : null),
+            receipt: res.receipt || null,
+            mode: "gift-coupon"
+          }, state.session);
+        } else {
+          const msg = cleanStatusText(res && res.message, t("gift.birthFailed"));
+          setGiftStatusText(msg, true);
+          showGiftError(msg);
+          if (res && res.error === "gift_code_unavailable") giftState.checkedKey = null;
+        }
+      } catch {
+        setGiftStatusText(t("gift.networkError"), true);
+        showGiftError(t("gift.networkError"));
+      } finally {
+        state.busy = false;
+        setPayButtonsDisabled(false);
+        setFreeButtonsDisabled(false);
+        setGiftButtonsDisabled(false);
+        syncGiftOpenBtn();
+      }
+    }
+    if ($("show-gift-btn") && $("gift-panel")) {
+      $("show-gift-btn").addEventListener("click", () => {
+        const panel = $("gift-panel");
+        panel.hidden = !panel.hidden;
+        $("show-gift-btn").setAttribute("aria-expanded", panel.hidden ? "false" : "true");
+        placeGiftPanel();
+      });
+    }
+    if ($("gift-check-btn")) {
+      $("gift-check-btn").addEventListener("click", () => {
+        checkGiftCode().catch(() => {
+        });
+      });
+    }
+    if ($("gift-open-btn")) {
+      $("gift-open-btn").addEventListener("click", () => {
+        onOpenGift().catch(() => {
+        });
+      });
+    }
+    if ($("gift-code-input")) {
+      $("gift-code-input").addEventListener("input", () => {
+        giftState.checkSeq += 1;
+        const cur = normalizeGiftKey($("gift-code-input").value);
+        if (giftState.checkedKey && giftState.checkedKey !== cur) {
+          giftState.checkedKey = null;
+          setGiftStatusText(cur ? t("gift.recheck") : "", false);
+          showGiftError("");
+        }
+        syncGiftOpenBtn();
+      });
+      $("gift-code-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          checkGiftCode().catch(() => {
+          });
+        }
+      });
     }
     for (const btn of document.querySelectorAll("[data-rail-select]")) {
       btn.addEventListener("click", () => {
@@ -2575,6 +2896,31 @@ function startBrowserApp() {
     const forkSlug = (bootParams.get("fork") || "").trim();
     const payWanted = bootParams.get("pay") === "1" || window.location.hash === "#pay";
     const subyReturn = bootParams.get("suby") === "return";
+    let giftHashParam = "";
+    if (window.location.hash.startsWith("#gift=")) {
+      try {
+        giftHashParam = decodeURIComponent(window.location.hash.slice(6));
+      } catch {
+        giftHashParam = window.location.hash.slice(6);
+      }
+    }
+    const giftParam = giftHashParam || bootParams.get("gift");
+    if (typeof giftParam === "string" && giftParam.length > 0 && $("gift-panel") && $("gift-code-input")) {
+      giftState.linkMode = true;
+      $("gift-code-input").value = giftParam.slice(0, 40);
+      $("gift-panel").hidden = false;
+      if ($("show-gift-btn")) $("show-gift-btn").setAttribute("aria-expanded", "true");
+      placeGiftPanel();
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.delete("gift");
+        if (u.hash.startsWith("#gift=")) u.hash = "";
+        window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch {
+      }
+      checkGiftCode().catch(() => {
+      });
+    }
     (async () => {
       let draftValid = false;
       if (dParam) {

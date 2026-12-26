@@ -569,7 +569,8 @@ function pubDraftOf(vDraft) {
 
 // After settle succeeds, add RECEIPT.json (and receipt + family_url on family.json) to the returned zip copy.
 // capsule_sha256 (hash of capsule-pack.bin) and door_sha256 (hash of kit.files) are unchanged — neither entry is touched.
-function withReceiptInZip(zipBytes, receipt, familyUrl) {
+// Optional serverFamily syncs plan_kind / plan from the server's saved record (used by gift coupons; omitted on paid rails).
+function withReceiptInZip(zipBytes, receipt, familyUrl, serverFamily = null) {
   if (!receipt || !zipBytes) return zipBytes;
   try {
     const u = unzipSync(zipBytes);
@@ -579,12 +580,110 @@ function withReceiptInZip(zipBytes, receipt, familyUrl) {
         const fam = JSON.parse(dec.decode(u['family.json']));
         fam.receipt = receipt;
         if (familyUrl) fam.family_url = familyUrl;
+        if (serverFamily && typeof serverFamily === 'object') {
+          if (typeof serverFamily.plan_kind === 'string' && serverFamily.plan_kind) fam.plan_kind = serverFamily.plan_kind;
+          if (serverFamily.plan && typeof serverFamily.plan === 'object') fam.plan = serverFamily.plan;
+        }
         u['family.json'] = enc.encode(JSON.stringify(fam, null, 2) + '\n');
       } catch { /* keep original family.json */ }
     }
     return zipSync(u, { level: 6 });
   } catch {
     return zipBytes;
+  }
+}
+
+// Open a hosted family with a $12 family gift coupon — NO wallet, NO USDC, NO signature popup.
+// Keys + capsule + zip are still built right here in the browser; private `values` seal into the local
+// capsule ONLY (POST body carries pubDraft WITHOUT values). Receipt returned by server is embedded in zip.
+export async function giftBirth({
+  session = null,
+  draft,
+  giftCode,
+  origin = defaultOrigin(),
+  onStatus = () => {},
+} = {}) {
+  const tell = statusFn(onStatus);
+  try {
+    if (typeof giftCode !== 'string' || !giftCode.trim() || giftCode.length > 80) {
+      return {
+        ok: false,
+        error: 'gift_code_unavailable',
+        message: 'Enter your gift code — it starts with FAM. Your code was not used up.',
+      };
+    }
+    const v = validateDraft(draft);
+    if (!v.ok) return { ok: false, error: v.error || 'bad_draft', message: v.message || 'Check your family details.' };
+    const vDraft = v.draft;
+    const pubDraft = pubDraftOf(vDraft); // strips values — private words NEVER sent to server
+
+    const activeSession = session && session._id && SESSIONS.has(session._id)
+      ? session
+      : await createOwnerSession();
+
+    const valuesText = (draft && typeof draft.values === 'string' && draft.values !== '')
+      ? draft.values
+      : (vDraft.values || '');
+
+    tell('Sealing your first memory in this browser — no wallet needed…');
+    let art;
+    try {
+      art = await buildFamilyArtifacts(activeSession, { draft: vDraft, values: valuesText, origin, planKind: 'gift-coupon' });
+    } catch {
+      return { ok: false, error: 'build_failed', message: 'Could not seal your memory in this browser — your gift code was not used. Check your values text and try again.' };
+    }
+
+    const body = {
+      rail: 'gift-coupon',
+      gift_code: giftCode.trim(),
+      draft: pubDraft,
+      owner_pub: activeSession.owner_pub,
+      recovery_kid: activeSession.recovery_kid,
+      capsule_sha256: art.capsule_sha256,
+      door_sha256: art.door_sha256,
+    };
+
+    tell('Opening your family with your gift coupon — $0 at checkout…');
+    const res = await postBirthJson(origin, body);
+    const data = res && res.data;
+    if (res && res.httpOk && data && data.ok === true) {
+      const slug = (typeof data.slug === 'string' && data.slug) || pubDraft.slug;
+      const familyUrl = data.family_url || (slug ? '/f/' + slug + '/' : null);
+      const receipt = data.receipt || (data.family && data.family.receipt) || null;
+      const serverFamily = data.family && typeof data.family === 'object'
+        ? data.family
+        : { plan_kind: 'gift-coupon' };
+      const zipBytes = withReceiptInZip(art.zipBytes, receipt, familyUrl, serverFamily);
+      return {
+        ok: true,
+        ...art,
+        zipBytes,
+        slug,
+        txHash: null,
+        receipt,
+        family_url: familyUrl,
+        family: data.family || null,
+        plan_kind: serverFamily.plan_kind || 'gift-coupon',
+        mode: 'gift-coupon',
+      };
+    }
+
+    const error = (data && typeof data.error === 'string' && data.error) || 'gift_birth_failed';
+    return {
+      ok: false,
+      error,
+      status: res ? res.status : 0,
+      message: safeServerMessage(
+        data && data.message,
+        'Gift coupon could not open your family right now — your gift code was not used up. Please try again.'
+      ),
+    };
+  } catch (e) {
+    return {
+      ok: false,
+      error: 'network',
+      message: 'Could not finish opening with your gift coupon — your code was not used up on purpose. Check your connection and try again.',
+    };
   }
 }
 
