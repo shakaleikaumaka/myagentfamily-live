@@ -1,0 +1,126 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Canonical, browser-safe helpers shared by the Worker, the browser client and tests. Zero dependencies, no node: imports.
+export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
+export const ROLES = Object.freeze(['door-steward', 'storyteller', 'helper', 'musician', 'guardian', 'teacher', 'voice', 'reviewer', 'keeper']);
+export const HOMES = Object.freeze(['muse', 'grok', 'claude', 'gemini', 'llama', 'deepseek', 'qwen', 'mistral', 'taurus', 'other']);
+// Reserved routes + brands + FAMILY SHIELD tokens (checked per hyphen-delimited token and as whole slug).
+export const BLOCKED_TOKENS = Object.freeze(new Set([
+  'api', 'f', 'new', 'claim', 'seal', 'takedown', 'admin', 'health', 'assets', 'i18n', 'humans', 'well-known', 'llms', 'openapi', 'plan',
+  'official', 'support', 'root', 'system', 'null', 'undefined',
+  '4seas', '4c', 'ethchiangmai', 'ethereum', 'metamask', 'peer', 'kleros', 'swarm', 'filecoin', 'arweave', 'storj', 'taurus', 'muse', 'grok',
+  'ham', 'hamagents', 'navpoint', 'kew', 'brent', 'blake', 'greg', 'jordan', 'jordanham', 'spector', 'mahalo'
+]));
+
+export function slugify(text) {
+  return String(text || '')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '').replace(/-{2,}/g, '-').slice(0, 32)
+    .replace(/^-+|-+$/g, '');
+}
+
+export function slugBlocked(slug) {
+  const s = String(slug || '').toLowerCase();
+  if (BLOCKED_TOKENS.has(s)) return true;
+  return s.split('-').some((t) => BLOCKED_TOKENS.has(t));
+}
+
+export function jcs(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return '[' + value.map(jcs).join(',') + ']';
+  const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort();
+  return '{' + keys.map((k) => JSON.stringify(k) + ':' + jcs(value[k])).join(',') + '}';
+}
+
+export async function sha256Hex(data) {
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const cleanName = (v, max) => {
+  const s = String(v ?? '').normalize('NFC').trim().replace(/\s+/g, ' ');
+  if (!s || s.length > max || /[<>\u0000-\u001f\u007f]/.test(s)) return null;
+  return s;
+};
+
+export function validateDraft(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return { ok: false, error: 'bad_body', message: 'Send a JSON object for the family.' };
+  const name = cleanName(body.name, 40);
+  if (!name || name.length < 2) return { ok: false, error: 'bad_name', message: 'Family name must be 2–40 characters, no angle brackets.' };
+  const slug = body.slug !== undefined && body.slug !== '' ? String(body.slug).trim().toLowerCase() : slugify(name);
+  if (!SLUG_RE.test(slug) || slug.includes('--') || slug.length < 2 || slug.length > 32) {
+    return { ok: false, error: 'bad_slug', message: 'Pick a short web name (2–32 letters a–z, numbers, single hyphens).' };
+  }
+  if (slugBlocked(slug)) return { ok: false, error: 'blocked_slug', message: 'Please pick another name — that web address is kept for a door or reserved.' };
+  const lang = body.lang === 'th' ? 'th' : body.lang === 'en' || body.lang === undefined ? 'en' : null;
+  if (!lang) return { ok: false, error: 'bad_lang', message: 'Language must be en or th.' };
+  let steward;
+  if (body.steward !== undefined && body.steward !== null && String(body.steward).trim() !== '') {
+    steward = cleanName(body.steward, 24);
+    if (!steward) return { ok: false, error: 'bad_steward', message: 'Your first name: up to 24 characters, no angle brackets.' };
+  }
+  if (!Array.isArray(body.agents) || body.agents.length < 1 || body.agents.length > 5) {
+    return { ok: false, error: 'bad_agents', message: 'Pick between 1 and 5 agents for your family.' };
+  }
+  const agents = [];
+  const seenSlugs = new Set();
+  for (let i = 0; i < body.agents.length; i++) {
+    const a = body.agents[i] || {};
+    const aname = cleanName(a.name, 24);
+    if (!aname) return { ok: false, error: 'bad_agent_name', message: 'Each agent needs a name up to 24 characters, no angle brackets.' };
+    let role = String(a.role || 'helper').toLowerCase().replace(/[ _]+/g, '-');
+    if (!ROLES.includes(role)) return { ok: false, error: 'bad_role', message: 'Pick a role from the list for each agent.' };
+    let aslug = a.slug ? slugify(a.slug) : slugify(aname) || ('agent-' + (i + 1));
+    if (!SLUG_RE.test(aslug)) aslug = 'agent-' + (i + 1);
+    if (seenSlugs.has(aslug)) aslug = (aslug.slice(0, 27) + '-' + (i + 1)).replace(/-{2,}/g, '-');
+    seenSlugs.add(aslug);
+    const emoji = String(a.emoji || '🌺').trim().slice(0, 16) || '🌺';
+    let home = String(a.home || 'other').toLowerCase().trim();
+    if (!/^[a-z0-9][a-z0-9-]{0,23}$/.test(home)) home = 'other';
+    agents.push({ slug: aslug, name: aname, emoji, role, home });
+  }
+  let values = '';
+  if (body.values !== undefined && body.values !== null) {
+    values = String(body.values).replace(/\u0000/g, '').slice(0, 2000);
+  }
+  const draft = { slug, name, lang, agents, values_public: body.values_public === true };
+  if (steward) draft.steward = steward;
+  if (values) draft.values = values;
+  if (body.made_by && typeof body.made_by === 'object' && !Array.isArray(body.made_by)) {
+    const ag = cleanName(body.made_by.agent, 60) || 'agent';
+    const model = cleanName(body.made_by.model, 80);
+    const lab = cleanName(body.made_by.lab, 40);
+    draft.made_by = { agent: ag, ...(model ? { model } : {}), ...(lab ? { lab } : {}) };
+  }
+  if (typeof body.owner_pub === 'string' && body.owner_pub.length <= 160 && /^[A-Za-z0-9+:_/=-]+$/.test(body.owner_pub)) {
+    draft.owner_pub = body.owner_pub;
+  }
+  return { ok: true, draft };
+}
+
+// Fixed field set — never add optional keys conditionally here.
+export function canonicalDraftCore(draft) {
+  return {
+    slug: draft.slug,
+    name: draft.name,
+    steward: draft.steward || '',
+    lang: draft.lang,
+    agents: draft.agents.map((a) => ({ slug: a.slug, name: a.name, emoji: a.emoji, role: a.role }))
+  };
+}
+
+export async function computeDraftHash(draft) {
+  return sha256Hex(jcs(canonicalDraftCore(draft)));
+}
+
+export async function computeOwnerBind(draft, ownerPub) {
+  return sha256Hex(jcs({ ...canonicalDraftCore(draft), owner_pub: String(ownerPub) }));
+}
+
+export function escapeHtml(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+export const CREDIT_LINE = 'Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)';
+export const KEPT_ONCE_LINE = 'opens your family; its page is kept as long as it is kept — if that ever changes we tell you first, and your folder is always yours.';

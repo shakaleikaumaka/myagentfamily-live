@@ -1,0 +1,10 @@
+{
+  "price_usd": 12,
+  "period": "once",
+  "period_days": 30,
+  "pay_to": "0x25965899f4600b3AA5362ee4f34be95E5E62c934",
+  "pay_to_label": "osoartist.eth",
+  "chain_id": 8453,
+  "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+  "paused": false
+}

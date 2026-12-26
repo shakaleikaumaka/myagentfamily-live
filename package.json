@@ -1,0 +1,31 @@
+{
+  "name": "myagentfamily-live",
+  "version": "0.1.0",
+  "private": true,
+  "description": "My Agent Family \u2014 open your own agent family ($12 once in USDC on Base, or run it yourself free). Built in-window at ETH Chiang Mai 2026.",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build-app.mjs && node scripts/build-kit-glue.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:f": "node scripts/run-f.mjs",
+    "dev": "npm run build && wrangler dev",
+    "deploy:rehearsal": "npm run build && wrangler deploy --config wrangler.rehearsal.jsonc",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "@zkp2p/sdk": "0.19.0",
+    "fflate": "0.8.4",
+    "ohana-sanctuary": "github:Open-Source-Orchestra/ohana-sanctuary#v1.0.0",
+    "viem": "2.58.10"
+  },
+  "devDependencies": {
+    "@ardrive/turbo-sdk": "2.2.0",
+    "@filoz/synapse-sdk": "3.3.2",
+    "esbuild": "^0.25.0",
+    "wrangler": "4.141.0"
+  }
+}
