@@ -181,3 +181,45 @@ export function decodeDraftFragment(str) {
 }
 export const plainTransferMessage = (slug, bindHex, txHash) => `ohana-family-plain-v1\n${slug}\n${bindHex}\n${String(txHash).toLowerCase()}`;
 export const claimMessage = (slug, tokenHashHex, ownerPub) => `ohana-family-claim-v1\n${slug}\n${tokenHashHex}\n${ownerPub}`;
+
+// Deterministic binary pack of a capsule's files — identical bytes on every network so sha256 compares apples to apples.
+// Format: ASCII "OCP1" (4B) | uint32 count BE | per entry sorted by path: uint16 pathLen BE, path UTF-8, uint32 dataLen BE, data bytes.
+export function packCapsuleFiles(entries) {
+  const list = [...entries].map(([p, b]) => [String(p), typeof b === 'string' ? new TextEncoder().encode(b) : (b instanceof Uint8Array ? b : new Uint8Array(b))])
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const enc = new TextEncoder();
+  const parts = [new TextEncoder().encode('OCP1')];
+  const head = new DataView(new ArrayBuffer(4)); head.setUint32(0, list.length); parts.push(new Uint8Array(head.buffer));
+  for (const [p, data] of list) {
+    const pb = enc.encode(p);
+    const h = new ArrayBuffer(2); new DataView(h).setUint16(0, pb.length);
+    parts.push(new Uint8Array(h), pb);
+    const lh = new ArrayBuffer(4); new DataView(lh).setUint32(0, data.length);
+    parts.push(new Uint8Array(lh), data);
+  }
+  const total = parts.reduce((n, a) => n + a.length, 0);
+  const out = new Uint8Array(total);
+  let off = 0;
+  for (const a of parts) { out.set(a, off); off += a.length; }
+  return out;
+}
+
+export function unpackCapsuleFiles(packBytes) {
+  const b = packBytes instanceof Uint8Array ? packBytes : new Uint8Array(packBytes);
+  if (b.length < 8 || new TextDecoder().decode(b.subarray(0, 4)) !== 'OCP1') throw new Error('not an OCP1 capsule pack');
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  let off = 4;
+  const count = dv.getUint32(off); off += 4;
+  const out = new Map();
+  for (let i = 0; i < count; i++) {
+    const pl = dv.getUint16(off); off += 2;
+    const p = new TextDecoder().decode(b.subarray(off, off + pl)); off += pl;
+    const dl = dv.getUint32(off); off += 4;
+    out.set(p, b.slice(off, off + dl)); off += dl;
+  }
+  return out;
+}
+
+export async function packSha256Hex(entries) {
+  return sha256Hex(packCapsuleFiles(entries));
+}
