@@ -87,6 +87,7 @@ export class RefuseError extends ToolError {
 // Process-wide registry of loaded key-material needles; EVERY stdout/stderr/receipt byte is checked against these.
 const _keyNeedles = []; // { needle: string, ci: boolean }
 const _valueNeedles = []; // plain strings (applied to error text, NEVER to claim_url #v=)
+const _secretTextNeedles = []; // EIP-3009 signature hex + payment header blobs: text-scrubbed in error/url fields, NEVER trigger whole-JSON suppression
 
 function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -140,8 +141,19 @@ export function redactPrivateKeyEverywhere(text) {
   return replaceNeedles(replaceNeedles(String(text), byCi, true), byExact, false);
 }
 
+function registerSecretTextNeedles(list) {
+  for (const v of list) {
+    const s = String(v || '');
+    if (s.length >= 16 && !_secretTextNeedles.includes(s)) _secretTextNeedles.push(s);
+  }
+}
+
 export function redactTextAndValues(text) {
-  return redactPrivateKeyEverywhere(replaceNeedles(String(text), _valueNeedles, false));
+  let out = redactPrivateKeyEverywhere(replaceNeedles(String(text), _valueNeedles, false));
+  out = replaceNeedles(out, _secretTextNeedles, false);
+  // Generic 0x + 130-hex EIP-3009 signature pattern defense-in-depth (never matches 66-char tx hashes or 42-char addresses).
+  out = out.replace(/0x[0-9a-fA-F]{130}/g, '[redacted-sig]');
+  return out;
 }
 
 export function containsKeyNeedle(text) {
@@ -268,6 +280,21 @@ function preflightReceiptPath(outPath) {
     if (e instanceof ToolError) throw e;
     if (e && e.code !== 'ENOENT') throw new RefuseError('cannot stat --out path — refusing');
   }
+  // Probe ACTUAL writability of parent dir (temp file O_EXCL|O_NOFOLLOW + unlink) — accessSync/mkdirSync(recursive) alone pass on unwritable dirs.
+  const probe = path.join(dir, `.rungc-probe-${process.pid}-${randomBytes(6).toString('hex')}.tmp`);
+  let pfd = null;
+  let probeOk = false;
+  try {
+    pfd = fs.openSync(probe, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_EXCL | (fs.constants.O_NOFOLLOW || 0), 0o600);
+    fs.writeSync(pfd, Buffer.from('ok', 'utf8'), 0, 2, 0);
+    probeOk = true;
+  } catch {
+    probeOk = false;
+  } finally {
+    if (pfd !== null) { try { fs.closeSync(pfd); } catch { /* ignore */ } }
+    try { fs.unlinkSync(probe); } catch { /* ignore */ }
+  }
+  if (!probeOk) throw new RefuseError('--out parent directory is not writable — refusing to pay without a writable receipt path');
   return outPath;
 }
 
@@ -317,9 +344,13 @@ async function emitOutcome({ code, obj, message = '', receiptPath = null, writeR
     try {
       atomicWriteJson0600(receiptPath, out);
     } catch {
-      out = { ...out, receipt_write_error: true };
+      out = { ...out, receipt_write_error: true, receipt_saved: false };
       text = JSON.stringify(out, null, 2) + '\n';
-      if (containsKeyNeedle(text)) text = '{"ok":false,"status":"suppressed","receipt_write_error":true}\n';
+      if (containsKeyNeedle(text)) text = '{"ok":false,"status":"suppressed","receipt_write_error":true,"receipt_saved":false}\n';
+      if (out.ok === true) {
+        const warn = 'WARNING: receipt file could NOT be written (' + redactPrivateKeyEverywhere(String(receiptPath)).slice(0, 200) + ') — claim_url and tx_hash are in this stdout JSON; save them now and do NOT re-run pay.';
+        try { process.stderr.write(warn + '\n'); } catch { /* ignore */ }
+      }
     }
   }
   process.stdout.write(text);
@@ -728,7 +759,7 @@ function extractTxHash(bodyJson, settlementJson) {
 
 function cleanClaimUrlWithValues(rawClaimUrl, cleanValues) {
   if (typeof rawClaimUrl !== 'string' || !rawClaimUrl) return null;
-  let claimUrl = redactPrivateKeyEverywhere(rawClaimUrl.trim());
+  let claimUrl = redactTextAndValues(rawClaimUrl.trim());
   // Server appends #v= when values arrived in POST body (agent-door.mjs line 485); since our client keeps
   // values OUT of POST body, server returns bare claim URL and we append #v= locally (never double-append).
   if (cleanValues && !claimUrl.includes('#')) {
@@ -855,7 +886,14 @@ export async function runMain(argv = process.argv.slice(2), env = process.env) {
     }
 
     // ── LIVE mainnet pay path (all three gates verified above) ──
-    preflightReceiptPath(receiptPath);
+    try {
+      preflightReceiptPath(receiptPath);
+    } catch (e) {
+      const code = e instanceof ToolError ? e.exit : 3;
+      const msg = e instanceof ToolError ? e.message : '--out receipt preflight failed — refusing before payment';
+      const obj = { ok: false, status: 'refused', exit_code: code, code: 'out_path_preflight_refusal', message: msg, slug: draftInfo.slug, tx_hash: null, private_bearer_link: false, next_step: 'No payment was made. Fix --out path/directory permissions and run again manually.' };
+      return await emitOutcome({ code, obj, message: msg, writeReceipt: false });
+    }
 
     if (!opts.expectedPayer || !/^0x[0-9a-fA-F]{40}$/.test(opts.expectedPayer)) {
       throw new RefuseError('--expected-payer <0x address> is required for live pay — nothing signed, nothing sent');
@@ -1028,6 +1066,14 @@ export async function runMain(argv = process.argv.slice(2), env = process.env) {
         headerValue: Buffer.from(JSON.stringify(paymentPayload), 'utf8').toString('base64'),
         useV2Effective
       };
+      const sigBare = signature.slice(2);
+      const b64Hdr = paymentHeader.headerValue;
+      registerSecretTextNeedles([
+        signature, sigBare, sigBare.toLowerCase(), sigBare.toUpperCase(),
+        '0x' + sigBare.toUpperCase(),
+        b64Hdr, b64Hdr.replace(/=+$/, ''),
+        b64Hdr.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+      ]);
     } catch (e) {
       paymentHeader = null; // ensure nothing is retained past refusal
       const exitCode = e instanceof ToolError ? e.exit : 3;
@@ -1073,7 +1119,7 @@ export async function runMain(argv = process.argv.slice(2), env = process.env) {
       const txHash = extractTxHash(respJson, settlementJson);
       const basescanTxUrl = txHash ? `https://basescan.org/tx/${txHash}` : null;
 
-      if (second.okTransport && second.status === 201 && respJson && respJson.ok === true) {
+      if (second.okTransport && second.status === 201 && respJson && respJson.ok === true && (respJson.status === 'born' || Boolean(respJson.claim_url))) {
         const claimUrl = cleanClaimUrlWithValues(respJson.claim_url || null, draftInfo.cleanValues);
         const obj = {
           ok: true,
@@ -1082,7 +1128,7 @@ export async function runMain(argv = process.argv.slice(2), env = process.env) {
           status: typeof respJson.status === 'string' ? respJson.status : null,
           tx_hash: txHash,
           basescan_url: basescanTxUrl,
-          family_url: typeof respJson.family_url === 'string' && respJson.family_url ? redactPrivateKeyEverywhere(respJson.family_url) : null,
+          family_url: typeof respJson.family_url === 'string' && respJson.family_url ? redactTextAndValues(respJson.family_url) : null,
           claim_url: claimUrl,
           expires_in: respJson.expires_in || null,
           private_bearer_link: Boolean(claimUrl),
@@ -1091,6 +1137,7 @@ export async function runMain(argv = process.argv.slice(2), env = process.env) {
           header_name: headerUsedName,
           payer: account.address,
           amount_usdc: PRICE_USDC,
+          ...(draftInfo.warnings.length ? { warnings: draftInfo.warnings } : {}),
           next_step: claimUrl
             ? 'PRIVATE BEARER LINK: deliver claim_url privately to Shaka (never post publicly or in logs). He opens it once within 24h in his own browser to make keys locally and claim.'
             : 'Family is born with owner_pub bound — owner private key stays in its keystore; verify family_url.',
@@ -1114,7 +1161,7 @@ export async function runMain(argv = process.argv.slice(2), env = process.env) {
         } else if (is409) {
           nextStep = 'HTTP 409 hold/slug conflict — do NOT pay again. Check for an original claim link and check BaseScan for this payer before any further action.';
         } else if (respJson.retryable === true) {
-          nextStep = 'Server refused payment before settlement (retryable:true) and deleted the failed paid-hold (agent-door.mjs:414-419). This tool NEVER auto-retries. After fixing the stated cause, a fresh manual run makes a new 402 hold and a fresh random nonce.';
+          nextStep = 'FIRST check BaseScan for any 12 USDC transfer from this payer to osoartist (0x25965899...) in the last 15 min — if ANY transfer exists, DO NOT pay again. Server returned retryable:true (refusal/release of hold per agent-door.mjs:414-419); if no USDC transfer exists after ~5 min and payer balance is unchanged, fix the stated cause and make ONE fresh manual run (fresh 402 hold + fresh random nonce). This tool NEVER auto-retries.';
         } else {
           nextStep = 'Server refused payment (retryable:false). Do NOT pay again blind — inspect code/message and BaseScan first. If error is settle_unknown or unverified_onchain check BaseScan before any new payment.';
         }
