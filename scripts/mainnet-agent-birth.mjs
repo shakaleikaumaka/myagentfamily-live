@@ -50,7 +50,7 @@ export const DEFAULT_RPC_URLS = Object.freeze([
 export const DEFAULT_OUT_DIR = '/workspace/submit-2026-12-27';
 export const LIVE_YES_VALUE = 'I_UNDERSTAND_MAINNET_SPEND';
 export const BALANCE_OF_SELECTOR = '0x70a08231'; // balanceOf(address)
-export const PAID_POST_TIMEOUT_MS = 45_000;
+export const PAID_POST_TIMEOUT_MS = 75_000;
 export const UNPAID_POST_TIMEOUT_MS = 30_000;
 export const RPC_TIMEOUT_MS = 10_000;
 export const MAX_HEADER_CHARS = 64 * 1024; // 64 KB cap BEFORE base64 decode
@@ -1100,7 +1100,9 @@ export async function runMain(argv = process.argv.slice(2), env = process.env) {
       }
 
       // Server explicitly refused with parsed JSON on 402 / 400 / 409 → definitive refusal (not unverified).
-      if (second.okTransport && respJson && (second.status === 402 || second.status === 400 || second.status === 409)) {
+      // settle_unknown / unverified_onchain keep the nonce & hold and money may be moving/settled → fall through to UNVERIFIED exit 5.
+      const paidErrCodeRaw = String((respJson && (respJson.error ?? respJson.code)) || '');
+      if (second.okTransport && respJson && (second.status === 402 || second.status === 400 || second.status === 409) && !['settle_unknown', 'unverified_onchain'].includes(paidErrCodeRaw)) {
         const is409 = second.status === 409;
         const code = is409 ? 4 : 3;
         const errCode = sanitizeServerCode(respJson.error ?? respJson.code);
@@ -1209,7 +1211,7 @@ Options:
   --out <path>             Receipt path (written 0600, parent dir 0700). Default ${DEFAULT_OUT_DIR}/rungc-receipt-<UTC>.json for live runs.
   --allow-local-mock       Test-only: permit loopback http base-url + --rpc-url + --timeout-ms (all 3 live gates still required for live path).
   --rpc-url <url>          Test-only with --allow-local-mock: loopback mock JSON-RPC URL (eth_call balanceOf).
-  --timeout-ms <ms>        Test-only with --allow-local-mock: paid POST timeout (default 45000 ms in real live runs).
+  --timeout-ms <ms>        Test-only with --allow-local-mock: paid POST timeout (default 75000 ms in real live runs).
   --help, -h               Show this help (0 network, 0 key access).
 
 Exit codes:
