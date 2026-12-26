@@ -1,14 +1,14 @@
 {
   "dry_run": true,
-  "ran_at_utc": "2026-12-26T04:50:30.622Z",
+  "ran_at_utc": "2026-12-26T05:09:22.493Z",
   "in_window": true,
   "proof_spec": "myagentfamily-triangle-proof/1",
-  "capsule_sha256": "50d0702b54654ee6a26508ebb3faffeec060a9d96f3d0db486e9ad41ac6b1d43",
+  "capsule_sha256": "9e521a36c2af559ced1b96e38f3ba264ff8d61ef3f9dfc1aed148ab32cb99f17",
   "pack_bytes": 2042,
   "capsule_file_count": 4,
   "pack_under_100k_for_turbo_free": true,
   "capsule_restore_selfcheck": true,
-  "capsule_signer_pub_b64u": "tMtRmSmm3nf-0T_M9fKegqTz39Vf-23gUc-pw7T2OP0",
+  "capsule_signer_pub_b64u": "2npNTda_SimhMpy6ybfVZ94QC16BKLN2gzJ-a3gxD98",
   "side_labels": {
     "swarm": "Swarm · free tier shared stamp (~25 h rent, alpha)",
     "filecoin": "Filecoin · calibration testnet",
@@ -23,9 +23,9 @@
         "agent_ref": "triangle-house-tester",
         "artist_choice": "public",
         "no_takedown_ack": true,
-        "owner_pub": "TOl6v5amKRfSC5F5KyAhmaDlNyrdXlyzbwdUHS5Gh8c",
-        "ts": "2026-12-26T04:50:30.623Z",
-        "sig": "mbDEyO7tN5_NdU_6gj_wxberPukGxa7i5tPqJA-dhKbtsVsgYpOHvJK3pmr6cS--pcSKXj0G188Fz6v86v90BQ"
+        "owner_pub": "qPICmwuaTTne827feiLly8IN2i_OIejSPHyFoHrBdz8",
+        "ts": "2026-12-26T05:09:22.493Z",
+        "sig": "plIJc2U19uKKMvYx0HEDKwA8i9IM9zTGZjINlyqZ_RQD5IQn7wAzu9WYfak6EiS0qYLqeBpWz4QoHepWhp4hCQ"
       }
     },
     "filecoin": {
@@ -37,9 +37,9 @@
         "chain": "calibration",
         "agent_ref": "triangle-house-tester",
         "choice": "ciphertext-copy",
-        "owner_pub": "TOl6v5amKRfSC5F5KyAhmaDlNyrdXlyzbwdUHS5Gh8c",
-        "ts": "2026-12-26T04:50:30.624Z",
-        "sig": "rdFd24TQKY-h8c-1XXQpG0fNnwOdqyPcijDEjGlxBEiuqSLGt0YBrucHo9VCHOvm7zjXgfCGz-ChDYTjzMpIAw"
+        "owner_pub": "qPICmwuaTTne827feiLly8IN2i_OIejSPHyFoHrBdz8",
+        "ts": "2026-12-26T05:09:22.494Z",
+        "sig": "Ks1oZNP2XYFagjlCLFs185cLah5RQuJvHV7Nprmr-7ADZvqM8PfdFswKLZ-qXaaXA5u8JRolkCg1gQOH5-P8BQ"
       }
     },
     "arweave_local_selftest_only": {
@@ -65,7 +65,7 @@
       "x402_enabled": true,
       "network": "base",
       "currency": "USDC",
-      "stamp_quote_usd_paid_only": 0.013878
+      "stamp_quote_usd_paid_only": 0.013875
     },
     "turbo_get_free_status": {
       "signer_address": "0xcc8fdf8b2a13387b45275876feb1a810e4fcb2a1",
@@ -101,7 +101,7 @@
           "fundedUntilEpoch": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
           "fundedUntil": null,
           "grossCoverageInEpochs": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
-          "epoch": "4364473"
+          "epoch": "4364511"
         }
       },
       "service_approval": {
@@ -159,7 +159,7 @@
       ],
       "read_errors": {},
       "signed_anything": false,
-      "checked_at": "2026-12-26T04:50:32.190Z"
+      "checked_at": "2026-12-26T05:09:23.607Z"
     }
   },
   "uploads_performed": 0,
