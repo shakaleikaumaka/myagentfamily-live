@@ -47,6 +47,18 @@ const cleanName = (v, max) => {
   return s;
 };
 
+export const FAMILY_LANGS = Object.freeze(['en', 'zh', 'th']);
+// Canonical family page language: 'en' | 'zh' | 'th'. Undefined defaults to 'en';
+// Chinese locale spellings (zh-CN, zh-TW, zh-Hans, zh_cn, ...) normalise to 'zh'. Invalid → null.
+export function normalizeFamilyLang(value) {
+  if (value === undefined) return 'en';
+  if (typeof value !== 'string') return null;
+  const s = value.trim().toLowerCase().replace(/_/g, '-');
+  if (s === 'en' || s === 'th') return s;
+  if (s === 'zh' || s.startsWith('zh-')) return 'zh';
+  return null;
+}
+
 export function validateDraft(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { ok: false, error: 'bad_body', message: 'Send a JSON object for the family.' };
   const name = cleanName(body.name, 40);
@@ -56,8 +68,8 @@ export function validateDraft(body) {
     return { ok: false, error: 'bad_slug', message: 'Pick a short web name (2–32 letters a–z, numbers, single hyphens).' };
   }
   if (slugBlocked(slug)) return { ok: false, error: 'blocked_slug', message: 'Please pick another name — that web address is kept for a door or reserved.' };
-  const lang = body.lang === 'th' ? 'th' : body.lang === 'en' || body.lang === undefined ? 'en' : null;
-  if (!lang) return { ok: false, error: 'bad_lang', message: 'Language must be en or th.' };
+  const lang = normalizeFamilyLang(body.lang);
+  if (!lang) return { ok: false, error: 'bad_lang', message: 'Language must be en, zh, or th.' };
   let steward;
   if (body.steward !== undefined && body.steward !== null && String(body.steward).trim() !== '') {
     steward = cleanName(body.steward, 24);

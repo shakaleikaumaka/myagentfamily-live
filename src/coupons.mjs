@@ -6,7 +6,7 @@
 //  - `label_private` is a private admin note ONLY: never in public /check, never in family/receipt, never in pages or logs.
 //  - Gift receipts are 100% honest: paid_onchain:false, tx:null — never a BaseScan link or fake tx hash.
 //  - body.gift_code is NEVER read on x402-eip3009 or plain-transfer rails (handleBirth only calls in on rail === 'gift-coupon').
-import { sha256Hex, bytesToHex, computeDraftHash } from './shared.mjs';
+import { sha256Hex, bytesToHex, computeDraftHash, normalizeFamilyLang } from './shared.mjs';
 import {
   getFamily,
   putHold,
@@ -958,7 +958,7 @@ export async function handleGiftCouponBirth(env, request, opts) {
         v: 1,
         slug: pubDraft.slug,
         name: pubDraft.name,
-        lang: pubDraft.lang === 'th' ? 'th' : 'en',
+        lang: normalizeFamilyLang(pubDraft.lang) || 'en',
         agents: pubDraft.agents.map((a) => ({ slug: a.slug, name: a.name, emoji: a.emoji, role: a.role, home: a.home })),
         ...(pubDraft.steward ? { steward: pubDraft.steward } : {}),
         owner_pub: ownerPub,

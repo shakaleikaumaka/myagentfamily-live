@@ -9,7 +9,8 @@ import {
   validateDraft,
   computeDraftHash,
   computeOwnerBind,
-  parseEd25519Pub
+  parseEd25519Pub,
+  normalizeFamilyLang
 } from './shared.mjs';
 import {
   getFamily,
@@ -376,7 +377,7 @@ async function handleBirth(request, env) {
     v: 1,
     slug: pubDraft.slug,
     name: pubDraft.name,
-    lang: pubDraft.lang === 'th' ? 'th' : 'en',
+    lang: normalizeFamilyLang(pubDraft.lang) || 'en',
     agents: pubDraft.agents.map((a) => ({ slug: a.slug, name: a.name, emoji: a.emoji, role: a.role, home: a.home })),
     ...(pubDraft.steward ? { steward: pubDraft.steward } : {}),
     owner_pub: ownerPub,

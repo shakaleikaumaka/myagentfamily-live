@@ -9,7 +9,8 @@ import {
   computeDraftHash,
   parseEd25519Pub,
   verifyEd25519Hex,
-  claimMessage
+  claimMessage,
+  normalizeFamilyLang
 } from './shared.mjs';
 
 // Per-KV-binding in-isolate state (WeakMap keyed by env.FAMILIES so separate test envs never share memory).
@@ -402,7 +403,7 @@ async function consumeClaimAndBindInner(env, token, tokenHashHex, opts = {}) {
     v: 1,
     slug: pubDraft.slug || slug,
     name: pubDraft.name,
-    lang: pubDraft.lang === 'th' ? 'th' : 'en',
+    lang: normalizeFamilyLang(pubDraft.lang) || 'en',
     agents: Array.isArray(pubDraft.agents)
       ? pubDraft.agents.map((a) => ({ slug: a.slug, name: a.name, emoji: a.emoji, role: a.role, home: a.home }))
       : [],

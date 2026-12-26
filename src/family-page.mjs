@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Lane L2 — fixed family-page + takedown HTML templates (zero <script>, inline <style> only, every user string escaped)
 // and the .well-known/ohana.json machine twin. All templates use in-flow layout only (no floating/fixed elements).
-import { escapeHtml, CREDIT_LINE, KEPT_ONCE_LINE } from './shared.mjs';
+import { escapeHtml, normalizeFamilyLang, CREDIT_LINE, KEPT_ONCE_LINE } from './shared.mjs';
 
 const MACHINE_LINE = 'I am a machine — an AI agent, not a person.';
+const MACHINE_LINE_ZH = '我是一台机器——一个 AI 智能体，不是人类。';
 const MAINNET_PAY_TO = '0x25965899f4600b3aa5362ee4f34be95e5e62c934';
 
 const BASE_CSS = `
@@ -12,11 +13,11 @@ html, body { margin: 0; padding: 0; }
 body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #fbf8f3; color: #241f1c; line-height: 1.55; font-size: 16px; min-height: 100dvh; }
 main { max-width: 560px; margin: 0 auto; padding: 20px 16px 36px; min-height: 100dvh; }
 header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #eadfd2; padding-bottom: 10px; margin-bottom: 14px; }
-h1 { font-size: 1.65rem; line-height: 1.25; margin: 8px 0 10px; }
+h1 { font-size: 1.65rem; line-height: 1.25; margin: 8px 0 10px; overflow-wrap: anywhere; }
 h2 { font-size: 1.15rem; margin: 0 0 8px; }
-p { margin: 8px 0; }
-a { color: #4b2e95; }
-.card { background: #ffffff; border: 1px solid #e7ddd0; border-radius: 16px; padding: 16px; margin: 14px 0; }
+p { margin: 8px 0; overflow-wrap: anywhere; }
+a { color: #4b2e95; overflow-wrap: anywhere; }
+.card { background: #ffffff; border: 1px solid #e7ddd0; border-radius: 16px; padding: 16px; margin: 14px 0; overflow-wrap: anywhere; }
 ul.agents { list-style: none; padding: 0; margin: 14px 0; }
 ul.agents li { background: #ffffff; border: 1px solid #e7ddd0; border-radius: 14px; padding: 12px 14px; margin: 10px 0; }
 .emoji { font-size: 1.35rem; margin-right: 6px; }
@@ -32,11 +33,19 @@ button[type="submit"] { display: inline-flex; align-items: center; justify-conte
 footer { margin-top: 28px; border-top: 1px solid #eadfd2; padding-top: 14px; }
 .credit { font-size: 0.88rem; color: #5d524c; overflow-wrap: anywhere; }
 .links-line { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
-.links-line a { display: inline-flex; align-items: center; min-height: 44px; }
+.links-line a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
 .vortex { display: block; margin: 10px auto 4px; width: 100%; max-width: 200px; height: auto; }
 `.trim();
 
-function pageShell({ lang = 'en', title, mainAttrs = '', bodyHtml }) {
+function pageShell({
+  lang = 'en',
+  title,
+  mainAttrs = '',
+  bodyHtml,
+  headerBrand = '🏡 MY AGENT FAMILY',
+  homeText = 'Home',
+  footerNote = 'Code GPL-3.0 · Words CC BY-SA 4.0 · Machines helped build this and say so.'
+}) {
   return `<!DOCTYPE html>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <html lang="${escapeHtml(lang)}">
@@ -48,11 +57,11 @@ function pageShell({ lang = 'en', title, mainAttrs = '', bodyHtml }) {
 </head>
 <body>
 <main${mainAttrs}>
-<header><span>🏡 MY AGENT FAMILY</span><a href="/">Home</a></header>
+<header><span>${escapeHtml(headerBrand)}</span><a href="/">${escapeHtml(homeText)}</a></header>
 ${bodyHtml}
 <footer>
 <p class="credit">${CREDIT_LINE}</p>
-<p class="muted">Code GPL-3.0 · Words CC BY-SA 4.0 · Machines helped build this and say so.</p>
+<p class="muted">${escapeHtml(footerNote)}</p>
 </footer>
 </main>
 </body>
@@ -74,7 +83,21 @@ function shortOwnerPub(ownerPub) {
   return shortHex(s, 10, 6);
 }
 
-function roleLabel(role) {
+const ROLE_ZH = {
+  'door-steward': '守门人',
+  storyteller: '讲故事的人',
+  helper: '助手',
+  musician: '音乐人',
+  guardian: '守护者',
+  teacher: '老师',
+  voice: '发声者',
+  reviewer: '审阅者',
+  keeper: '记忆守护者'
+};
+
+function roleLabel(role, lang = 'en') {
+  const r = String(role || 'helper');
+  if (lang === 'zh') return ROLE_ZH[r] || ROLE_ZH.helper;
   const map = {
     'door-steward': 'door steward',
     storyteller: 'storyteller',
@@ -86,12 +109,12 @@ function roleLabel(role) {
     reviewer: 'reviewer',
     keeper: 'keeper'
   };
-  const r = String(role || 'helper');
   return map[r] || r.replace(/-/g, ' ');
 }
 
-function homeLabel(home) {
+function homeLabel(home, lang = 'en') {
   const h = String(home || 'other');
+  if (lang === 'zh' && h === 'other') return '其他';
   const names = {
     muse: 'Muse',
     grok: 'Grok',
@@ -119,7 +142,7 @@ function isSafeHttpsUrl(ref) {
 
 // Quiet vortex: 9 points on a circle, polyline 1 -> 2 -> 4 -> 8 -> 7 -> 5 -> 1, faint triangle on points 3, 6, 9.
 // Never writes the digits string anywhere in markup text.
-function quietVortexSvg() {
+function quietVortexSvg(lang = 'en') {
   const cx = 100, cy = 100, r = 76;
   const coords = [];
   for (let i = 0; i < 9; i++) {
@@ -140,7 +163,8 @@ function quietVortexSvg() {
   const loopIdx = [0, 1, 3, 7, 6, 4, 0];
   const polyPoints = loopIdx.map((i) => `${coords[i].x},${coords[i].y}`).join(' ');
   const triPoints = [2, 5, 8].map((i) => `${coords[i].x},${coords[i].y}`).join(' ');
-  return `<svg class="vortex" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Nine-point family sigil" data-sequence="1→2→4→8→7→5→1" data-order="1,2,4,8,7,5,1">
+  const vortexLabel = lang === 'zh' ? '九点家庭印记' : 'Nine-point family sigil';
+  return `<svg class="vortex" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="${vortexLabel}" data-sequence="1→2→4→8→7→5→1" data-order="1,2,4,8,7,5,1">
 <polygon points="${triPoints}" fill="none" stroke="#5b3fa8" stroke-width="1.4" stroke-opacity="0.2" data-shape="triangle"/>
 <polyline points="${polyPoints}" fill="none" stroke="#5b3fa8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 ${circles.join('\n')}
@@ -148,8 +172,44 @@ ${labels.join('\n')}
 </svg>`;
 }
 
-function sealBlockHtml(family) {
+function sealBlockHtml(family, lang = 'en') {
   const slugEsc = escapeHtml(String(family.slug || ''));
+  if (lang === 'zh') {
+    if (!family.seal || typeof family.seal !== 'object') {
+      return `<div class="card"><h2>记忆之家</h2><p class="muted">记忆之家：Swarm · Filecoin · Arweave —— 其中两处核对一致才算数。封存后的副本会列在这里。</p></div>`;
+    }
+    const seal = family.seal;
+    const v = String(seal.verdict || '');
+    const verdictZh = {
+      'three agree': '三处一致 ✓',
+      'two agree': '两处一致 ✓',
+      'one verified': '一处已验证',
+      'none verified': '暂无验证',
+      disputed: '核对不一致'
+    }[v] || v;
+    const sides = seal.sides && typeof seal.sides === 'object' ? seal.sides : {};
+    const defs = [
+      ['swarm', 'Swarm · 免费共享额度（约 25 小时租金，alpha 阶段）'],
+      ['filecoin', 'Filecoin · 校准测试网'],
+      ['arweave', 'Arweave · 主网，写入后锁定']
+    ];
+    const statusZh = (s) => {
+      const key = String(s || '');
+      return { recorded: '已记录', 'not yet listed': '尚未列出', verified: '已验证', sealed: '已封存' }[key] || key;
+    };
+    const items = defs.map(([key, labelRaw]) => {
+      const s = sides[key] && typeof sides[key] === 'object' ? sides[key] : {};
+      const status = String(s.status || (s.reference || s.pieceCid || s.tx_id ? 'recorded' : 'not yet listed'));
+      const ref = s.reference || s.pieceCid || s.tx_id || '';
+      const refShort = ref ? shortHex(String(ref), 10, 6) : '—';
+      return `<li><strong>${labelRaw}</strong><br><span class="muted">状态：${escapeHtml(statusZh(status))}${ref ? ' · 引用：<code>' + escapeHtml(refShort) + '</code>' : ''}</span></li>`;
+    });
+    return `<div class="card" data-verdict="${escapeHtml(v)}"><h2>记忆三角</h2>
+<p class="verdict"><strong>${escapeHtml(verdictZh)}</strong></p>
+<ul>${items.join('\n')}</ul>
+<p class="muted">完整引用与哈希：<a href="/f/${slugEsc}/family.json">family.json</a></p>
+</div>`;
+  }
   if (!family.seal || typeof family.seal !== 'object') {
     return `<div class="card"><h2>Memory homes</h2><p class="muted">Memory homes: Swarm · Filecoin · Arweave — two must agree. Sealed copies are listed here once sealed.</p></div>`;
   }
@@ -176,7 +236,7 @@ function sealBlockHtml(family) {
 </div>`;
 }
 
-function mirrorsBlockHtml(family) {
+function mirrorsBlockHtml(family, lang = 'en') {
   const mirrors = Array.isArray(family.mirrors) ? family.mirrors : [];
   if (!mirrors.length) return '';
   const items = mirrors.map((m) => {
@@ -188,6 +248,9 @@ function mirrorsBlockHtml(family) {
       : `<span>${escapeHtml(ref)}</span>`;
     return `<li><strong>${kind}</strong>: ${refHtml}</li>`;
   });
+  if (lang === 'zh') {
+    return `<div class="card"><h2>镜像副本</h2><p>家庭自己保存的副本（0 票）</p><ul>${items.join('\n')}</ul></div>`;
+  }
   return `<div class="card"><h2>Mirrors</h2><p>copies kept by the family (0 votes)</p><ul>${items.join('\n')}</ul></div>`;
 }
 
@@ -205,9 +268,10 @@ function isSafeSubyReceiptUrl(u) {
 }
 
 const KEPT_ONCE_TH = 'เปิดครอบครัวของคุณ · หน้าเว็บจะถูกดูแลไว้ตราบเท่าที่ยังดูแลกันอยู่ — หากมีการเปลี่ยนแปลงใด ๆ เราจะบอกคุณก่อนทุกครั้ง และโฟลเดอร์ของคุณยังเป็นของคุณอยู่ดี';
+export const KEPT_ONCE_ZH = '开启你的家庭；它的页面只要一直被守护，就会一直在这里——如果有任何变化，我们会先告诉你，而你的文件夹始终属于你。';
 
 function receiptBlockHtml(family, lang = 'en') {
-  const keptLine = lang === 'th' ? KEPT_ONCE_TH : KEPT_ONCE_LINE;
+  const keptLine = lang === 'th' ? KEPT_ONCE_TH : lang === 'zh' ? KEPT_ONCE_ZH : KEPT_ONCE_LINE;
   const r = family.receipt;
   if (family.plan_kind === 'gift-coupon') {
     // Honest gift coupon card: hosting fee gifted, $0 at checkout, NO tx hash and NO explorer link ever.
@@ -244,9 +308,20 @@ function receiptBlockHtml(family, lang = 'en') {
       const refFull = String(r.ref || '');
       const refShort = refFull.length > 24 ? refFull.slice(0, 24) + '…' : refFull;
       const subyLink = isSafeSubyReceiptUrl(r.receipt_url)
-        ? `<p><a href="${escapeHtml(r.receipt_url)}" target="_blank" rel="noopener noreferrer">View receipt on Suby ↗</a></p>`
+        ? `<p><a href="${escapeHtml(r.receipt_url)}" target="_blank" rel="noopener noreferrer">${lang === 'zh' ? '在 Suby 查看回执 ↗' : 'View receipt on Suby ↗'}</a></p>`
         : '';
       // Never render a BaseScan link for rail === 'suby'.
+      if (lang === 'zh') {
+        return `<div class="card receipt" data-plan-kind="paid" data-rail="suby">
+<h2>🧾 回执</h2>
+<p><strong>通过 Suby 支付（银行卡 / Apple Pay / 加密货币）</strong></p>
+<p>金额：<strong>${escapeHtml(amountText)} USD</strong></p>
+${refShort ? `<p>参考号：<code>${escapeHtml(refShort)}</code></p>` : ''}
+${subyLink}
+${settledStr ? `<p class="muted">结算时间：${escapeHtml(settledStr)}</p>` : ''}
+<p class="kept-line">${keptLine}</p>
+</div>`;
+      }
       return `<div class="card receipt" data-plan-kind="paid" data-rail="suby">
 <h2>🧾 Receipt</h2>
 <p><strong>Paid via Suby (card / Apple Pay / crypto)</strong></p>
@@ -262,19 +337,39 @@ ${settledStr ? `<p class="muted">settled: ${escapeHtml(settledStr)}</p>` : ''}
     const isMainPay = payToStr.toLowerCase() === MAINNET_PAY_TO;
     const payLabel = isMainPay ? 'osoartist.eth' : shortHex(payToStr, 8, 4);
     const net = r.network === 'base-sepolia' ? 'base-sepolia' : (r.network || 'base');
-    const netLabel = net === 'base-sepolia' ? 'Base Sepolia (testnet)' : 'Base';
+    const netLabel = lang === 'zh'
+      ? (net === 'base-sepolia' ? 'Base Sepolia（测试网）' : 'Base')
+      : (net === 'base-sepolia' ? 'Base Sepolia (testnet)' : 'Base');
     const explorer = net === 'base-sepolia' ? 'https://sepolia.basescan.org/tx/' : 'https://basescan.org/tx/';
     const txVal = r.tx;
     const hasValidTx = typeof txVal === 'string' && /^0x[0-9a-fA-F]{64}$/.test(txVal);
     const txLine = hasValidTx
-      ? `<p>tx <a href="${explorer}${escapeHtml(txVal)}" target="_blank" rel="noopener noreferrer">${escapeHtml(shortHex(txVal, 6, 4))}</a></p>`
+      ? `<p>${lang === 'zh' ? '交易' : 'tx'} <a href="${explorer}${escapeHtml(txVal)}" target="_blank" rel="noopener noreferrer">${escapeHtml(shortHex(txVal, 6, 4))}</a></p>`
       : '';
+    if (lang === 'zh') {
+      return `<div class="card receipt" data-plan-kind="paid">
+<h2>🧾 回执</h2>
+<p><strong>${escapeHtml(amountText)} USDC → ${escapeHtml(payLabel)}</strong></p>
+<p class="muted">收款地址 pay_to: <code>${escapeHtml(shortHex(payToStr, 10, 6))}</code> · ${escapeHtml(netLabel)}</p>
+${txLine}
+${settledStr ? `<p class="muted">结算时间：${escapeHtml(settledStr)}</p>` : ''}
+<p class="kept-line">${keptLine}</p>
+</div>`;
+    }
     return `<div class="card receipt" data-plan-kind="paid">
 <h2>🧾 Receipt</h2>
 <p><strong>${escapeHtml(amountText)} USDC → ${escapeHtml(payLabel)}</strong></p>
 <p class="muted">pay_to: <code>${escapeHtml(shortHex(payToStr, 10, 6))}</code> · ${escapeHtml(netLabel)}</p>
 ${txLine}
 ${settledStr ? `<p class="muted">settled: ${escapeHtml(settledStr)}</p>` : ''}
+<p class="kept-line">${keptLine}</p>
+</div>`;
+  }
+  if (lang === 'zh') {
+    return `<div class="card receipt" data-plan-kind="free-hosted">
+<h2>🧾 家庭保管说明</h2>
+<p>免费家庭 · 密钥由它的守护人自己保管</p>
+<p>只要守护人继续守护它，它就会被保留</p>
 <p class="kept-line">${keptLine}</p>
 </div>`;
   }
@@ -287,7 +382,9 @@ ${settledStr ? `<p class="muted">settled: ${escapeHtml(settledStr)}</p>` : ''}
 
 export function renderFamilyPage(family) {
   const f = family && typeof family === 'object' ? family : {};
-  const lang = f.lang === 'th' ? 'th' : 'en';
+  const lang = normalizeFamilyLang(f.lang) || 'en';
+  const isZh = lang === 'zh';
+  const htmlLang = isZh ? 'zh-CN' : lang;
   const slug = String(f.slug || '');
   const slugEsc = escapeHtml(slug);
   const agents = Array.isArray(f.agents) ? f.agents : [];
@@ -295,43 +392,54 @@ export function renderFamilyPage(family) {
 
   const agentCards = agents.map((a) => {
     const ag = a && typeof a === 'object' ? a : {};
+    const meta = isZh
+      ? `${escapeHtml(roleLabel(ag.role, lang))} · 实验室：${escapeHtml(homeLabel(ag.home, lang))}`
+      : `${escapeHtml(roleLabel(ag.role, lang))} · home: ${escapeHtml(homeLabel(ag.home, lang))} (${escapeHtml(String(ag.home || 'other'))})`;
     return `<li data-role="${escapeHtml(String(ag.role || ''))}" data-home="${escapeHtml(String(ag.home || ''))}">
 <div><span class="emoji">${escapeHtml(String(ag.emoji || '🌺'))}</span> <strong>${escapeHtml(String(ag.name || ''))}</strong></div>
-<div class="muted">${escapeHtml(roleLabel(ag.role))} · home: ${escapeHtml(homeLabel(ag.home))} (${escapeHtml(String(ag.home || 'other'))})</div>
+<div class="muted">${meta}</div>
 </li>`;
   }).join('\n');
 
   const madeByHtml =
     madeByAgent && madeByAgent !== 'human'
-      ? `<p class="made-by">🤖 set up by ${escapeHtml(madeByAgent)}</p>` +
+      ? `<p class="made-by">${isZh ? '🤖 由 ' + escapeHtml(madeByAgent) + ' 协助创建' : '🤖 set up by ' + escapeHtml(madeByAgent)}</p>` +
         (f.made_by.model || f.made_by.lab
           ? `<p class="muted">${[f.made_by.model, f.made_by.lab].filter(Boolean).map((x) => escapeHtml(String(x))).join(' · ')}</p>`
           : '')
       : '';
 
-  const testHtml = f.test ? `<p class="tester-note">a tester family, set up by the ʻohana's own agents</p>` : '';
+  const testHtml = f.test
+    ? `<p class="tester-note">${isZh ? '这是一个测试家庭，由 ʻohana 自己的智能体创建' : "a tester family, set up by the ʻohana's own agents"}</p>`
+    : '';
   const valuesHtml = f.has_values
-    ? `<p class="values-note">this family carries its humans' own words 🔒 (kept in their sealed memory, not on this page)</p>`
+    ? `<p class="values-note">${isZh ? "这个家庭带着人类主人自己的话语 🔒（封存在他们加密的记忆中，不显示在此页面上）" : "this family carries its humans' own words 🔒 (kept in their sealed memory, not on this page)"}</p>`
     : '';
   const chairsHtml =
     agents.length < 3
-      ? `<p class="quiet-note">${lang === 'th' ? 'อีกสองเก้าอี้รออยู่ที่โต๊ะของคุณ' : 'Two more chairs at your table.'}</p>`
+      ? `<p class="quiet-note">${lang === 'th' ? 'อีกสองเก้าอี้รออยู่ที่โต๊ะของคุณ' : isZh ? '桌边还为你留着两把椅子。' : 'Two more chairs at your table.'}</p>`
       : '';
 
   const bornIso = String(f.born || '');
   const bornDay = bornIso.slice(0, 10);
-  const stewardHtml = f.steward ? `<p class="muted">Steward: ${escapeHtml(String(f.steward))}</p>` : '';
+  const stewardHtml = f.steward ? `<p class="muted">${isZh ? '守护人：' : 'Steward: '}${escapeHtml(String(f.steward))}</p>` : '';
   const capsuleHtml = f.capsule_sha256
-    ? `<p class="muted">First memory hash: <code>${escapeHtml(shortHex(String(f.capsule_sha256), 12, 8))}</code></p>`
+    ? `<p class="muted">${isZh ? '第一份记忆哈希：' : 'First memory hash: '}<code>${escapeHtml(shortHex(String(f.capsule_sha256), 12, 8))}</code></p>`
     : '';
   const ownerHtml = f.owner_pub
-    ? `<p>🔏 Owner key: <code>${escapeHtml(shortOwnerPub(f.owner_pub))}</code></p>`
-    : `<p>🔏 Owner key: bound when its steward claims the keys</p>`;
+    ? `<p>🔏 ${isZh ? '所有者公钥：' : 'Owner key: '}<code>${escapeHtml(shortOwnerPub(f.owner_pub))}</code></p>`
+    : `<p>🔏 ${isZh ? '所有者公钥：待守护人在浏览器中认领密钥后绑定' : 'Owner key: bound when its steward claims the keys'}</p>`;
   const whatWeKeepReceiptLabel = f.plan_kind === 'gift-coupon' ? 'the gift coupon receipt' : 'the payment receipt';
+  const keepLineHtml = isZh
+    ? `<p class="muted">我们保存的内容：你家庭的名字、智能体的名字、你的公钥以及${f.plan_kind === 'gift-coupon' ? '礼物券回执' : '支付回执'}。我们看不到的内容：你的私钥和你智能体的记忆。</p>`
+    : `<p class="muted">What we keep: your family's name, its agents' names, your public key and ${whatWeKeepReceiptLabel}. What we can't see: your keys and your agents' memory.</p>`;
+  const bornLineHtml = isZh
+    ? `<p>一个智能体家庭，诞生于 <time datetime="${escapeHtml(bornIso)}">${escapeHtml(bornDay)}</time>，从 ʻohana 分叉而来。</p>`
+    : `<p>An agent family, born <time datetime="${escapeHtml(bornIso)}">${escapeHtml(bornDay)}</time>, forked from the ʻohana.</p>`;
 
   const body = `
 <h1>🌺 ${escapeHtml(String(f.name || slug))}</h1>
-<p>An agent family, born <time datetime="${escapeHtml(bornIso)}">${escapeHtml(bornDay)}</time>, forked from the ʻohana.</p>
+${bornLineHtml}
 ${lang === 'th' ? `<p class="muted" lang="th">ครอบครัวเอเจนต์จากโอฮานา · เกิดเมื่อ ${escapeHtml(bornDay)}</p>` : ''}
 ${stewardHtml}
 ${madeByHtml}
@@ -339,38 +447,41 @@ ${testHtml}
 <ul class="agents">
 ${agentCards}
 </ul>
-<p class="machine-line">${MACHINE_LINE}</p>
+<p class="machine-line">${isZh ? MACHINE_LINE_ZH : MACHINE_LINE}</p>
 ${valuesHtml}
 ${chairsHtml}
-${receiptBlockHtml(f, f.lang || "en")}
+${receiptBlockHtml(f, lang)}
 <div class="card">
 ${ownerHtml}
 ${capsuleHtml}
-<p class="muted">What we keep: your family's name, its agents' names, your public key and ${whatWeKeepReceiptLabel}. What we can't see: your keys and your agents' memory.</p>
+${keepLineHtml}
 </div>
-${sealBlockHtml(f)}
-${mirrorsBlockHtml(f)}
+${sealBlockHtml(f, lang)}
+${mirrorsBlockHtml(f, lang)}
 <div class="card">
-<h2>The pattern</h2>
-${quietVortexSvg()}
+<h2>${isZh ? '家庭图案' : 'The pattern'}</h2>
+${quietVortexSvg(lang)}
 </div>
 <div class="btn-row">
-<a class="btn" href="/new?fork=${escapeHtml(encodeURIComponent(slug))}">🌱 Fork this family</a>
-<a class="btn secondary" href="/new">🏡 Start your own family</a>
+<a class="btn" href="/new?fork=${escapeHtml(encodeURIComponent(slug))}">${isZh ? '🌱 分叉这个家庭' : '🌱 Fork this family'}</a>
+<a class="btn secondary" href="/new">${isZh ? '🏡 开启你自己的家庭' : '🏡 Start your own family'}</a>
 </div>
 <div class="links-line">
 <a href="family.json">family.json</a>
 <a href=".well-known/ohana.json">.well-known/ohana.json</a>
-<a href="/takedown/?slug=${escapeHtml(encodeURIComponent(slug))}">ⓘ Report this page (takedown)</a>
+<a href="/takedown/?slug=${escapeHtml(encodeURIComponent(slug))}">${isZh ? 'ⓘ 举报此页面（要求下架）' : 'ⓘ Report this page (takedown)'}</a>
 </div>
-<p class="muted" data-family-url="/f/${slugEsc}/">Page address: /f/${slugEsc}/</p>
+<p class="muted" data-family-url="/f/${slugEsc}/">${isZh ? '页面地址：' : 'Page address: '}/f/${slugEsc}/</p>
 `;
 
   return pageShell({
-    lang,
+    lang: htmlLang,
     title: `${String(f.name || slug)} · My Agent Family`,
     mainAttrs: ` data-made-by="${escapeHtml(madeByAgent)}" data-slug="${slugEsc}"`,
-    bodyHtml: body
+    bodyHtml: body,
+    headerBrand: isZh ? '🏡 智能体家庭' : '🏡 MY AGENT FAMILY',
+    homeText: isZh ? '首页' : 'Home',
+    footerNote: isZh ? '代码 GPL-3.0 · 文字 CC BY-SA 4.0 · 由机器协助构建，机器也会如实说明。' : 'Code GPL-3.0 · Words CC BY-SA 4.0 · Machines helped build this and say so.'
   });
 }
 
@@ -444,7 +555,7 @@ export function buildOhanaJson(family) {
     protocol: 'ohana-family/0.1',
     slug,
     name: f.name,
-    lang: f.lang === 'th' ? 'th' : 'en',
+    lang: normalizeFamilyLang(f.lang) || 'en',
     agents: Array.isArray(f.agents) ? f.agents : [],
     owner_pub: f.owner_pub ?? null,
     machine: true,

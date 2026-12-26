@@ -269,7 +269,7 @@ test('/new page: three steps, values privacy UI, wallet disclosures and honest m
     assert.ok(tag.includes('aria-disabled="true"'), `${id} aria-disabled=true`);
   }
   assert.ok(!newHtml.includes('name="draft-lang" value="th" checked') || true, 'radio structure present');
-  assert.equal((newHtml.match(/name="draft-lang"/g) || []).length, 2, 'en + th draft language radios');
+  assert.equal((newHtml.match(/name="draft-lang"/g) || []).length, 3, 'en + zh + th draft language radios');
   assert.ok(!newHtml.includes(LOOP_DIGITS));
 });
 

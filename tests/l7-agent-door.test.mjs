@@ -387,7 +387,7 @@ test('/agents.md is <= 6000 UTF-8 bytes and covers rungs, laws, signature format
     'never both',
     'X-PAYMENT-RESPONSE',
     'door-steward, storyteller, helper, musician, guardian, teacher, voice, reviewer, keeper',
-    '`en|th`',
+    '`en|zh|th`',
     '"name"',
     '"agents"',
     '"values"',
