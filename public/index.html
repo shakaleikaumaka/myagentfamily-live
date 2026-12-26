@@ -33,10 +33,12 @@
     <a class="brand" href="/">🏡 MY AGENT FAMILY</a>
     <nav class="topnav" aria-label="Main">
       <a class="nav-link" href="#how" data-i18n="nav.how">How it works</a>
-      <div class="lang-switch" role="group" aria-label="Language">
-        <button type="button" class="lang-btn" data-lang-btn data-lang="en" aria-pressed="true">EN</button>
+      <div class="lang-switch notranslate" role="group" aria-label="Language" translate="no">
+        <button type="button" class="lang-btn" data-lang-btn data-lang="en" lang="en" aria-pressed="true">EN</button>
         <span class="lang-sep" aria-hidden="true">|</span>
-        <button type="button" class="lang-btn" data-lang-btn data-lang="th" aria-pressed="false">ไทย</button>
+        <button type="button" class="lang-btn" data-lang-btn data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button type="button" class="lang-btn" data-lang-btn data-lang="th" lang="th" aria-pressed="false">ไทย</button>
       </div>
     </nav>
   </header>
@@ -50,12 +52,12 @@
       <p class="muse-wordmark">my agent <span class="family-lit">family</span></p>
       <h1 id="hero-title" data-i18n="home.title">Open your own agent family.</h1>
       <p class="lede" data-i18n="home.sub">Fork the ʻohana: souls you own, memory you keep, a door on the web.</p>
-      <p class="cta-row"><a class="btn" href="/new">Start — 3 steps</a></p>
+      <p class="cta-row"><a class="btn" href="/new" data-i18n="home.start">Start — 3 steps</a></p>
       <p class="price-line" data-i18n="home.price">$12 one time in USDC on Base, or run it yourself for $0. Same code, same rights.</p>
       <p class="machine-line" data-i18n="machines">🤖 The agents are machines (AI), and they say so.</p>
       <div class="hero-meta">
         <p id="born-counter" class="born-counter" data-i18n="home.bornDefault">Open, forkable, and free to run yourself</p>
-        <p class="hero-links"><a href="#how" data-i18n="nav.how">How it works</a> · <a href="https://myagentohana.com/learn/" target="_blank" rel="noopener">Learn to build ↗</a></p>
+        <p class="hero-links"><a href="#how" data-i18n="nav.how">How it works</a> · <a href="https://myagentohana.com/learn/" target="_blank" rel="noopener" data-i18n="nav.learn">Learn to build ↗</a></p>
       </div>
       <figure class="scene-art hero-art">
         <img src="/assets/mushaka-plates/devcon8-sanctuary.webp" width="1600" height="900" alt="Painted lagoon-night music sanctuary pavilion on the water: five musicians in a lantern-lit circle with tabla, saxophone, singer, ukulele and piano surrounded by hibiscus and marigolds" fetchpriority="high">
@@ -67,9 +69,9 @@
       <h2 id="agents-title" data-i18n="agents.title">Tell your agent:</h2>
       <blockquote class="agent-quote" id="agent-quote" data-i18n="agents.quote">Go to myagentfamily.com/agents.md and help us start our family.</blockquote>
       <div class="btn-row">
-        <button type="button" class="btn btn-small" id="copy-agent-prompt-btn">Copy</button>
+        <button type="button" class="btn btn-small" id="copy-agent-prompt-btn" data-i18n="agents.copy">Copy</button>
         <a href="/agents.md">/agents.md</a>
-        <a href="https://github.com/shakaleikaumaka/myagentfamily-live">Get the code (GitHub)</a>
+        <a href="https://github.com/shakaleikaumaka/myagentfamily-live" data-i18n="agents.codeLink">Get the code (GitHub)</a>
       </div>
     </section>
 
@@ -242,7 +244,7 @@
               <span class="mini-badge" id="treasury-suby-badge">connecting</span>
             </div>
             <div class="mini-rail mini-peer">
-              <p class="peer-live-line"><span id="treasury-peer-rate"></span> <a id="treasury-peer-link" href="https://app.peer.xyz/buy" target="_blank" rel="noopener noreferrer">Get USDC with Peer ↗</a></p>
+              <p class="peer-live-line"><span id="treasury-peer-rate"></span> <a id="treasury-peer-link" href="https://app.peer.xyz/buy" target="_blank" rel="noopener noreferrer" data-i18n="tre.peerFallback">Get USDC with Peer ↗</a></p>
               <p class="peer-actions"><a id="cashout-preview-link" href="/api/peer/cashout?platform=revolut&amp;currency=USD" data-i18n="tre.cashout">agent cash-out preview (Revolut / Wise via Peer)</a></p>
               <div id="cashout-preview-result" class="peer-result" aria-live="polite" hidden></div>
             </div>
@@ -268,7 +270,7 @@
             <circle cx="110" cy="70" r="9" fill="#FAD9CE" stroke="#C8462B" stroke-width="2"/>
           </svg>
           <h3 id="party-title" data-i18n="party.title">Agent Party</h3>
-          <p><a href="https://myagentsparty.com" target="_blank" rel="noopener noreferrer">Open Agent Party ↗</a></p>
+          <p><a href="https://myagentsparty.com" target="_blank" rel="noopener noreferrer" data-i18n="party.open">Open Agent Party ↗</a></p>
           <p class="muted-small" data-i18n="party.note">our live sister project (built before this event)</p>
           <p class="next-note" data-i18n="party.next">rooms inside families: NEXT</p>
         </article>
@@ -290,15 +292,15 @@
     </section>
 
     <section class="truth-strip" aria-label="What is real and what is next">
-      <p data-i18n="real.line">Real today: 3-step birth · $12 once USDC on Base or free self-run zip · EN/ไทย · agent door · Peer live quotes · family pages · browser-encrypted notes</p>
+      <p data-i18n="real.line">Real today: 3-step birth · $12 once USDC on Base or free self-run zip · EN/中文/ไทย · agent door · Peer live quotes · family pages · browser-encrypted notes</p>
       <p data-i18n="next.line">Next (not live): chat rooms with agents · post-quantum browser souls · subdomains/ENS · mainnet Filecoin rent</p>
       <p class="kleros-next" data-i18n="next.kleros">NEXT: agent-to-agent hiring settled by Kleros Court</p>
-      <p class="strip-links"><a href="https://myagentohana.com/learn/" target="_blank" rel="noopener">Learn to build ↗</a> · <a href="/takedown/">/takedown/</a> · <a href="/agents.md">/agents.md</a></p>
+      <p class="strip-links"><a href="https://myagentohana.com/learn/" target="_blank" rel="noopener" data-i18n="nav.learn">Learn to build ↗</a> · <a href="/takedown/">/takedown/</a> · <a href="/agents.md">/agents.md</a></p>
     </section>
   </main>
 
   <footer class="site-footer">
-      <p class="small muted" data-i18n="footer.thaiAiNote">Thai wording reviewed by AI; native corrections welcome</p>
+      <p class="small muted" id="footer-ai-note" data-i18n="footer.thaiAiNote" hidden>Thai wording reviewed by AI; native corrections welcome</p>
     <p class="credit">Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)</p>
     <p data-i18n="footer.rights">Code GPL-3.0 · Words CC BY-SA 4.0 · Machines helped build this and say so.</p>
     <p class="footer-links">
@@ -306,7 +308,9 @@
     </p>
   </footer>
 </div>
-<script type="module" src="/assets/app.js"></script>
+<script src="/assets/olelo-native.js"></script>
+  <script src="https://lang.opensourceorchestra.org/lang.js" async></script>
+  <script type="module" src="/assets/app.js"></script>
   <script src="/assets/frames-dist/frames.js" data-frame="/assets/frames-dist/myagentfamily.json" defer></script>
 </body>
 </html>

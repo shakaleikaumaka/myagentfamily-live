@@ -98,6 +98,7 @@ a:hover { color: var(--coral); }
   flex-wrap: wrap;
   align-items: center;
   gap: .65rem;
+  margin-left: auto;
 }
 
 .nav-link {

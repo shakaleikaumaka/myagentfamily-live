@@ -4,6 +4,7 @@
 // L3 kit is loaded ONLY via dynamic import('/assets/kit-glue.js') at user action time.
 
 import enDict from '../../i18n/en.json' with { type: 'json' };
+import zhDict from '../../i18n/zh.json' with { type: 'json' };
 import thDict from '../../i18n/th.json' with { type: 'json' };
 
 // Self-contained pure helpers (kept bit-for-bit identical to src/shared.mjs, verified by
@@ -45,7 +46,21 @@ function decodeDraftFragment(str) {
   try { return JSON.parse(new TextDecoder().decode(b64UrlToU8(str))); } catch { return null; }
 }
 
-const DICTS = { en: enDict, th: thDict };
+const DICTS = { en: enDict, zh: zhDict, th: thDict };
+
+// UI chrome languages: 'en' | 'zh' | 'th'. Accepts stored/browser/bridge spellings like 'zh-CN'.
+export function normalizeUiLang(value) {
+  const s = String(value || '').trim().toLowerCase().replace(/_/g, '-');
+  if (!s) return null;
+  if (s === 'zh' || s === 'zh-cn' || s === 'zh-hans' || s === 'zh-sg') return 'zh';
+  if (s === 'th' || s === 'th-th') return 'th';
+  if (s === 'en' || s.startsWith('en-')) return 'en';
+  return null;
+}
+
+function htmlLangForUi(uiLang) {
+  return uiLang === 'zh' ? 'zh-CN' : uiLang === 'th' ? 'th' : 'en';
+}
 
 export const KEPT_ONCE_TEXT = KEPT_ONCE_LINE;
 export const DIARY_FORMAT = 'ohana-note/0.1';
@@ -90,7 +105,8 @@ export function formatReceiptTime(iso, lang = 'en') {
   let d = iso ? new Date(iso) : new Date();
   if (Number.isNaN(d.getTime())) d = new Date();
   const opts = { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' };
-  const base = new Intl.DateTimeFormat(lang === 'th' ? 'th-TH' : 'en-GB', opts).format(d);
+  const locale = lang === 'th' ? 'th-TH' : normalizeUiLang(lang) === 'zh' ? 'zh-CN' : 'en-GB';
+  const base = new Intl.DateTimeFormat(locale, opts).format(d);
   if (lang === 'th') {
     const westernYear = new Intl.DateTimeFormat('en-GB', { year: 'numeric', timeZone: 'Asia/Bangkok' }).format(d);
     return `${base} (${westernYear})`;
@@ -276,11 +292,14 @@ function startBrowserApp() {
 
   function detectInitialLang() {
     try {
-      const saved = window.localStorage.getItem('maf-lang');
-      if (saved === 'th' || saved === 'en') return saved;
+      const saved = normalizeUiLang(window.localStorage.getItem('maf-lang'));
+      if (saved) return saved;
+      // The ʻŌlelo bridge remembers the chosen language across every ʻohana door.
+      const olelo = normalizeUiLang(window.localStorage.getItem('olelo'));
+      if (olelo) return olelo;
     } catch { /* storage disabled — ignore */ }
     const nav = String((typeof navigator !== 'undefined' && navigator.language) || 'en').toLowerCase();
-    return nav.startsWith('th') ? 'th' : 'en';
+    return nav.startsWith('th') ? 'th' : nav.startsWith('zh') ? 'zh' : 'en';
   }
 
   function t(key, vars = {}) {
@@ -293,8 +312,15 @@ function startBrowserApp() {
   }
 
   function applyLang(lang, { persist = true } = {}) {
-    uiLang = lang === 'th' ? 'th' : 'en';
-    document.documentElement.lang = uiLang;
+    uiLang = normalizeUiLang(lang) || 'en';
+    document.documentElement.lang = htmlLangForUi(uiLang);
+    // Honest AI-review note: Thai note on Thai only, Chinese AI-translation note on Chinese, hidden on English.
+    const aiNote = document.getElementById('footer-ai-note');
+    if (aiNote) {
+      const noteKey = uiLang === 'th' ? 'footer.thaiAiNote' : uiLang === 'zh' ? 'footer.zhAiNote' : null;
+      aiNote.hidden = !noteKey;
+      if (noteKey) aiNote.setAttribute('data-i18n', noteKey);
+    }
     for (const el of document.querySelectorAll('[data-i18n]')) {
       const key = el.getAttribute('data-i18n');
       if (key) el.textContent = t(key);
@@ -314,8 +340,74 @@ function startBrowserApp() {
     }
   }
 
+  function bridgeCodeForUi(uiCode) {
+    return uiCode === 'zh' ? 'zh-CN' : uiCode;
+  }
+
+  function isMachineTranslated() {
+    return /\btranslated-(ltr|rtl)\b/.test(document.documentElement.className || '');
+  }
+
+  // Leaving a Google-machine-translated DOM for a hand-made native language: one clean reload so Google's
+  // async restore cannot overwrite <html lang> or leave half-restored strings/placeholders behind.
+  function reloadToNative(uiCode) {
+    if (!isMachineTranslated()) return false;
+    try {
+      const last = Number(window.sessionStorage.getItem('maf-lang-reload') || '0');
+      if (Date.now() - last < 5000) return false; // never loop reloads
+      window.sessionStorage.setItem('maf-lang-reload', String(Date.now()));
+    } catch { /* storage disabled — fresh load has no translated-* class anyway */ }
+    try {
+      window.localStorage.setItem('maf-lang', uiCode);
+      window.localStorage.setItem('olelo', bridgeCodeForUi(uiCode));
+    } catch { /* ignore */ }
+    window.location.reload();
+    return true;
+  }
+
+  // Called by window.oleloNative (set in /assets/olelo-native.js before async lang.js runs).
+  // Never calls back into window.olelo.set — lang.js already knows the choice, so there is no loop.
+  window.__mafSetLang = function (code, opts = {}) {
+    const l = normalizeUiLang(code) || 'en';
+    let persist = true;
+    if (opts && opts.fromBridge) {
+      let o = null;
+      try { o = window.olelo && typeof window.olelo.get === 'function' ? window.olelo.get() : null; } catch { /* ignore */ }
+      // Bridge reset the page to its English base before machine-translating into o: do not reload, do not persist.
+      if (o && bridgeCodeForUi(l) !== o) {
+        applyLang(l, { persist: false });
+        return;
+      }
+      if (reloadToNative(l)) return;
+    }
+    applyLang(l, { persist });
+  };
+
+  // If lang.js already ran oleloNative.set() while this module was still loading, honour that choice.
+  if (window.__mafLangWant && window.__mafLangWant.lang) {
+    const wanted = normalizeUiLang(window.__mafLangWant.lang);
+    if (wanted) uiLang = wanted;
+    window.__mafLangWant = null;
+  }
+
+  function pushLangToBridge(uiCode) {
+    const bridgeCode = bridgeCodeForUi(uiCode);
+    try {
+      if (window.olelo && typeof window.olelo.set === 'function') {
+        if (window.olelo.get() !== bridgeCode) window.olelo.set(bridgeCode);
+      } else {
+        window.localStorage.setItem('olelo', bridgeCode);
+      }
+    } catch { /* bridge not ready or storage disabled — maf-lang is already saved */ }
+  }
+
   for (const btn of document.querySelectorAll('[data-lang-btn]')) {
-    btn.addEventListener('click', () => applyLang(btn.getAttribute('data-lang') === 'th' ? 'th' : 'en'));
+    btn.addEventListener('click', () => {
+      const next = normalizeUiLang(btn.getAttribute('data-lang')) || 'en';
+      if (reloadToNative(next)) return;
+      applyLang(next);
+      pushLangToBridge(next);
+    });
   }
 
   function el(tag, className, text) {
@@ -562,7 +654,7 @@ function startBrowserApp() {
     const state = {
       step: 1,
       agents: DEFAULT_AGENTS.map((a) => ({ ...a })),
-      lang: uiLang,
+      lang: uiLang === 'th' ? 'th' : 'en',
       slugTouched: false,
       slugState: null,
       slugCheckedFor: '',
@@ -615,8 +707,8 @@ function startBrowserApp() {
     }
 
     pageCallbacks.lang.push((lang) => {
-      // Keep family draft language aligned when user flips UI chrome unless radio changed after.
-      state.lang = lang === 'th' ? 'th' : 'en';
+      // Family page language is en|th on the backend; flipping UI chrome to zh keeps the chosen family language.
+      if (lang === 'th' || lang === 'en') state.lang = lang;
       syncDraftLangRadio();
       syncAgentsFromDom();
       renderAgentRows();
@@ -654,7 +746,7 @@ function startBrowserApp() {
 
     function homeLabel(home) {
       const map = { muse: 'Muse', grok: 'Grok', claude: 'Claude', gemini: 'Gemini', deepseek: 'DeepSeek', qwen: 'Qwen', mistral: 'Mistral', llama: 'Llama', taurus: 'Taurus' };
-      if (home === 'other') return uiLang === 'th' ? 'อื่น ๆ (Other)' : 'Other';
+      if (home === 'other') return uiLang === 'th' ? 'อื่น ๆ (Other)' : uiLang === 'zh' ? '其他 (Other)' : 'Other';
       return map[home] || (home ? home.charAt(0).toUpperCase() + home.slice(1) : 'Other');
     }
 
@@ -1221,7 +1313,7 @@ function startBrowserApp() {
       state.busy = true;
       setPayButtonsDisabled(true);
       if ($('pay-error-actions')) $('pay-error-actions').hidden = true;
-      setPayStatusText(uiLang === 'th' ? 'กำลังเตรียมกุญแจในเบราว์เซอร์นี้…' : 'Preparing your keys in this browser…', false);
+      setPayStatusText(uiLang === 'th' ? 'กำลังเตรียมกุญแจในเบราว์เซอร์นี้…' : uiLang === 'zh' ? '正在你的浏览器中准备钥匙……' : 'Preparing your keys in this browser…', false);
       try {
         const kit = await loadKit();
         if (!state.session) state.session = await kit.createOwnerSession();

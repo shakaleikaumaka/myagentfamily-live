@@ -33,8 +33,8 @@ await esbuild.build({
 });
 
 mkdirSync(path.join(ROOT, 'public/i18n'), { recursive: true });
-for (const lang of ['en', 'th']) {
+for (const lang of ['en', 'zh', 'th']) {
   copyFileSync(path.join(ROOT, 'i18n', `${lang}.json`), path.join(ROOT, 'public/i18n', `${lang}.json`));
 }
 
-console.log('build-app: wrote public/assets/app.js and public/i18n/{en,th}.json');
+console.log('build-app: wrote public/assets/app.js and public/i18n/{en,zh,th}.json');

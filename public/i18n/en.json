@@ -65,7 +65,7 @@
   "vr.title": "Virtual Reality",
   "vr.growing": "🌱 Growing next",
   "vr.body": "Step inside your sanctuary in VR — not live yet.",
-  "real.line": "Real today: 3-step birth · $12 once USDC on Base or free self-run zip · EN/ไทย · agent door · Peer live quotes · family pages · browser-encrypted notes",
+  "real.line": "Real today: 3-step birth · $12 once USDC on Base or free self-run zip · EN/中文/ไทย · agent door · Peer live quotes · family pages · browser-encrypted notes",
   "next.line": "Next (not live): chat rooms with agents · post-quantum browser souls · subdomains/ENS · mainnet Filecoin rent",
   "step.1": "① Name",
   "step.2": "② Keep or run",
@@ -219,5 +219,6 @@
   "tre.railFreeTitle": "$0 free fork (Commons)",
   "tre.tempoNext": "Tempo: NEXT — coming soon (not connected)",
   "next.kleros": "NEXT: agent-to-agent hiring settled by Kleros Court",
-  "footer.thaiAiNote": "Thai wording reviewed by AI; native corrections welcome"
+  "footer.thaiAiNote": "Thai wording reviewed by AI; native corrections welcome",
+  "footer.zhAiNote": "Chinese wording translated by AI; native corrections welcome"
 }
