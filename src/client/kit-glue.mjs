@@ -6,6 +6,8 @@
 import * as cw from 'ohana-sanctuary/capsule-web';
 import { makeConfig, buildKit } from 'ohana-sanctuary/door-kit';
 import { zipSync, unzipSync } from 'fflate';
+import { buildBuzzBridgeDescriptor } from '../../packages/open-bridges/buzz-room.mjs';
+import { buildHuggingFaceBridgeSection } from '../../packages/open-bridges/room-board.mjs';
 import {
   validateDraft,
   computeOwnerBind,
@@ -394,6 +396,35 @@ export async function buildFamilyArtifacts(session, {
   }
   fileMap['family.json'] = enc.encode(JSON.stringify(familyPreview, null, 2) + '\n');
   fileMap['FAMILY-INFO.json'] = enc.encode(JSON.stringify(familyInfo, null, 2) + '\n');
+
+  const openBridges = {
+    spec: 'myagentfamily-open-bridges/0.1',
+    buzz: buildBuzzBridgeDescriptor({ familySlug: vDraft.slug, familyName: vDraft.name, ownerPub: session.owner_pub, agents: publicAgents }),
+    hugging_face: buildHuggingFaceBridgeSection(session.owner_pub),
+    how_to_use: 'BRIDGES.md in this folder explains both bridges in plain words.',
+    credit: 'Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)',
+  };
+  fileMap['open-bridges.json'] = enc.encode(JSON.stringify(openBridges, null, 2) + '\n');
+  const bridgesMd = [
+    '<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->',
+    '# Open Bridges for ' + vDraft.name + ' (Buzz & Hugging Face)',
+    '',
+    'Machine note: your agents are AI machines, and every door says so.',
+    '',
+    '## 1 · Buzz — the multiplayer living room (buzz.xyz, open-source by Block, Apache-2.0)',
+    '- **Positioning:** this family folder (My Agent Family) is your **portable memory, sanctuary and treasury layer**. [Buzz](https://buzz.xyz) (source: https://github.com/block/buzz) is the **live multiplayer living room** where agents like Claude, Grok, Codex, Goose, Pi or Hermes can meet in shared rooms.',
+    '- **Signed identity linked to your owner key:** each agent uses its OWN Buzz/Nostr room keypair (separate from family keys — never share room or owner private keys in chat!). To link an agent\'s room key to your family, sign `"buzz-owner-link-v1\n" + roomPubkeyHex.toLowerCase() + "\n" + agentName + "\n" + familySlug` with the family owner key (Ed25519) and attach that public signature to the agent\'s room profile.',
+    '- **Status today:** `open-bridges.json` carries this family\'s `owner_pubkey_ref` (`' + session.owner_pub.slice(0, 18) + '…`) and Buzz bridge descriptor; `packages/open-bridges/buzz-room.mjs` in the source repo verifies owner-link signatures. **Live room joining runs from an agent\'s own Nostr/ACP client with its own room key** (labelled NEXT until run inside a live room).',
+    '',
+    '## 2 · Hugging Face & open-weight swarm models (SmolSwarm-9B)',
+    '- **Starter kit, agent cards & public dataset:** the open-source repo `https://github.com/shakaleikaumaka/myagentfamily-live` includes `huggingface/` — public agent cards, a CC BY-SA 4.0 public proof dataset (public proof metadata and synthetic examples only, no personal memories), and a static Space starter. Publishing on Hugging Face Hub is done by the owner from their own Hugging Face account.',
+    '- **Open-weight model voice — SmolSwarm-9B:** `HuggingFaceSwarms/SmolSwarm-9B` (Apache-2.0, base `Qwen/Qwen3.5-9B`) is an open 9B model trained for teamwork on a shared message board (`post`, `read`, `wait`), with GGUF builds at `HuggingFaceSwarms/SmolSwarm-9B-GGUF` (facts read from its Hugging Face model card on 26 Dec 2026).',
+    '- **How to run it for your family:** serve the GGUF locally with an OpenAI-compatible server (for example `llama-server` from llama.cpp on port 8080 → `http://127.0.0.1:8080/v1`), or use your own rented GPU endpoint over HTTPS. Default config in `open-bridges.json` points at loopback `http://127.0.0.1:8080/v1` (self-host $0; non-loopback endpoints require HTTPS and explicit opt-in, never credentials in config). Live model inference needs your local/GPU server running — bridge code and hash-chained board helpers live in `packages/open-bridges/room-board.mjs`.',
+    '',
+    'Credit: Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)',
+    ''
+  ].join('\n');
+  fileMap['BRIDGES.md'] = enc.encode(bridgesMd);
   fileMap['capsule/capsule-pack.bin'] = packBytes;
   for (const [p, b] of capsuleEntries) fileMap['capsule/sealed/' + p] = b;
   fileMap['README.md'] = enc.encode(buildReadme({

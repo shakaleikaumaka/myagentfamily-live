@@ -912,3 +912,190 @@ input[type="file"]::file-selector-button {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ── MuShaKa lagoon world + live virtual background (home page scope) ── */
+@font-face {
+  font-family: 'Marcellus';
+  src: url('/assets/fonts/marcellus-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Outfit';
+  src: url('/assets/fonts/outfit-400.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+body.muse-world {
+  position: relative;
+  background: #05262E;
+  font-family: 'Outfit', ui-rounded, "SF Pro Rounded", "Noto Sans Thai", system-ui, sans-serif;
+}
+body.muse-world h1, body.muse-world h2, body.muse-world h3, body.muse-world .muse-wordmark {
+  font-family: 'Marcellus', Georgia, 'Times New Roman', serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+body.muse-world .page { position: relative; z-index: 2; }
+.living-bg {
+  position: absolute;
+  left: 0; right: 0; top: 0; bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(1100px 700px at 12% 4%, rgba(20, 112, 126, 0.55), transparent 68%),
+    radial-gradient(1000px 760px at 92% 10%, rgba(154, 123, 216, 0.34), transparent 65%),
+    linear-gradient(180deg, #05262E 0%, #073540 28%, #0A2B36 62%, #05262E 100%);
+}
+.living-bg .aurora {
+  position: absolute;
+  width: 70vmax; height: 48vmax;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.34;
+}
+.living-bg .a1 { left: -22vmax; top: 2%; background: radial-gradient(circle, #E94F6A 0%, rgba(233,79,106,0) 70%); }
+.living-bg .a2 { right: -24vmax; top: 16%; background: radial-gradient(circle, #FF7A5C 0%, rgba(255,122,92,0) 70%); }
+.living-bg .a3 { left: -18vmax; top: 48%; background: radial-gradient(circle, #F2B04E 0%, rgba(242,176,78,0) 70%); opacity: 0.24; }
+.living-bg .a4 { right: -16vmax; top: 66%; background: radial-gradient(circle, #7FD8C4 0%, rgba(127,216,196,0) 70%); opacity: 0.28; }
+.living-bg .petal { position: absolute; width: 34px; height: 34px; opacity: 0.75; }
+.living-bg .petal svg { width: 100%; height: 100%; display: block; }
+.living-bg .p1 { left: 3%; top: 9%; } .living-bg .p2 { right: 5%; top: 14%; width: 26px; }
+.living-bg .p3 { left: 6%; top: 27%; width: 28px; } .living-bg .p4 { right: 4%; top: 34%; }
+.living-bg .p5 { left: 2%; top: 52%; } .living-bg .p6 { right: 6%; top: 58%; width: 30px; }
+.living-bg .p7 { left: 4%; top: 76%; width: 26px; } .living-bg .p8 { right: 3%; top: 86%; }
+
+@keyframes lagoonDriftA {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(8vw, 4vh, 0) scale(1.08); }
+  100% { transform: translate3d(-4vw, 7vh, 0) scale(0.96); }
+}
+@keyframes lagoonDriftB {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-9vw, 5vh, 0) scale(1.06); }
+  100% { transform: translate3d(3vw, -3vh, 0) scale(1.04); }
+}
+@keyframes petalFloat {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(1.4vw, -2.2vh, 0) rotate(18deg); }
+  100% { transform: translate3d(-1vw, 2vh, 0) rotate(-12deg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .living-bg .a1, .living-bg .a3 { animation: lagoonDriftA 46s ease-in-out infinite alternate; }
+  .living-bg .a2, .living-bg .a4 { animation: lagoonDriftB 54s ease-in-out infinite alternate; }
+  .living-bg .petal { animation: petalFloat 19s ease-in-out infinite alternate; }
+  .living-bg .p2, .living-bg .p5, .living-bg .p8 { animation-duration: 24s; animation-direction: alternate-reverse; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .living-bg .aurora, .living-bg .petal { animation: none !important; }
+}
+
+/* Header & footer stay crisp cream pills on the lagoon */
+body.muse-world .topbar {
+  background: #FFF3DF;
+  border-radius: 18px;
+  padding: .6rem .85rem;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+}
+
+/* Hero in MuShaKa lagoon night with glowing gold family wordmark */
+body.muse-world .hero.card-warm {
+  background: linear-gradient(165deg, #073540 0%, #05262E 100%);
+  border: 1px solid rgba(242, 176, 78, 0.38);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+}
+body.muse-world .hero h1,
+body.muse-world .hero .lede,
+body.muse-world .hero .price-line,
+body.muse-world .hero .machine-line { color: #FFF3DF; }
+body.muse-world .hero .price-line { color: #F2B04E; }
+body.muse-world .hero a { color: #7FD8C4; }
+body.muse-world .hero .born-counter { color: #F2B04E; font-weight: 700; }
+body.muse-world .hero .hero-meta { border-top-color: rgba(242, 176, 78, 0.25); }
+body.muse-world .hero .btn { background: #C8324A; color: #FFFFFF; border-color: transparent; }
+body.muse-world .hero .btn:hover { background: #B0293E; color: #FFFFFF; }
+.muse-wordmark {
+  margin: 0 0 .3rem;
+  font-size: clamp(1.5rem, 5.5vw, 2.15rem);
+  color: #FFF3DF;
+  text-transform: lowercase;
+  line-height: 1.1;
+}
+.muse-wordmark .family-lit { color: #F2B04E; }
+.muse-kicker {
+  font-size: .74rem; letter-spacing: .14em; text-transform: uppercase;
+  color: #7FD8C4 !important; font-weight: 600; margin-bottom: .45rem !important;
+}
+body.muse-world .hero-art { margin: 16px 0 4px; }
+
+/* Bare section headings & subs get solid lagoon backing bars so aurora never touches text contrast */
+body.muse-world .scene-section > h2,
+body.muse-world .how-section > h2,
+body.muse-world .year-section > h2 {
+  background: #07333D;
+  color: #FFF3DF;
+  padding: .65rem 1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(242, 176, 78, 0.28);
+}
+body.muse-world .scene-section > .section-sub {
+  background: #07333D;
+  color: #FFF3DF;
+  padding: .6rem .95rem;
+  border-radius: 12px;
+}
+body.muse-world .how-card { background: #FFF8EE; }
+body.muse-world .site-footer {
+  background: #FFF3DF;
+  border-radius: 18px;
+  padding: 1rem 1.1rem;
+  color: #261D19;
+}
+body.muse-world .site-footer .credit { color: #1F7A74; font-weight: 600; }
+body.muse-world .truth-strip { background: #FFF8EE; border-radius: 18px; }
+.muse-plate-wide img { width: 100%; height: auto; border-radius: 14px; }
+
+/* Year player (15-second journey) */
+.year-section {
+  margin: 1.2rem 0 1.4rem;
+  padding: 1.1rem 1rem;
+  background: #07333D;
+  color: #FFF3DF;
+  border-radius: 20px;
+  border: 1px solid rgba(242, 176, 78, 0.32);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.24);
+}
+.year-section h2 { color: #FFF3DF !important; background: transparent !important; border: 0 !important; padding: .2rem 0 .4rem !important; }
+.year-sub { color: #FFF3DF; opacity: .92; font-size: .95rem; margin-bottom: .7rem; }
+.year-stage { margin: 0 0 .8rem; }
+.year-stage img {
+  display: block; width: 100%; height: auto;
+  aspect-ratio: 16 / 10; object-fit: cover;
+  border-radius: 14px; border: 1px solid rgba(242, 176, 78, 0.4);
+  background: #05262E;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .year-stage img { transition: opacity .25s ease; }
+}
+.year-caption {
+  color: #FFF3DF; font-size: 1rem; line-height: 1.45; min-height: 2.8em; margin: .5rem 0 .6rem;
+}
+.year-progress { height: 6px; background: rgba(255, 243, 223, .2); border-radius: 99px; overflow: hidden; margin-bottom: .6rem; }
+.year-progress span { display: block; height: 100%; width: 12.5%; background: linear-gradient(90deg, #E94F6A, #F2B04E, #7FD8C4); transition: width .25s linear; }
+.year-section .btn-quiet { background: rgba(255, 243, 223, .12); color: #FFF3DF; border-color: rgba(255, 243, 223, .28); }
+.year-section .btn-quiet:hover { background: rgba(255, 243, 223, .22); color: #FFF3DF; }
+.year-count-line { color: #F2B04E; font-size: .88rem; font-weight: 600; margin: .4rem 0 0; }
+
+/* Birth plate on /new step 3 — compact banner above recovery key */
+.birth-plate { margin: 0 0 .9rem; text-align: center; }
+.birth-plate img { display: block; max-height: 230px; width: auto; max-width: 100%; margin: 0 auto; border-radius: 14px; border: 1px solid rgba(92,79,71,.18); }
+.birth-plate figcaption { font-size: .78rem; color: #5c5248; margin-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .year-progress span, .year-stage img { transition: none !important; }
+}

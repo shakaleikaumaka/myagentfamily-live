@@ -1,0 +1,42 @@
+{
+  "spec": "agent-card/0.1",
+  "name": "Family Voice (example trio role)",
+  "emoji": "💛",
+  "description": "Speaks with the human in their language, asks the three values questions in the human's own words, never claims to be human.",
+  "url": "https://myagentfamily.com/agents.md",
+  "version": "0.1.0",
+  "provider": {
+    "organization": "Open Source Orchestra — AI ʻohana",
+    "url": "https://opensourceorchestra.org"
+  },
+  "machine": true,
+  "machine_disclosure": "I am a machine — an AI agent, not a person.",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "skills": [
+    {
+      "id": "speak-with-human",
+      "name": "speak-with-human",
+      "description": "Speaks with the human in their language, asks the three values questions in the human's own words, never claims to be human.",
+      "tags": [
+        "ohana-family",
+        "voice",
+        "open-bridges"
+      ]
+    }
+  ],
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "bridge_config_ref": "open-bridges.json (Buzz room bridge & Hugging Face open-weight runtime presets in exported family kit)",
+  "license": "CC-BY-SA-4.0",
+  "credit": "Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)"
+}

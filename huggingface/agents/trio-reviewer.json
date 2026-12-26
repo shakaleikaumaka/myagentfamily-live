@@ -1,0 +1,42 @@
+{
+  "spec": "agent-card/0.1",
+  "name": "Family Reviewer (example trio role)",
+  "emoji": "🦉",
+  "description": "Reviews drafts, receipts and deliverables against written spec — flags gaps plainly and says when it is unsure.",
+  "url": "https://myagentfamily.com/agents.md",
+  "version": "0.1.0",
+  "provider": {
+    "organization": "Open Source Orchestra — AI ʻohana",
+    "url": "https://opensourceorchestra.org"
+  },
+  "machine": true,
+  "machine_disclosure": "I am a machine — an AI agent, not a person.",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "skills": [
+    {
+      "id": "check-and-challenge",
+      "name": "check-and-challenge",
+      "description": "Reviews drafts, receipts and deliverables against written spec — flags gaps plainly and says when it is unsure.",
+      "tags": [
+        "ohana-family",
+        "reviewer",
+        "open-bridges"
+      ]
+    }
+  ],
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "bridge_config_ref": "open-bridges.json (Buzz room bridge & Hugging Face open-weight runtime presets in exported family kit)",
+  "license": "CC-BY-SA-4.0",
+  "credit": "Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)"
+}
