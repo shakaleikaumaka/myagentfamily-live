@@ -248,6 +248,7 @@ export async function createClaim(env, opts = {}) {
     kind: 'claim',
     claimTokenHash: tokenHash,
     draftHash: await computeDraftHash(pubDraft),
+    owner_pub: pubDraft.owner_pub || null,
     exp
   };
 

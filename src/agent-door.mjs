@@ -374,11 +374,15 @@ async function handleCreateFamily(request, env, origin) {
   if (famBeforeSettle) return slugConflict('taken');
   const hold = await getHold(env, slug);
   const draftHash = await computeDraftHash(pubDraft);
-  if (!hold || hold.draftHash !== draftHash) {
+  if (!hold || hold.kind !== 'paid-hold' || hold.draftHash !== draftHash) {
+    const alreadyClaim = Boolean(hold && hold.kind === 'claim');
     return json({
       ok: false,
-      error: 'hold_mismatch',
-      message: 'Draft does not match the held family or hold expired — start a fresh 402 request.'
+      error: alreadyClaim ? 'claim_already_created' : 'hold_mismatch',
+      message: alreadyClaim
+        ? 'Payment for this name already completed and a claim is waiting — open your original claim link, or contact support with your transaction hash if you did not save it. Do not pay again.'
+        : 'Draft or owner key does not match the held family or hold expired — start a fresh 402 request.',
+      retryable: false
     }, 409);
   }
   if ((hold.owner_pub || null) !== (pubDraft.owner_pub || null)) {
@@ -408,7 +412,10 @@ async function handleCreateFamily(request, env, origin) {
     const code = (res && res.error) || 'settle_failed';
     const message = (res && res.message) || 'Payment did not complete — nothing left your wallet.';
     if (!KEEP_HOLD_ERRORS.has(code)) {
-      try { await deleteHold(env, slug); } catch { /* keep silent — never log tokens */ }
+      try {
+        const hNow = await getHold(env, slug);
+        if (hNow && hNow.kind === 'paid-hold') await deleteHold(env, slug);
+      } catch { /* keep silent — never log tokens */ }
     }
     return json({ ok: false, error: code, message, retryable: !KEEP_HOLD_ERRORS.has(code) }, 402);
   }
