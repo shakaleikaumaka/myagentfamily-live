@@ -736,6 +736,167 @@ input[type="file"]::file-selector-button {
 
 .step3-footer-actions { margin-top: .4rem; text-align: center; }
 
+/* ---------- Multi-rail selector & treasury rail cards ---------- */
+.rail-stack {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin-bottom: 1rem;
+  width: 100%;
+}
+
+.rail-card {
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  box-shadow: var(--shadow-soft);
+}
+
+.rail-card[data-selected="true"] {
+  border-color: var(--teal);
+  background: #FAFEFD;
+  box-shadow: 0 0 0 2px rgba(31, 122, 116, 0.16);
+}
+
+.rail-card[data-unconfigured="true"], .rail-card-disabled {
+  background: #F4EFE7;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.rail-select-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  padding: .85rem .9rem;
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rail-select-btn:disabled {
+  cursor: not-allowed;
+  color: #5C5046;
+}
+
+.rail-dot {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  border-radius: 50%;
+  border: 2px solid #A79480;
+  background: #FFFDF8;
+}
+
+.rail-select-btn[aria-checked="true"] .rail-dot {
+  border-color: var(--teal);
+  background: radial-gradient(circle, var(--teal) 0 5px, #FFFDF8 6px);
+}
+
+.rail-head-text { flex: 1 1 auto; min-width: 0; display: block; }
+.rail-title { display: block; font-weight: 750; font-size: .98rem; line-height: 1.3; color: inherit; overflow-wrap: break-word; }
+.rail-desc { display: block; font-weight: 400; font-size: .86rem; line-height: 1.45; color: var(--ink-soft); margin-top: .22rem; }
+.rail-card[data-unconfigured="true"] .rail-title { color: #6B5D52; font-weight: 700; }
+
+.rail-panel {
+  border-top: 1px solid var(--line);
+  padding: .85rem .95rem 1rem;
+}
+
+.rail-subcard-body {
+  padding: 0 .95rem .85rem;
+}
+
+.suby-action-btn {
+  white-space: normal;
+  text-align: center;
+  border-radius: 14px;
+  height: auto;
+  min-height: 48px;
+  max-width: 100%;
+}
+
+#suby-unconfigured-box { padding-top: .1rem; }
+
+.suby-return-banner {
+  background: var(--gold-soft);
+  border: 1.5px solid #E5CE93;
+  border-radius: 12px;
+  padding: .7rem .85rem;
+  font-weight: 650;
+  font-size: .95rem;
+  margin: .4rem 0 .8rem;
+}
+
+.free-card {
+  border-color: var(--teal);
+  background: linear-gradient(135deg, #EFFAF6 0%, #FFFDF8 100%);
+}
+
+.free-badge {
+  display: inline-block;
+  font-size: .8rem;
+  font-weight: 800;
+  color: #125443;
+  background: #D8F3E7;
+  border-radius: 999px;
+  padding: .2rem .7rem;
+  margin: 0 0 .5rem;
+}
+
+.btn-free {
+  background: #176B57;
+  border-color: #125443;
+  color: #FFFDF8;
+}
+.btn-free:hover { background: #125443; color: #FFFDF8; }
+.btn-free:disabled { background: #8FA8A0; border-color: #8FA8A0; }
+
+.mini-rail-list {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  margin: .4rem 0 .85rem;
+}
+.mini-rail {
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: .55rem .7rem;
+  font-size: .92rem;
+}
+.mini-peer { padding: .55rem .7rem .4rem; }
+.mini-peer .peer-actions { margin-top: .1rem; }
+.mini-free a { font-weight: 700; display: inline-flex; align-items: center; min-height: 44px; }
+.mini-badge {
+  display: inline-block;
+  margin-left: .35rem;
+  font-size: .76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  background: var(--cream-deep);
+  color: #6B5544;
+  border-radius: 999px;
+  padding: .08rem .5rem;
+}
+.mini-badge.mini-live, .mini-badge[data-live="true"] {
+  background: #D8F3E7;
+  color: #125443;
+}
+.spaced-note { margin-top: .45rem; }
+.receipt-cashout { margin-top: .6rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+
 @media (min-width: 620px) {
   .how-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .doors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

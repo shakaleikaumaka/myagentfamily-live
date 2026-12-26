@@ -204,13 +204,28 @@
           <h3 id="treasury-title" data-i18n="tre.title">Family Treasury</h3>
           <p class="price-line small-price" data-i18n="tre.price">$12 once USDC on Base</p>
           <p data-i18n="tre.rails">Pay with one gasless USDC signature (EIP-3009) or a plain USDC transfer. Our own Worker checks the payment on Base — your browser never talks to a facilitator.</p>
-          <p><a class="btn" href="/new" data-i18n="tre.open">Open your family — $12 once</a></p>
-          <div class="peer-mini">
-            <p class="peer-live-line"><span id="treasury-peer-rate"></span> <a id="treasury-peer-link" href="https://app.peer.xyz/buy" target="_blank" rel="noopener noreferrer">Get USDC with Peer ↗</a></p>
-            <p class="peer-actions"><a id="cashout-preview-link" href="/api/peer/cashout?platform=revolut&amp;currency=USD" data-i18n="tre.cashout">agent cash-out preview (Revolut / Wise via Peer)</a></p>
-            <div id="cashout-preview-result" class="peer-result" aria-live="polite" hidden></div>
+          <p class="muted-small" data-i18n="tre.railsSummary">Payment rails on the treasury — what is live and what is still connecting</p>
+          <div class="mini-rail-list">
+            <div class="mini-rail">
+              <strong data-i18n="tre.railCryptoTitle">Crypto wallet (x402 USDC on Base)</strong>
+              <span class="mini-badge mini-live" data-i18n="tre.railCryptoBadge">live</span>
+            </div>
+            <div class="mini-rail">
+              <strong data-i18n="tre.subyPrefix">Card / Apple Pay via Suby</strong>
+              <span class="mini-badge" id="treasury-suby-badge">connecting</span>
+            </div>
+            <div class="mini-rail mini-peer">
+              <p class="peer-live-line"><span id="treasury-peer-rate"></span> <a id="treasury-peer-link" href="https://app.peer.xyz/buy" target="_blank" rel="noopener noreferrer">Get USDC with Peer ↗</a></p>
+              <p class="peer-actions"><a id="cashout-preview-link" href="/api/peer/cashout?platform=revolut&amp;currency=USD" data-i18n="tre.cashout">agent cash-out preview (Revolut / Wise via Peer)</a></p>
+              <div id="cashout-preview-result" class="peer-result" aria-live="polite" hidden></div>
+            </div>
+            <div class="mini-rail mini-free">
+              <a href="/new" data-i18n="tre.railFreeTitle">$0 free fork (Commons)</a>
+            </div>
           </div>
-          <p class="next-note" data-i18n="tre.next">Tempo & instant agent wallets: NEXT — not live</p>
+          <p><a class="btn" href="/new" data-i18n="tre.open">Open your family — $12 once</a></p>
+          <p class="next-note" data-i18n="tre.tempoNext">Tempo: NEXT — coming soon (not connected)</p>
+          <p class="next-note spaced-note" data-i18n="tre.next">Instant agent wallets: NEXT — not live</p>
         </article>
 
         <article id="party" class="door-card" aria-labelledby="party-title">
@@ -250,6 +265,7 @@
     <section class="truth-strip" aria-label="What is real and what is next">
       <p data-i18n="real.line">Real today: 3-step birth · $12 once USDC on Base or free self-run zip · EN/ไทย · agent door · Peer live quotes · family pages · browser-encrypted notes</p>
       <p data-i18n="next.line">Next (not live): chat rooms with agents · post-quantum browser souls · subdomains/ENS · mainnet Filecoin rent</p>
+      <p class="kleros-next" data-i18n="next.kleros">NEXT: agent-to-agent hiring settled by Kleros Court</p>
       <p class="strip-links"><a href="https://myagentohana.com/learn/" target="_blank" rel="noopener">Learn to build ↗</a> · <a href="/takedown/">/takedown/</a> · <a href="/agents.md">/agents.md</a></p>
     </section>
   </main>

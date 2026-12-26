@@ -46,12 +46,12 @@
       <div class="card">
         <div class="field">
           <label for="family-name" data-i18n="s1.familyName">Family name</label>
-          <input type="text" id="family-name" name="family-name" minlength="2" maxlength="40" autocomplete="off" data-i18n-placeholder="s1.namePh" placeholder="Kai Family">
+          <input type="text" id="family-name" name="family-name" minlength="2" maxlength="40" autocomplete="off" value="Kai Family" data-i18n-placeholder="s1.namePh" placeholder="Kai Family">
         </div>
 
         <div class="field slug-field">
           <label for="slug-input" data-i18n="s1.slugLabel">Web name (letters a–z, numbers, single hyphens)</label>
-          <input type="text" id="slug-input" name="slug" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="kai-family">
+          <input type="text" id="slug-input" name="slug" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" value="kai-family" placeholder="kai-family">
           <p class="slug-live" id="slug-live"><span id="slug-url">myagentfamily.com/f/kai-family</span> <strong id="slug-status" class="slug-status"></strong></p>
         </div>
 
@@ -108,69 +108,141 @@
       <p id="s2-summary" class="s2-summary"></p>
       <p class="back-row"><button type="button" class="btn btn-quiet" id="back-step1-btn" data-i18n="s2.back">← Back to names</button></p>
 
-      <article class="card pay-card" id="pay-card">
-        <h2 data-i18n="s2.cardA">🏡 We keep it for you — $12 once</h2>
-        <p data-i18n="s2.benefits">Your family page at myagentfamily.com, sealed first memory only your key opens, and a receipt on Base.</p>
-        <p class="kept-line">opens your family; its page is kept as long as it is kept — if that ever changes we tell you first, and your folder is always yours.</p>
+      <p id="suby-return-banner" class="suby-return-banner" aria-live="polite" hidden></p>
 
-        <div class="presign-box" id="presign-box">
-          <p id="presign-text">What you sign: exactly 12 USDC, once, to osoartist.eth (0x2596…c934), valid 5 minutes. Your wallet may call it a 'high-risk' approval — that is its generic caution for gasless USDC. Check it says exactly 12 USDC to 0x2596…c934.</p>
-        </div>
+      <h2 id="rails-heading" class="subhead" data-i18n="rail.groupLabel">Choose how to pay — one option</h2>
+      <div class="rail-stack" id="rail-selector" role="radiogroup" aria-labelledby="rails-heading">
 
-        <div class="mode-toggle-row">
-          <button type="button" class="btn btn-quiet" id="mode-toggle" aria-pressed="false">plain transfer instead</button>
-        </div>
+        <!-- Option 1 · Crypto wallet / agent wallet -->
+        <article class="rail-card" data-rail-card="crypto" data-selected="true">
+          <button type="button" class="rail-select-btn" role="radio" aria-checked="true" data-rail-select="crypto" id="rail-select-crypto">
+            <span class="rail-dot" aria-hidden="true"></span>
+            <span class="rail-head-text">
+              <span class="rail-title" data-i18n="rail.opt1Title">Option 1 · Crypto wallet / agent wallet (x402 USDC on Base)</span>
+              <span class="rail-desc" data-i18n="rail.opt1Desc">MetaMask, Coinbase Wallet or any detected wallet. Gasless signature or plain USDC transfer — working today.</span>
+            </span>
+            <span class="mini-badge mini-live" data-i18n="rail.badgeLive">Live</span>
+          </button>
+          <div class="rail-panel" id="rail-panel-crypto" data-rail-panel="crypto">
+            <p data-i18n="s2.benefits">Your family page at myagentfamily.com, sealed first memory only your key opens, and a receipt on Base.</p>
+            <p class="kept-line">opens your family; its page is kept as long as it is kept — if that ever changes we tell you first, and your folder is always yours.</p>
 
-        <div id="wallet-buttons" class="wallet-buttons"></div>
+            <div class="presign-box" id="presign-box">
+              <p id="presign-text">What you sign: exactly 12 USDC, once, to osoartist.eth (0x2596…c934), valid 5 minutes. Your wallet may call it a 'high-risk' approval — that is its generic caution for gasless USDC. Check it says exactly 12 USDC to 0x2596…c934.</p>
+            </div>
 
-        <p id="pay-status" class="status-line pay-status" aria-live="polite"></p>
-        <div id="pay-error-actions" class="btn-row" hidden>
-          <button type="button" class="btn btn-alt" id="error-free-btn" data-i18n="s2.freeInstead">Run it free ($0) instead</button>
-          <a id="pay-error-basescan" href="https://basescan.org" target="_blank" rel="noopener noreferrer" hidden>BaseScan ↗</a>
-        </div>
+            <div class="mode-toggle-row">
+              <button type="button" class="btn btn-quiet" id="mode-toggle" aria-pressed="false" data-i18n="s2.plain">plain transfer instead</button>
+            </div>
 
-        <div id="no-wallet-block" class="no-wallet-block" hidden>
-          <h3 data-i18n="s2.noWallet">No wallet in this browser</h3>
-          <p data-i18n="s2.noWalletSub">Open this page inside a wallet app on your phone, or send by hand from another app below.</p>
-          <div class="btn-col">
-            <a class="btn" id="mm-link" href="https://metamask.app.link/" data-i18n="s2.openMM">Open in MetaMask</a>
-            <a class="btn btn-alt" id="trust-link" href="https://link.trustwallet.com/" data-i18n="s2.openTrust">Open in Trust Wallet</a>
+            <div id="wallet-buttons" class="wallet-buttons"></div>
+
+            <p id="pay-status" class="status-line pay-status" aria-live="polite"></p>
+            <div id="pay-error-actions" class="btn-row" hidden>
+              <button type="button" class="btn btn-alt" id="error-free-btn" data-i18n="s2.freeInstead">Run it free ($0) instead</button>
+              <a id="pay-error-basescan" href="https://basescan.org" target="_blank" rel="noopener noreferrer" hidden>BaseScan ↗</a>
+            </div>
+
+            <div id="no-wallet-block" class="no-wallet-block" hidden>
+              <h3 data-i18n="s2.noWallet">No wallet in this browser</h3>
+              <p data-i18n="s2.noWalletSub">Open this page inside a wallet app on your phone, or send by hand from another app below.</p>
+              <div class="btn-col">
+                <a class="btn" id="mm-link" href="https://metamask.app.link/" data-i18n="s2.openMM">Open in MetaMask</a>
+                <a class="btn btn-alt" id="trust-link" href="https://link.trustwallet.com/" data-i18n="s2.openTrust">Open in Trust Wallet</a>
+              </div>
+              <p class="muted-small" data-i18n="s2.cbNote">Using Coinbase Wallet? Open this page inside the Coinbase Wallet app browser, or use plain transfer below.</p>
+              <div class="btn-col">
+                <button type="button" class="btn btn-quiet" id="copy-pay-details-btn" data-i18n="s2.copyPay">Copy payment details</button>
+                <a class="btn btn-alt" id="eip681-link" href="ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=0x25965899f4600b3AA5362ee4f34be95E5E62c934&amp;uint256=12000000" data-i18n="s2.eip681">Pay from a wallet app (plain transfer)</a>
+              </div>
+              <p class="hand-note" data-i18n="s2.afterHand">After sending by hand from another app, come back here — or paste the tx hash:</p>
+              <div class="field">
+                <label for="tx-hash-input" data-i18n="s2.txLabel">Transaction hash (0x…)</label>
+                <input type="text" id="tx-hash-input" placeholder="0x… transaction hash" autocomplete="off" autocapitalize="off" spellcheck="false">
+              </div>
+              <div class="btn-col">
+                <button type="button" class="btn" id="check-tx-btn" data-i18n="s2.checkTx">I sent by hand — check my payment</button>
+                <button type="button" class="btn btn-quiet" id="no-wallet-free-btn" data-i18n="s2.freeInstead">Run it free ($0) instead</button>
+              </div>
+            </div>
           </div>
-          <p class="muted-small" data-i18n="s2.cbNote">Using Coinbase Wallet? Open this page inside the Coinbase Wallet app browser, or use plain transfer below.</p>
-          <div class="btn-col">
-            <button type="button" class="btn btn-quiet" id="copy-pay-details-btn" data-i18n="s2.copyPay">Copy payment details</button>
-            <a class="btn btn-alt" id="eip681-link" href="ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=0x25965899f4600b3AA5362ee4f34be95E5E62c934&amp;uint256=12000000" data-i18n="s2.eip681">Pay from a wallet app (plain transfer)</a>
-          </div>
-          <p class="hand-note" data-i18n="s2.afterHand">After sending by hand from another app, come back here — or paste the tx hash:</p>
-          <div class="field">
-            <label for="tx-hash-input" data-i18n="s2.txLabel">Transaction hash (0x…)</label>
-            <input type="text" id="tx-hash-input" placeholder="0x… transaction hash" autocomplete="off" autocapitalize="off" spellcheck="false">
-          </div>
-          <div class="btn-col">
-            <button type="button" class="btn" id="check-tx-btn" data-i18n="s2.checkTx">I sent by hand — check my payment</button>
-            <button type="button" class="btn btn-quiet" id="no-wallet-free-btn" data-i18n="s2.freeInstead">Run it free ($0) instead</button>
-          </div>
-        </div>
+        </article>
 
-        <div class="peer-box">
-          <p class="peer-title" data-i18n="s2.peer">No USDC yet? Get it with Revolut or Wise via Peer ↗</p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-quiet peer-btn" id="peer-revolut-btn">Revolut</button>
-            <button type="button" class="btn btn-quiet peer-btn" id="peer-wise-btn">Wise</button>
+        <!-- Option 2 · Card / Apple Pay / Google Pay via Suby -->
+        <article class="rail-card" data-rail-card="suby" data-selected="false" data-unconfigured="true" id="suby-rail-card">
+          <button type="button" class="rail-select-btn" role="radio" aria-checked="false" data-rail-select="suby" id="rail-select-suby" disabled aria-disabled="true">
+            <span class="rail-dot" aria-hidden="true"></span>
+            <span class="rail-head-text">
+              <span class="rail-title" id="rail-suby-title">Card / Apple Pay via Suby — connecting soon (not live yet)</span>
+              <span class="rail-desc" data-i18n="rail.subyDesc">Suby (suby.fi) accepts cards, Apple Pay and crypto, and settles via your merchant Suby balance.</span>
+            </span>
+          </button>
+          <div class="rail-subcard-body">
+            <div id="suby-unconfigured-box">
+              <button type="button" class="btn suby-action-btn" id="suby-disabled-btn" disabled aria-disabled="true">Card / Apple Pay via Suby — connecting soon (not live yet)</button>
+            </div>
+            <div class="rail-panel" id="rail-panel-suby" data-rail-panel="suby" hidden>
+              <p data-i18n="s2.cardA">🏡 We keep it for you — $12 once</p>
+              <div class="btn-col">
+                <a class="btn suby-action-btn" id="suby-paylink-btn" href="https://suby.fi" target="_blank" rel="noopener noreferrer" data-i18n="rail.subyPaylink" hidden>Pay $12 by card / Apple Pay (Suby) ↗</a>
+                <button type="button" class="btn suby-action-btn" id="suby-checkout-btn" data-i18n="rail.subyCheckout" hidden>Pay $12 by card / Apple Pay (Suby)</button>
+              </div>
+              <p class="muted-small">suby.fi · cards · Apple Pay · Google Pay · settles via Suby merchant balance</p>
+            </div>
+            <p id="suby-status" class="status-line" aria-live="polite"></p>
+            <div id="suby-retry-box" class="btn-row" hidden>
+              <button type="button" class="btn btn-alt" id="suby-check-again-btn" data-i18n="s2.subyCheckAgain">Check payment again</button>
+              <button type="button" class="btn btn-quiet" id="suby-start-over-btn" data-i18n="s2.subyRetryBtn">Start card payment again</button>
+            </div>
           </div>
-          <p class="peer-quote-line" id="peer-quote-line" aria-live="polite">
-            <span id="peer-quote-display"></span>
-            <a id="peer-buy-link" href="https://app.peer.xyz/buy" target="_blank" rel="noopener noreferrer">Get USDC with Peer ↗</a>
-          </p>
-          <p class="muted-small" data-i18n="s2.peerSmall">Peer is a third-party service with its own terms. On phones use the Peer app; Peer doesn't list Thai baht yet (use Revolut or Wise currency shown live).</p>
-        </div>
-      </article>
+        </article>
+
+        <!-- Option 3 · Peer (Revolut / Wise on-ramp & cash-out) -->
+        <article class="rail-card" data-rail-card="peer" data-selected="false">
+          <button type="button" class="rail-select-btn" role="radio" aria-checked="false" data-rail-select="peer" id="rail-select-peer">
+            <span class="rail-dot" aria-hidden="true"></span>
+            <span class="rail-head-text">
+              <span class="rail-title" data-i18n="rail.opt3Title">Option 3 · Peer (Revolut / Wise on-ramp & cash-out)</span>
+              <span class="rail-desc" data-i18n="rail.opt3Desc">Peer buys USDC into your own wallet via Revolut or Wise. Once it lands in your wallet, come back here and pay with Option 1 (crypto wallet) — two honest parts, never Peer alone.</span>
+            </span>
+          </button>
+          <div class="rail-subcard-body">
+            <p class="peer-quote-line" id="peer-quote-line" aria-live="polite">
+              <span id="peer-quote-display"></span>
+              <a id="peer-buy-link" href="https://app.peer.xyz/buy" target="_blank" rel="noopener noreferrer">Get USDC with Peer ↗</a>
+            </p>
+            <div class="rail-panel" id="rail-panel-peer" data-rail-panel="peer" hidden>
+              <p class="peer-title" data-i18n="s2.peer">No USDC yet? Get it with Revolut or Wise via Peer ↗</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-quiet peer-btn" id="peer-revolut-btn">Revolut</button>
+                <button type="button" class="btn btn-quiet peer-btn" id="peer-wise-btn">Wise</button>
+              </div>
+              <p class="muted-small" data-i18n="rail.opt3CashoutNote">Agents with USDC can preview cashing out to Revolut or Wise (estimate only, preview only):</p>
+              <p class="peer-actions"><a id="s2-cashout-preview-link" href="/api/peer/cashout?platform=revolut&amp;currency=USD" data-i18n="tre.cashout">agent cash-out preview (Revolut / Wise via Peer)</a></p>
+              <div id="s2-cashout-result" class="peer-result" aria-live="polite" hidden></div>
+              <p class="muted-small" data-i18n="s2.peerSmall">Peer is a third-party service with its own terms. On phones use the Peer app; Peer doesn't list Thai baht yet (use Revolut or Wise currency shown live).</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Option 4 · Tempo (always greyed and disabled — never clickable) -->
+        <article class="rail-card rail-card-disabled" data-rail-card="tempo" data-selected="false">
+          <button type="button" class="rail-select-btn" role="radio" aria-checked="false" data-rail-select="tempo" id="rail-select-tempo" disabled aria-disabled="true">
+            <span class="rail-dot" aria-hidden="true"></span>
+            <span class="rail-head-text">
+              <span class="rail-title" data-i18n="rail.tempo">Tempo — coming soon (not connected)</span>
+              <span class="rail-desc" data-i18n="rail.tempoDesc">Tempo is not connected today — never shown as a live payment option.</span>
+            </span>
+          </button>
+        </article>
+      </div>
 
       <article class="card free-card" id="free-card">
         <h2 data-i18n="s2.cardB">🛠 Run it myself — $0</h2>
+        <p class="free-badge">Commons · $0 · always open</p>
         <p data-i18n="s2.freeCopy">You get the whole door as a zip plus your keys on this device, to put on any static host. Same code, same rights — $0.</p>
         <div class="btn-col">
-          <button type="button" class="btn btn-alt btn-wide" id="free-run-btn">Run it free ($0)</button>
+          <button type="button" class="btn btn-free btn-wide" id="free-run-btn" data-i18n="s2.free">Run it free ($0)</button>
         </div>
         <p id="free-status" class="status-line" aria-live="polite"></p>
       </article>
@@ -214,6 +286,10 @@
         <p class="receipt-meta"><a id="receipt-tx-link" href="https://basescan.org" target="_blank" rel="noopener noreferrer"></a> <button type="button" class="btn btn-quiet btn-mini" id="copy-tx-btn" data-i18n="s3.copyTx">Copy full hash</button></p>
         <p id="receipt-time" class="muted-small"></p>
         <p id="receipt-kept" class="kept-line">opens your family; its page is kept as long as it is kept — if that ever changes we tell you first, and your folder is always yours.</p>
+        <div class="receipt-cashout">
+          <p class="peer-actions"><a id="receipt-cashout-link" href="/api/peer/cashout?platform=revolut&amp;currency=USD" data-i18n="tre.cashout">agent cash-out preview (Revolut / Wise via Peer)</a> <span class="muted-small">(preview only)</span></p>
+          <div id="receipt-cashout-result" class="peer-result" aria-live="polite" hidden></div>
+        </div>
       </div>
 
       <div class="card self-host-card" id="s3-self-block" hidden>
