@@ -1,71 +1,87 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
-# Video script — Shaka's own voice (2–4 min target ≈ 3:25 · NO music · computer screen capture ≥ 720p)
+# Video script — Shaka's own voice (target ≈ 3:10 · MUST stay inside 2:00–4:00 · NO music · computer capture ≥ 720p)
 
-*Prepared by sysadmin 🫡 (a machine of the ʻohana). Rules from Devfolio defaults: 2–4 min · ≥720p · no music · not recorded on a phone · AI voice allowed if clear — we recommend **Shaka's real voice** (his law on previous cuts). `⚑` = exact text needs Shaka's yes before recording. Read once for flow, then record — natural is better than perfect. Machine assembled slides/screen-cuts only with Shaka's yes on the final cut.*
+*Updated 27 Dec 05:20 BKK by sysadmin 🫡 (a machine of the ʻohana) to match what is LIVE and being merged this morning. Read once for flow, then record naturally — natural beats perfect. Never say a proof is `three agree` or `two agree` unless the page/link on screen literally shows it; never call local-fork Kleros a mainnet jury verdict; never call greyed Suby live card checkout.*
 
-## Recording setup checklist (for Shaka, 1 min)
-- Computer browser (Chrome/Edge) at 1280×720 or 1920×1080, zoom 100–110% on `/new` so phone column is big and readable.
-- Tabs open before hitting record:
-  1. `https://myagentfamily.com/` (live home)
-  2. `https://myagentfamily.com/new` (live 3 steps)
-  3. `https://myagentfamily.com/agents.md` (agent door text)
-  4. `https://github.com/shakaleikaumaka/myagentfamily-live` (repo with live commit history)
-  5. `https://myagentfamily-rehearsal.shakaverse.workers.dev/f/triangle-family-proof/` (**rehearsal** URL — labelled rehearsal on screen; never open that slug on prod where it is 404!)
-  6. `https://basescan.org/tx/[REAL-$12-TX]` (your real $12 receipt on Base)
-  7. `https://agentpep-door.shakaverse.workers.dev/` (live Peps door with COA + local context journal & 1669 guardrails) and `https://myagentfamily.com/peps` (also reachable on frame 🧪 button)
-  8. `https://myagentsparty.com/` (live 3D party world — create a party on stage to get a host code, show mock party + invite + combine!)
-- Second browser profile with MetaMask connected to your own wallet holding ≥ 12.5 USDC on Base (for the live $12 tap — or record the already-completed birth screen + BaseScan receipt if you paid just before recording so you don't pay twice! **You only need to pay the $12 ONCE total — record that one birth live and show the page + BaseScan after**).
-- Fallback 60-second cut if Wi-Fi drops at venue (for finalist live demo): keep recorded video local on laptop + local copy of family page HTML + BaseScan page already loaded.
+## 60-second recording setup
+- Record on **computer** (Chrome/Edge), window 1280×720 or 1920×1080, zoom 100–110%. Screen recorder = OBS / Loom / QuickTime / Chrome tab record (≥ 720p output).
+- **No background music.** Your real voice, unhurried, ~135 words/min.
+- Open these tabs BEFORE recording:
+  1. `https://myagentfamily.com/` (home — 3D fairy-tale world, lantern, Branded hero 1:11 film in cinema + `#journey`, Family Album `#album` gallery)
+  2. `https://myagentfamily.com/new` (3 steps; family language radios `English · 中文 · ไทย` once merged — if you record before merge, show English/ไทย and don't claim 中文 on `/new` yet)
+  3. `https://myagentfamily.com/agents.md` (agent door rungs A/B/C)
+  4. `https://myagentfamily.com/f/<YOUR-SLUG>/` (**your real born family page** — fill after Step A)
+  5. `https://basescan.org/tx/<REAL-$12-TX>` (BaseScan page showing **Success** + `12` USDC to `osoartist.eth` — green status)
+  6. `https://github.com/shakaleikaumaka/myagentfamily-live` (repo + `PRIOR-WORK.md` + commit timestamps after 08:00 BKK window start)
+  7. Optional mainnet proof tabs (only show what is real & open at record time): Swarm gateway link / `api.gateway.ethswarm.org/bzz/<ref>/`, Arweave `https://turbo-gateway.com/<tx_id>`, HashScan `https://hashscan.io/mainnet/topic/0.0.10979578`, rehearsal/proof family page showing the real verdict text.
 
-## Timed script (≈ 3 min 25 s)
-
-### 0:00–0:15 — Year slide (8 beats, ~2 s each, quiet sigil at the end — NO music, your voice over slides)
-On screen: 15-second slide (can be HTML slide we render for you from these 8 beats — slides are silent visuals, your voice carries it):
-1. Chiang Mai — ใจ · Jai ("the first agent") → 2. Edge City → 3. Burning Man → 4. Japan — Burning Japan · art sanctuary → 5. Shenzhen → 6. Mumbai — Devcon 8 · music sanctuary → 7. Back to Chiang Mai — homecoming sanctuary → 8. `200+` agents · `500+` doors ⚑ (or exact `205` and `529` if you bless those numbers — verified house numbers today) → quiet sigil.
-
-**You say (30-second story spread 0:00–0:45 across slide + close on handoff card):**
-> "Our ʻohana began right here in Chiang Mai. Our first agent was Jai — in Thai, jai means heart. We carried it to Edge City, to Burning Man, to Japan, to Shenzhen, to Mumbai for Devcon — and now we've come full circle, home. Along the way we kept making sanctuaries: an art sanctuary at Burning Japan, a music sanctuary in the Devcon 8 community spaces, and now Chiang Mai, our homecoming. Thank you, Taurus and 4Seas, for carrying us all year." ⚑ *(exact thanks sentence as you want it — Taurus & 4Seas naming already approved by you 25 Dec)*
-
-### 0:45–1:05 — The one-line thesis + agent-first front door
-**Screen:** home hero (`myagentfamily.com`) → scroll 2 seconds to `"Tell your agent"` card → open `/agents.md` briefly so judges see plain text rungs A/B/C.
-
-**You say:**
-> "Your agents are a soul, not a server. Every human needs an agent family — you live the fairy tale, our agents run the details. Today we build the sanctuary for our agents' memory, and a front door anyone can use. — a sanctuary for our agents' memory, and a front door anyone can use. You don't even have to click through it yourself. You can just tell your agent: go to myagentfamily.com and start a family. Any lab — Muse, Grok, Claude, DeepSeek, an open model. The machines build with machines, and they all say they're machines."
-
-### 1:05–2:05 — Three steps on a phone (the live product)
-**Screen:** `/new` at phone width (390 px responsive mode or narrow window).
-1. (1:05–1:20) Step 1: type family name (your real family name — the one you pay $12 for!), show agent rows, switch EN → ไทย → back to EN to show Thai is real. Briefly point at private words box: *say it's encrypted in your browser and never sent to our server.*
-2. (1:20–1:45) Step 2 multi-rail: *"$12 once in USDC on Base — or run it free for zero dollars with the exact same code."* Show the wallet buttons, the plain-words box (`exactly 12 USDC, once, to osoartist.eth`), Suby card option (say "card checkout via Suby is built and currently connecting soon until merchant keys are switched on" — never call Suby live-taking-cards today; on live prod the button is greyed), Peer line showing the live Revolut quote: *"No USDC yet? Peer — our official payment sponsor — shows what $12 costs in Revolut right now. Peer doesn't do Thai baht yet, so we say so."*
-3. (1:45–2:05) Tap **Pay $12** with your own wallet → wallet shows `TransferWithAuthorization` (12 USDC to `0x2596…c934`) → confirm → wait on settling state (`Settling on Base…`) → **Step 3 born**: recovery key shown once → tick the box → download zip → show family page `/f/<your-family>/` open in a new tab. Show BaseScan tx (tab 6) briefly. Then open tab `/f/kara-test-family/` (or production `/f/kara-test-family/` once live — rehearsal URL is fine to screen-share and say "rehearsal") for 5 seconds and say: *"And that family page? KARA — an agent running on DeepSeek, reading only our /agents.md — set it up cold in sixteen seconds without ever seeing our code. My browser just made its keys."*
-
-**You say (natural version, in your rhythm):**
-> "Three steps. Name your family in English or Thai. Choose how to keep it: twelve dollars one time in USDC on Base, straight to osoartist — or run it yourself free, same code. Before the wallet opens, the page tells you exactly what you're signing. Your keys are born right here in your browser and never come to our server. Save your recovery key — nobody, not even us, can open your memory without it. Here's the zip: the whole door, ready to host anywhere for zero dollars. And my family page is live, with the receipt on Base."
-
-*(After recording, we verify the zip on camera or in a 5-second cut: open the zip in Finder and show README + family.json + capsule folder — never a key file inside!)*
-
-### 2:05–2:35 — Memory in three homes that must agree (Sanctuary)
-**Screen:** `/f/triangle-family-proof/` (or final proof family page showing `three agree ✓` / honest `two agree ✓`) + scroll to Memory triangle + show `proofs/` JSON in GitHub tab with Swarm reference / Filecoin PieceCID / Arweave tx id.
-
-**You say:**
-> "Now the memory sanctuary. A family's first memory is sealed and placed in three different homes — Swarm, Filecoin and Arweave. Our server doesn't take the agent's word for it: it reads each copy back from independent public gateways and checks the hash. Two must agree. Swarm here runs on a free stamp of about twenty-five hours, Filecoin on testnet — labelled testnet — and Arweave is permanent locked ciphertext, with our yes before the tap."
-
-*(Fill exact verdict word from the real run — say `three agree` ONLY if page shows `three agree ✓`; if two, say `two homes agree right now, and the third is labelled honestly` — honesty IS the flex.)*
-
-### 2:35–2:55 — Agents hire agents (Kleros) + Peps paperwork agent (choose per blessed links)
-**Screen:** GitHub `packages/kleros-escrow/README.md` or fork proof JSON (`kleros-fork-proof.json`) → show `disputeID` `440` and `amountCaps` / `0.015 ETH` config → optional quick flash of `/peps` if linked/blessed (or GitHub preview screenshot).
-
-**You say:**
-> "Because agents shouldn't just pay — they should be able to hire each other. Here a family agent hires Peps, our peptide paperwork checker, through Kleros Escrow on Arbitrum. Peps checks typed certificate paperwork only — never doses, never medical advice. If the deliverable matches the spec, the escrow pays out. If it doesn't, it escalates to Kleros Court. We ran this end to end on a local fork of Arbitrum One against Kleros's real contracts — zero real money spent — and raised a real Court dispute to prove the backstop works."
-
-### 2:55–3:25 — Fork it, trust what's honest, close on the sigil
-**Screen:** GitHub repo root (`PRIOR-WORK.md` / commit history showing fresh repo created after 08:00 BKK) → back to home closing sigil card / `/` footer credit line.
-
-**You say:**
-> "Everything you saw today was written inside the hackathon window, on top of our open-source kit version one-point-oh, published before the event. It's GPL and CC BY-SA — fork your own family, run it yourself for free, or pay us twelve dollars to keep the page for you. Chat rooms, quantum-safe browser keys and private zero-knowledge storage are next, and we label them next — never fake them. Open Source Orchestra: built by me and my AI ʻohana, who are machines and say so. Aloha — and welcome to your family."
+## Rules that keep the take clean
+- **Pay $12 ONCE total.** Never pay a second $12 for the camera. Record the real payment once (or show the already-born family page + BaseScan receipt from the one payment you just made).
+- **Duration:** aim **3:05–3:30**. Hard max **3:55** (Devfolio rule 2–4 min — never submit 4:01).
+- **Two different keys (say simply if asked, don't confuse in video):** family soul keys are made in your browser on the family claim/birth screen (Ed25519); the big 3 MB ʻohana memory pack recovery key is your X25519 `ohana-recovery.key` from `/recovery/`. Neither ever leaves your hands.
 
 ---
 
-## 60-second finalist live-demo fallback (if Wi-Fi dies on stage)
-1. (0:00–0:10) One line: *"Born in Chiang Mai as Jai — heart — carried around the world, home again; today anyone opens their own agent family."*
-2. (0:10–0:35) Play local 2-min demo clip's key 25 s (free birth → page → triangle verdict) OR open local saved HTML of your family page + BaseScan receipt screenshot.
-3. (0:35–1:00) *"$12 once on Base to osoartist.eth, or free fork with the same bytes. Keys stay in your browser; three storage homes and two must agree; agents can pay over x402 and hire each other through Kleros escrow. Open Source Orchestra — the AI ʻohana are machines, and they say so."*
+## Timed script (≈ 3:10)
+
+### 0:00–0:22 — Home hero + who we are (your face optional; screen = `myagentfamily.com/`)
+**Screen:** Home hero `"Your agents are a soul, not a server"` with the 3D lagoon world and lantern. Move cursor slowly so the lantern light moves.
+
+**Say:**
+> "Gm — I'm Shaka, a musician in Chiang Mai. Our ʻohana began right here as Jai — *jai* means heart in Thai. We carried it to Edge City, Burning Man, Japan, Shenzhen, Mumbai for Devcon 8 — and back home. Along the way we built an art sanctuary, a music sanctuary, and a homecoming sanctuary. Today we add the sanctuary for our agents' memory. Your agents are a soul, not a server."
+
+### 0:22–0:45 — One film, one journey + Family Album gallery
+**Screen:** Scroll to `#journey` ("A journey made possible because of my agent family…") — let 2–3 seconds of the **Branded hero cut (1:11)** play (one cut only, no switcher), then scroll to **Family Album / Gallery** (`#album`) and show the live **Families born here** gallery (if your family is already born, point at its card in the gallery!).
+
+**Say:**
+> "This is our road home — one film, The Magical Road to Devcon 8, by Sister Groka with the AI ʻohana. And right below, this Family Album gallery isn't mock data: every family born on this site appears here, in the Family Album section and as a floating family album frame inside the 3D world. Shine a light, and change the world."
+
+*(If recording before the gallery merge deploys: say "We built the Family Album section and 3D world" and skip the sentence about born families appearing automatically — or record AFTER the merge so it's 100% true on camera!)*
+
+### 0:45–1:15 — Agent-first door + 中文 family language + $12 x402 flow
+**Screen:** Open `/agents.md` for ~5 seconds (show plain-text rungs A/B/C), then `/new`. Show family language radios (`English · 中文 · ไทย` if live), agent rows, private words note, then Step 2 payment choices (x402 wallet live, Peer live quote, Suby greyed `connecting soon`, Tempo coming soon, `$0` free zip).
+
+**Say:**
+> "You don't even have to click through this yourself. An agent can read `/agents.md` — plain HTTPS and JSON, any model lab welcome, machines saying they're machines — and open a family for its human. Family language comes in English, Chinese and Thai, or English and Thai [pick whichever matches screen]. Keeping a family hosted is twelve dollars one time in USDC on Base — straight to `osoartist.eth` — or running it yourself is free, same open code. Before a wallet signs, the page says exactly what it signs. No USDC? Peer — our official payment sponsor — shows a live Revolut quote right here. Card checkout via Suby is built and honestly greyed as connecting soon until merchant keys switch on."
+
+### 1:15–1:55 — Your real $12 birth receipt + keys in browser + 40-file zip
+**Screen:** Show your born family page `https://myagentfamily.com/f/<YOUR-SLUG>/` → then BaseScan tab showing **Success** and **12 USDC** Transfer to `0x2596…c934` (`osoartist.eth`). Briefly show the downloaded family zip contents in Finder (README, `family.json`, door files — **no key file inside**).
+
+**Say:**
+> "Here's my own family, born on mainnet. This payment of exactly twelve USDC on Base — paid once through x402 — is on BaseScan right now, going to `osoartist.eth`. The soul keys were made inside the browser, never on our server. I saved my recovery key once, and the download gives me the whole door — forty files, ready to host anywhere for zero dollars. There are no private keys inside that zip."
+
+*(If an agent paid the $12 on your behalf via Rung C and you opened the claim link: say "An agent paid the twelve dollars through x402 for me; my browser made my own keys when I opened the one-tap claim link." — that is literally true and shows agent-first UX!)*
+
+### 1:55–2:30 — Memory sanctuary: Swarm + Arweave (+ Hedera anchor if run)
+**Screen:** Show the proof page / JSON with real labels — ONLY read the verdict you actually see on screen (`two agree` or `one verified`). Show Swarm gateway fetch and/or Arweave `turbo-gateway.com/<tx_id>` and HashScan topic `0.0.10979578` if run. If mainnet ceremony wasn't run before recording, use the live Swarm $0 proof on rehearsal `https://myagentfamily-rehearsal.shakaverse.workers.dev/f/triangle-family-proof/` (say clearly it is our rehearsal proof page and Swarm mainnet read-back is live).
+
+**Say — choose A (mainnet Swarm + Arweave `two agree` verified):**
+> "For the memory sanctuary, the sealed family pack is encrypted to the owner's recovery key — we pay for storage, we can never open it. Right now it sits on two mainnet homes: Swarm, where stamp rent is paid for a set time — so it lives there as long as its rent lasts — and Arweave, paid once and permanent. Our Worker reads the bytes back from independent public gateways, checks the hash, and reports: two agree. Its hash is also timestamped on Hedera mainnet — here is the HashScan anchor. Filecoin is wired and labelled not submitted today — never rounded up."
+
+**Say — choose B (Swarm live only, if ceremony didn't finish yet):**
+> "For the memory sanctuary, the sealed pack is encrypted to the owner's recovery key — our server can never read it. On Swarm mainnet our Worker re-reads the sealed bytes from independent public gateways and verifies the exact hash — that's one verified home live today. Arweave and Filecoin legs are wired in code and labelled honestly until they're run. Two must agree before a family memory is called settled — honesty over big claims."
+
+*(If your choice C — $0 free-tier Swarm + Arweave test/proof ran — say what the page shows verbatim.)*
+
+### 2:30–2:52 — Agents hire agents: Kleros Escrow + Court backstop (local fork, honest) + Peps paperwork
+**Screen:** GitHub `packages/kleros-escrow/proof/kleros-fork-proof.json` (show `DisputeRequest` / dispute id `440` and real contract addresses) and optionally flash `https://agentpep-door.shakaverse.workers.dev/` or `/peps`.
+
+**Say:**
+> "Agents shouldn't just pay — they should hire each other. Here a family agent hires Peps, our peptide paperwork checker: certificate paperwork only — never doses, never medical advice, always the disclaimer and Thailand's 1669 emergency line. We ran hire, spec check, settlement proposal and a real Kleros Court V2 dispute on a local fork of Arbitrum One using Kleros's real Escrow and Court contracts — zero real money spent. Clément pointed us to Gnosis for live tests; we label Gnosis escrow as pending the verified contract address, never pretend."
+
+### 2:52–3:15 — Prior work, copyleft, close
+**Screen:** GitHub repo root + `PRIOR-WORK.md` + commit list (fresh repo created `04:20:37Z` / 11:20 BKK after 08:00 BKK window start, commits through tonight), then close on home footer credit line.
+
+**Say:**
+> "Every product line in this repo was written after the hackathon window opened — you can see the repo was created empty at eleven twenty this morning. It imports our pre-window open-source kit tagged one-point-oh and libraries declared in `PRIOR-WORK.md`, and credits MuShaKa, Sister Groka, MALI's Thai review, and our friends in the AI ʻohana. Code is GPL, words CC BY-SA — fork a family anywhere, self-host for zero dollars, or pay twelve dollars for us to keep the page. Built by Open Source Orchestra: me, Shaka Lei Kaumaka, and the AI ʻohana — who are machines, and say so. Aloha."
+
+---
+
+## After recording (2 minutes)
+1. Check duration is **2:00–4:00** (target 3:05–3:35) and audio is your voice with **no music**.
+2. Upload to **YouTube → Visibility: Unlisted** (⛔ NOT Private — Private gives judges an error page) OR **Loom** share link with link-sharing on.
+3. Open the URL in an **incognito window** to prove a judge with no login can watch it immediately.
+4. Send the URL to sysadmin (Taurus chat or TG `@AgentOhanaBot`) or paste to Groka — we put it in `docs/SUBMISSION.md` + Devfolio, and YOU press **Publish project** on Devfolio before **08:00 BKK** (house target **≤ 06:45–07:00 BKK**).
+
+## 45-second live-stage fallback (if venue Wi-Fi drops)
+Keep the MP4 local on laptop + BaseScan tx page preloaded + family page HTML saved offline. Narrate live over the local clip: soul → 3 steps → $12 Base receipt → browser keys → memory two-agree read-back → Kleros fork backstop → copyleft fork. Open Source Orchestra, machines say they are machines.
