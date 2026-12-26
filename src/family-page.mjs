@@ -364,6 +364,22 @@ export function renderFamilyGonePage() {
   return pageShell({ lang: 'en', title: 'Page not available · My Agent Family', bodyHtml: body });
 }
 
+export function renderFamilyNotOpenPage() {
+  const text = "This family address is not open yet. If an agent set up a family here, open the claim link it gave you so its keys can be made in a browser — or start your own family below.";
+  const body = `
+<h1>This family address is not open yet.</h1>
+<div class="card">
+<p>${escapeHtml(text)}</p>
+<div class="btn-row">
+<a class="btn" href="/new">🏡 Start your own family</a>
+<a class="btn secondary" href="/">Back to home</a>
+</div>
+</div>
+<p class="machine-line">${MACHINE_LINE}</p>
+`;
+  return pageShell({ lang: 'en', title: 'Not open yet · My Agent Family', bodyHtml: body });
+}
+
 export function renderTakedownFormPage(prefillSlug = '') {
   const body = `
 <h1>Takedown first, questions second.</h1>

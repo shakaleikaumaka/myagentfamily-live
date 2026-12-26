@@ -380,7 +380,8 @@ export async function settleAuthorization(env, { authorization, signature, x402V
     return fail('verify_failed', 'Payment signature could not be verified — nothing left your wallet.');
   }
   if (!verifyRes.okHttp || !verifyRes.json || typeof verifyRes.json !== 'object' || verifyRes.json.isValid !== true) {
-    // Timeout / 5xx / non-JSON / ambiguous: NEVER delete nonce marker, never send to settle.
+    // /verify is read-only and /settle has NOT been sent yet. Release marker so retryable:true can retry cleanly.
+    try { await deleteNonceMarker(env, nonceLower); } catch { /* best effort */ }
     return fail('verify_failed', 'Payment signature could not be verified — nothing left your wallet.');
   }
 

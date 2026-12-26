@@ -6,6 +6,11 @@
 const KEPT_ONCE_LINE = 'opens your family; its page is kept as long as it is kept — if that ever changes we tell you first, and your folder is always yours.';
 const CREDIT_LINE_TEXT = 'Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)';
 
+let claimSession = null;
+let claimArt = null;
+let claimArtValues = null;
+let claimCleanDraftKey = null;
+
 const root = document.getElementById('claim-root');
 const content = document.getElementById('claim-content');
 const rawToken = (root && root.dataset && root.dataset.token) || '';
@@ -197,15 +202,22 @@ function renderPreview(preview) {
     try {
       const kit = await import('/assets/kit-glue.js');
       const values = valuesArea.value.slice(0, 2000); // stays local — never goes into the POST below
-      const session = await kit.createOwnerSession();
+      if (!claimSession) claimSession = await kit.createOwnerSession();
+      const session = claimSession;
       status.textContent = 'Sealing your first memory (encrypted in this browser)…';
       const cleanDraft = { ...draft };
       delete cleanDraft.values;
-      const art = await kit.buildClaimArtifacts(session, {
-        draft: cleanDraft,
-        values,
-        origin: location.origin
-      });
+      const draftKey = JSON.stringify(cleanDraft) + '\n' + values + '\n' + location.origin;
+      if (!claimArt || claimArtValues !== values || claimCleanDraftKey !== draftKey) {
+        claimArt = await kit.buildClaimArtifacts(session, {
+          draft: cleanDraft,
+          values,
+          origin: location.origin
+        });
+        claimArtValues = values;
+        claimCleanDraftKey = draftKey;
+      }
+      const art = claimArt;
       status.textContent = 'Signing your claim with your new owner key…';
       const sigObj = await kit.signClaim(session, preview.draft.slug, token);
       status.textContent = 'Binding your owner key to your family…';
@@ -218,7 +230,8 @@ function renderPreview(preview) {
           recovery_kid: art.recovery_kid,
           capsule_sha256: art.capsule_sha256,
           door_sha256: art.door_sha256,
-          signature: sigObj.signature
+          signature: sigObj.signature,
+          has_values: Boolean(values)
         })
       });
       let data = null;
@@ -229,7 +242,7 @@ function renderPreview(preview) {
         status.className = 'status err';
         status.textContent = errText;
         makeBtn.disabled = false;
-        makeBtn.textContent = '🌱 Make my keys & open my family';
+        makeBtn.textContent = '↻ Retry opening with the same keys';
         return;
       }
       renderBorn({ data, preview, art, session, kit });

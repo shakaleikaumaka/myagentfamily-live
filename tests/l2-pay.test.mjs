@@ -414,14 +414,18 @@ test('facilitator verify/settle failure taxonomy and nonce marker retention rule
     } finally { m.restore(); }
   }
 
-  // 2. /verify 5xx or network throw -> verify_failed, /settle NEVER called, nonce marker KEPT
+  // 2. PA-12: /verify 5xx or network throw -> verify_failed, /settle NEVER called, nonce marker RELEASED so exact retry works
   for (const mode of ['http500', 'throw']) {
     const env = baseEnv();
     const auth = await validAuth(env, sampleDraft(), owner.owner_pub);
+    let verifyDown = true;
     const m = installFetchMock((call) => {
       if (call.url.endsWith('/verify')) {
-        if (mode === 'throw') throw new Error('connection refused');
-        return new Response('upstream down', { status: 500 });
+        if (verifyDown) {
+          if (mode === 'throw') throw new Error('connection refused');
+          return new Response('upstream down', { status: 500 });
+        }
+        return new Response(JSON.stringify({ isValid: true }), { status: 200 });
       }
       if (call.url.endsWith('/settle')) return new Response(JSON.stringify({ success: true, transaction: TX }), { status: 200 });
       return stdRpcHandler()(call);
@@ -430,9 +434,12 @@ test('facilitator verify/settle failure taxonomy and nonce marker retention rule
       const r1 = await settleAuthorization(env, { authorization: auth, signature: SIG });
       assert.equal(r1.ok, false);
       assert.equal(r1.error, 'verify_failed');
-      assert.equal(m.calls.filter((c) => c.url.endsWith('/settle')).length, 0);
+      assert.equal(m.calls.filter((c) => c.url.endsWith('/settle')).length, 0, 'settle never called after verify failure');
+      assert.equal([...env.FAMILIES.store.keys()].some((k) => k.startsWith('nonce:')), false, mode + ': nonce marker released on verify failure');
+      verifyDown = false;
       const r2 = await settleAuthorization(env, { authorization: auth, signature: SIG });
-      assert.equal(r2.error, 'replay_nonce', mode + ': nonce kept on 5xx/timeout');
+      assert.equal(r2.ok, true, mode + ': immediate exact retry after facilitator recovery succeeds (no false replay_nonce)');
+      assert.equal(m.calls.filter((c) => c.url.endsWith('/settle')).length, 1);
     } finally { m.restore(); }
   }
 

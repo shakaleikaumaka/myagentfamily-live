@@ -500,6 +500,17 @@ async function fetchPlan(origin) {
     err.planInvalid = true;
     throw err;
   }
+  if (
+    chainId === 8453 &&
+    (String(payTo).toLowerCase() !== '0x25965899f4600b3aa5362ee4f34be95e5e62c934' ||
+      String(asset).toLowerCase() !== '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913' ||
+      priceUnits !== '12000000')
+  ) {
+    const err = new Error('plan pins mismatch');
+    err.planInvalid = true;
+    err.planPinMismatch = true;
+    throw err;
+  }
   return { ...cfg, pay_to: payTo, asset, price_units: priceUnits, chain_id: chainId };
 }
 
@@ -605,6 +616,10 @@ export async function payWithWallet({
     }
     const vDraft = v.draft;
     const pubDraft = pubDraftOf(vDraft);
+    const usdcAmount = Number(cfg.price_units) / 1e6;
+    const shortPay = String(cfg.pay_to).slice(0, 6) + '…' + String(cfg.pay_to).slice(-4);
+    const isMainPayee = String(cfg.pay_to).toLowerCase() === '0x25965899f4600b3aa5362ee4f34be95e5e62c934';
+    const payeeText = cfg.pay_to_label && (isMainPayee || cfg.pay_to_label !== 'osoartist.eth') ? cfg.pay_to_label : shortPay;
     const valuesText = (draft && typeof draft.values === 'string' && draft.values !== '')
       ? draft.values
       : (vDraft.values || '');
@@ -627,7 +642,7 @@ export async function payWithWallet({
     if (mode === 'plain') {
       const pad32hex = (hex) => String(hex).replace(/^0x/, '').padStart(64, '0');
       const data = '0xa9059cbb' + pad32hex(cfg.pay_to) + pad32hex(BigInt(cfg.price_units).toString(16));
-      tell('Waiting for your wallet — send exactly 12 USDC once to osoartist.eth…');
+      tell(`Waiting for your wallet — send exactly ${usdcAmount} USDC once to ${payeeText}…`);
       const txHash = await provider.request({
         method: 'eth_sendTransaction',
         params: [{ from, to: cfg.asset, value: '0x0', data }],
@@ -686,7 +701,7 @@ export async function payWithWallet({
       },
       message,
     };
-    tell('Waiting for your wallet — confirm it says 12 USDC once to osoartist.eth…');
+    tell(`Waiting for your wallet — confirm it says ${usdcAmount} USDC once to ${payeeText}…`);
     const sig = await provider.request({ method: 'eth_signTypedData_v4', params: [from, JSON.stringify(typedData)] });
     tell('Checking the signature…');
     tell('Settling on Base…');
@@ -705,6 +720,9 @@ export async function payWithWallet({
     if (out.ok) out.zipBytes = withReceiptInZip(out.zipBytes, out.receipt, out.family_url);
     return out;
   } catch (e) {
+    if (e && e.planPinMismatch) {
+      return { ok: false, error: 'plan_invalid', message: 'Payment settings on this server look wrong — nothing left your wallet. Please try the free zip or contact us.' };
+    }
     if (e && e.planInvalid) {
       return { ok: false, error: 'plan_unavailable', message: 'Payment settings could not be loaded — nothing left your wallet. Try again soon or run it free.' };
     }

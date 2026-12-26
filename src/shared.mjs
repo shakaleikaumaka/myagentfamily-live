@@ -19,9 +19,12 @@ export function slugify(text) {
     .replace(/^-+|-+$/g, '');
 }
 
+const COMPACT_SHIELD_BLOCK = Object.freeze(['brentham', 'blakeham', 'gregham', 'hamagents', 'navpoint', 'jordanham']);
 export function slugBlocked(slug) {
   const s = String(slug || '').toLowerCase();
-  if (BLOCKED_TOKENS.has(s)) return true;
+  const compact = s.replace(/-/g, '');
+  if (BLOCKED_TOKENS.has(s) || BLOCKED_TOKENS.has(compact)) return true;
+  if (COMPACT_SHIELD_BLOCK.some((w) => compact.includes(w))) return true;
   return s.split('-').some((t) => BLOCKED_TOKENS.has(t));
 }
 

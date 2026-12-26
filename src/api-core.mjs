@@ -5,6 +5,7 @@
 import plan from '../plan.config.json' with { type: 'json' };
 import {
   SLUG_RE,
+  sha256Hex,
   validateDraft,
   computeDraftHash,
   computeOwnerBind,
@@ -19,6 +20,7 @@ import {
   consumeClaimAndBind,
   getClaim,
   blockFamily,
+  rateLimit,
   bornCount,
   verifyFamilyConsistency
 } from './kv.mjs';
@@ -30,6 +32,7 @@ import {
 import {
   renderFamilyPage,
   renderFamilyGonePage,
+  renderFamilyNotOpenPage,
   renderTakedownFormPage,
   renderTakedownDonePage,
   buildOhanaJson
@@ -225,6 +228,13 @@ async function handleBirth(request, env) {
   if (rail !== 'x402-eip3009' && rail !== 'plain-transfer') {
     safeLog('birth', false, 'bad_rail');
     return jsonRes({ ok: false, error: 'bad_rail', message: 'Choose x402-eip3009 or plain-transfer as the payment rail.' }, 400);
+  }
+  if (rail === 'plain-transfer' && env.ENABLE_PLAIN_TRANSFER !== '1') {
+    safeLog('birth', false, 'plain_rail_disabled');
+    return jsonRes(
+      { ok: false, error: 'plain_rail_disabled', message: 'Direct transfer is off right now — pay with your USDC wallet signature, or run it free ($0).', retryable: false },
+      402
+    );
   }
 
   if (!validHashField(body.capsule_sha256) || !validHashField(body.door_sha256)) {
@@ -438,14 +448,15 @@ async function handleClaimPost(request, env) {
     recovery_kid: cleanKid(body.recovery_kid),
     capsule_sha256: body.capsule_sha256 ? String(body.capsule_sha256).toLowerCase() : null,
     door_sha256: body.door_sha256 ? String(body.door_sha256).toLowerCase() : null,
-    signature: typeof body.signature === 'string' ? body.signature : ''
+    signature: typeof body.signature === 'string' ? body.signature : '',
+    has_values: body && body.has_values === true
   });
   if (!res.ok) {
     const code = res.error || 'bad_request';
     const status =
       code === 'claim_invalid'
         ? 404
-        : ['slug_taken', 'slug_blocked', 'replay_tx', 'duplicate_tx_conflict'].includes(code)
+        : ['slug_taken', 'slug_blocked', 'replay_tx', 'duplicate_tx_conflict', 'claim_already_used', 'claim_busy'].includes(code)
           ? 409
           : 400;
     safeLog('claim_post', false, code);
@@ -475,19 +486,20 @@ async function handleFamilyPath(env, method, rawSlug, rest, isBareSlugPath, sear
   if (!isJsonFamily && !isOhana && !isHtml) return null; // other subpaths belong to ASSETS / 404
 
   if (!validSlugParam(rawSlug)) {
-    if (isHtml) return htmlRes(renderFamilyGonePage(), 410, 'no-store');
+    if (isHtml) return htmlRes(renderFamilyNotOpenPage(), 404, 'no-store');
     return jsonRes({ ok: false, error: 'not_found' }, 404);
   }
 
   const fam = await getFamily(env, rawSlug);
   const blockHit = await env.FAMILIES.get('block:' + rawSlug);
-  const down = !fam || fam.status === 'taken-down' || blockHit !== null;
+  const takenDown = blockHit !== null || Boolean(fam && fam.status === 'taken-down');
 
   if (isHtml) {
-    if (down) return htmlRes(renderFamilyGonePage(), 410, 'no-store');
+    if (takenDown) return htmlRes(renderFamilyGonePage(), 410, 'no-store');
+    if (!fam) return htmlRes(renderFamilyNotOpenPage(), 404, 'no-store');
     return htmlRes(renderFamilyPage(fam), 200, 'no-store');
   }
-  if (down) return jsonRes({ ok: false, error: 'not_found' }, 404);
+  if (takenDown || !fam) return jsonRes({ ok: false, error: 'not_found' }, 404);
   if (isJsonFamily) {
     const pub = { ...fam };
     delete pub.values;
@@ -522,6 +534,16 @@ async function handleTakedownPost(request, env) {
       return jsonRes({ ok: false, error: 'bad_slug', message: 'Enter a valid page address name (2–32 letters a–z, numbers, single hyphens).' }, 400);
     }
     return htmlRes(renderTakedownFormPage(slug), 400, 'no-store');
+  }
+
+  const ipHash = (await sha256Hex('td-rl:' + (request.headers.get('cf-connecting-ip') || 'local') + ':' + (env.RL_SALT || 'ohana'))).slice(0, 24);
+  const okTd = await rateLimit(env, 'takedown-ip-h', ipHash, 30, 3600).catch(() => false);
+  if (!okTd) {
+    safeLog('takedown', false, 'rate_limited');
+    if (wantsJson) {
+      return jsonRes({ ok: false, error: 'rate_limited', message: 'Too many takedown submissions from this network — please try again later.' }, 429);
+    }
+    return htmlRes('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Try later</title></head><body><p>Too many takedown submissions from this network — please try again later.</p></body></html>', 429, 'no-store');
   }
 
   await blockFamily(env, slug);
@@ -561,16 +583,18 @@ export async function handleCore(request, env, ctx, url) {
     if (p === '/plan.json') {
       if (method !== 'GET' && method !== 'HEAD') return jsonRes({ ok: false, error: 'method_not_allowed' }, 405);
       const cfg = getPaymentConfig(env);
+      const { period_days: _omitPeriodDays, ...planPublic } = plan;
       return jsonRes({
-        ...plan,
+        ...planPublic,
         price_usd: cfg.price_usd,
         period: cfg.period,
-        period_days: cfg.period_days,
+        ...(cfg.period === 'month' ? { period_days: cfg.period_days } : {}),
         pay_to: cfg.pay_to,
         pay_to_label: cfg.pay_to_label,
         chain_id: cfg.chain_id,
         asset: cfg.asset,
         paused: cfg.paused,
+        plain_enabled: env.ENABLE_PLAIN_TRANSFER === '1',
         price_units: cfg.price_units
       });
     }

@@ -1208,7 +1208,9 @@ test('public/assets/claim.js source contract checks', async () => {
   const bodyStart = postSlice.indexOf('JSON.stringify({');
   const bodyEnd = postSlice.indexOf('})', bodyStart);
   const bodyBlock = postSlice.slice(bodyStart, bodyEnd + 2);
-  assert.ok(!/\bvalues\b/.test(bodyBlock), 'POST body must not contain values: ' + bodyBlock);
+  assert.ok(bodyBlock.includes('has_values: Boolean(values)'), 'POST body carries boolean-only has_values');
+  const bodyWithoutBoolFlag = bodyBlock.replace('has_values: Boolean(values)', '');
+  assert.ok(!/\bvalues\b/.test(bodyWithoutBoolFlag), 'POST body must not contain values text: ' + bodyBlock);
   for (const field of ['token', 'owner_pub', 'recovery_kid', 'capsule_sha256', 'door_sha256', 'signature']) {
     assert.ok(new RegExp('\\b' + field + '\\b').test(bodyBlock), 'POST body missing field ' + field);
   }

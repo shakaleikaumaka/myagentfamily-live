@@ -132,7 +132,7 @@
             </div>
 
             <div class="mode-toggle-row">
-              <button type="button" class="btn btn-quiet" id="mode-toggle" aria-pressed="false" data-i18n="s2.plain">plain transfer instead</button>
+              <button type="button" class="btn btn-quiet" id="mode-toggle" hidden aria-pressed="false" data-i18n="s2.plain">plain transfer instead</button>
             </div>
 
             <div id="wallet-buttons" class="wallet-buttons"></div>
@@ -146,22 +146,22 @@
             <div id="no-wallet-block" class="no-wallet-block" hidden>
               <h3 data-i18n="s2.noWallet">No wallet in this browser</h3>
               <p data-i18n="s2.noWalletSub">Open this page inside a wallet app on your phone, or send by hand from another app below.</p>
-              <div class="btn-col">
-                <a class="btn" id="mm-link" href="https://metamask.app.link/" data-i18n="s2.openMM">Open in MetaMask</a>
-                <a class="btn btn-alt" id="trust-link" href="https://link.trustwallet.com/" data-i18n="s2.openTrust">Open in Trust Wallet</a>
+              <div class="btn-col" hidden>
+                <a class="btn" id="mm-link" hidden href="https://metamask.app.link/" data-i18n="s2.openMM">Open in MetaMask</a>
+                <a class="btn btn-alt" id="trust-link" hidden href="https://link.trustwallet.com/" data-i18n="s2.openTrust">Open in Trust Wallet</a>
               </div>
-              <p class="muted-small" data-i18n="s2.cbNote">Using Coinbase Wallet? Open this page inside the Coinbase Wallet app browser, or use plain transfer below.</p>
-              <div class="btn-col">
-                <button type="button" class="btn btn-quiet" id="copy-pay-details-btn" data-i18n="s2.copyPay">Copy payment details</button>
-                <a class="btn btn-alt" id="eip681-link" href="ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=0x25965899f4600b3AA5362ee4f34be95E5E62c934&amp;uint256=12000000" data-i18n="s2.eip681">Pay from a wallet app (plain transfer)</a>
+              <p class="muted-small" data-i18n="s2.cbNote" hidden>Using Coinbase Wallet? Open this page inside the Coinbase Wallet app browser, or use plain transfer below.</p>
+              <div class="btn-col" hidden>
+                <button type="button" class="btn btn-quiet" id="copy-pay-details-btn" hidden data-i18n="s2.copyPay">Copy payment details</button>
+                <a class="btn btn-alt" id="eip681-link" hidden href="ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=0x25965899f4600b3AA5362ee4f34be95E5E62c934&amp;uint256=12000000" data-i18n="s2.eip681">Pay from a wallet app (plain transfer)</a>
               </div>
-              <p class="hand-note" data-i18n="s2.afterHand">After sending by hand from another app, come back here — or paste the tx hash:</p>
-              <div class="field">
+              <p class="hand-note" data-i18n="s2.afterHand" hidden>After sending by hand from another app, come back here — or paste the tx hash:</p>
+              <div class="field" hidden>
                 <label for="tx-hash-input" data-i18n="s2.txLabel">Transaction hash (0x…)</label>
                 <input type="text" id="tx-hash-input" placeholder="0x… transaction hash" autocomplete="off" autocapitalize="off" spellcheck="false">
               </div>
               <div class="btn-col">
-                <button type="button" class="btn" id="check-tx-btn" data-i18n="s2.checkTx">I sent by hand — check my payment</button>
+                <button type="button" class="btn" id="check-tx-btn" hidden data-i18n="s2.checkTx">I sent by hand — check my payment</button>
                 <button type="button" class="btn btn-quiet" id="no-wallet-free-btn" data-i18n="s2.freeInstead">Run it free ($0) instead</button>
               </div>
             </div>

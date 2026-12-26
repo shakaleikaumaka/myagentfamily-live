@@ -36,3 +36,34 @@ When `FAMILY_PAUSED` is set: `/api/birth` and paid `POST /api/v1/families` refus
 ## 4 · Instant takedown of one family page (no deploy)
 - Public: open `https://myagentfamily.com/takedown/?slug=<slug>` and tap the form button (or `POST https://myagentfamily.com/takedown` JSON `{"slug":"<slug>"}`).
 - Effect: `block:<slug>` set in KV, family status set `taken-down`, `/f/<slug>/` serves HTTP `410` takedown notice with no family names, `family.json` returns 404. Takedown first, questions second.
+
+## 5 · Restore a mistaken takedown (conductor credentials ONLY — never on a public route)
+House law keeps takedown unauthenticated, so a mistaken or abusive takedown is reversible ONLY by the conductor after human review.
+Production KV namespace id: `e74b298d5acf4f12b60dceb06b96a10e` (binding `FAMILIES` in `wrangler.jsonc`).
+Both `block:<slug>` AND `fam:<slug>.status` are checked by `handleFamilyPath`, so BOTH must be restored (`counted:<slug>` is left untouched so `bornCount` never double-counts):
+
+1. Inspect first (read-only):
+```bash
+NS="e74b298d5acf4f12b60dceb06b96a10e"
+( unset CF_API_TOKEN; CLOUDFLARE_API_TOKEN="$(cat /workspace/.cf-workers-token)" npx wrangler kv key get "fam:<slug>" --namespace-id "$NS" --remote )
+( unset CF_API_TOKEN; CLOUDFLARE_API_TOKEN="$(cat /workspace/.cf-workers-token)" npx wrangler kv key get "block:<slug>" --namespace-id "$NS" --remote )
+```
+2. Preferred — one-off reviewed script importing the repo's own `unblockFamily` (`src/kv.mjs`), run with a `FAMILIES` binding to the production namespace (e.g. `wrangler dev --remote` on a non-public local harness or an authenticated one-off Worker script — never expose `unblockFamily` on a public URL):
+```js
+import { unblockFamily } from './src/kv.mjs';
+const restored = await unblockFamily(env, '<slug>'); // deletes block:<slug>, sets fam:<slug>.status='born', re-saves cleanly
+if (!restored) throw new Error('nothing restored — check fam:<slug> exists');
+```
+   Or in Node against Cloudflare REST KV API using `src/kv.mjs` with a tiny KV adapter (`get/put/delete` mapping to `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/storage/kv/namespaces/e74b298d5acf4f12b60dceb06b96a10e/values/...`).
+
+3. Pure CLI equivalent (only after confirming `<slug>` really had a born `fam:<slug>` record — save its JSON from step 1 and set `status` back to `"born"`; never invent a family record for a slug that never had one):
+```bash
+NS="e74b298d5acf4f12b60dceb06b96a10e"
+# IMPORTANT: put restored fam:<slug> JSON (status:"born") AFTER deleting block:<slug>, so save check never sees block:
+( unset CF_API_TOKEN; CLOUDFLARE_API_TOKEN="$(cat /workspace/.cf-workers-token)" npx wrangler kv key delete "block:<slug>" --namespace-id "$NS" --remote )
+( unset CF_API_TOKEN; CLOUDFLARE_API_TOKEN="$(cat /workspace/.cf-workers-token)" npx wrangler kv key put "fam:<slug>" '{"v":1,"slug":"<slug>","status":"born",...paste full previously saved fam fields...}' --namespace-id "$NS" --remote )
+```
+4. Verify: `curl -sI https://myagentfamily.com/f/<slug>/` returns `200` (allow a few seconds for edge KV propagation; never takedown again except on real abuse).
+
+## 6 · Plain-transfer rail emergency check
+`ENABLE_PLAIN_TRANSFER` is unset in all production `wrangler*.jsonc`. If it was ever set for an emergency experiment, remove it immediately (do NOT set it to `"true"` — code requires exact `'1'`, and unset = off) and redeploy/rollback to restore `plain_rail_disabled`. Keep `SUBY_API_KEY` / `SUBY_PAYLINK_URL` unset unless Suby checkout is intentionally enabled.

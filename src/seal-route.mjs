@@ -30,7 +30,7 @@ const CORS_HEADERS = {
 function json(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'content-type': 'application/json; charset=utf-8', ...extraHeaders },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extraHeaders },
   });
 }
 
@@ -44,7 +44,17 @@ export function sealMessage(slug, capsuleSha256, sides) {
   const s = sides && typeof sides === 'object' ? sides : {};
   const normalizedRefs = {
     swarm: s.swarm && s.swarm.reference ? { reference: String(s.swarm.reference).toLowerCase() } : null,
-    filecoin: s.filecoin && s.filecoin.pieceCid ? { pieceCid: String(s.filecoin.pieceCid) } : null,
+    filecoin: s.filecoin && (s.filecoin.pieceCid || s.filecoin.retrieval_url)
+      ? {
+          pieceCid: s.filecoin.pieceCid ? String(s.filecoin.pieceCid) : null,
+          retrieval_url: (() => {
+            try { const u = new URL(String(s.filecoin.retrieval_url || '')); return isSafeRetrievalUrl(u.toString()) ? u.toString() : null; } catch { return null; }
+          })(),
+          byte_length: Number.isSafeInteger(s.filecoin.byte_length) && s.filecoin.byte_length >= 0
+            ? s.filecoin.byte_length
+            : (Number.isSafeInteger(s.filecoin.size) && s.filecoin.size >= 0 ? s.filecoin.size : null)
+        }
+      : null,
     arweave: s.arweave && s.arweave.tx_id ? { tx_id: String(s.arweave.tx_id) } : null,
   };
   return 'ohana-family-seal-v1\n' + String(slug) + '\n' + String(capsuleSha256) + '\n' + jcs(normalizedRefs);
@@ -87,8 +97,34 @@ async function checkGatewayBytes(fetchImpl, url, host, expectedSha, timeoutMs, {
       if (res.body && typeof res.body.cancel === 'function') { try { await res.body.cancel(); } catch { /* ignore */ } }
       return { kind: 'wrong', sha256: null, host };
     }
-    const buf = new Uint8Array(await res.arrayBuffer());
-    if (buf.byteLength > MAX_READBACK_BYTES) return { kind: 'wrong', sha256: null, host };
+    let buf;
+    if (res.body && typeof res.body.getReader === 'function') {
+      const reader = res.body.getReader();
+      const chunks = [];
+      let total = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value && value.byteLength) {
+            total += value.byteLength;
+            if (total > MAX_READBACK_BYTES) {
+              try { await reader.cancel(); } catch { /* ignore */ }
+              return { kind: 'wrong', sha256: null, host };
+            }
+            chunks.push(value);
+          }
+        }
+      } finally {
+        try { reader.releaseLock(); } catch { /* ignore */ }
+      }
+      buf = new Uint8Array(total);
+      let off = 0;
+      for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
+    } else {
+      buf = new Uint8Array(await res.arrayBuffer());
+      if (buf.byteLength > MAX_READBACK_BYTES) return { kind: 'wrong', sha256: null, host };
+    }
     const slice = Number.isSafeInteger(byteLength) && byteLength >= 0 && byteLength <= buf.byteLength ? buf.subarray(0, byteLength) : buf;
     const digest = await sha256Hex(slice);
     return { kind: digest === expectedSha ? 'match' : 'wrong', sha256: digest, host };
@@ -149,6 +185,7 @@ async function readBackFilecoin(fetchImpl, filecoinSide, expectedSha) {
   const byteLength = Number.isSafeInteger(s.byte_length) && s.byte_length >= 0 ? s.byte_length
     : Number.isSafeInteger(s.size) && s.size >= 0 ? s.size : null;
   const label = SIDE_LABELS.filecoin;
+  const honestyNote = 'pieceCid is an owner-supplied label (Worker does not compute Filecoin CID proofs); proof is sha256 of retrieved HTTP bytes matching capsule_sha256';
   const rawUrl = s.retrieval_url;
   if (!isSafeRetrievalUrl(rawUrl)) {
     const hasUrl = typeof rawUrl === 'string' && rawUrl.length > 0;
@@ -159,18 +196,18 @@ async function readBackFilecoin(fetchImpl, filecoinSide, expectedSha) {
       sha256: null,
       byte_length: byteLength,
       label,
-      note: hasUrl ? 'retrieval_url refused by safety rules' : 'retrieval_url required for HTTP read-back',
+      note: (hasUrl ? 'retrieval_url refused by safety rules' : 'retrieval_url required for HTTP read-back') + ' · ' + honestyNote,
     };
   }
   const safeUrl = new URL(rawUrl).toString();
   const r = await checkGatewayBytes(fetchImpl, safeUrl, new URL(safeUrl).host, expectedSha, 10000, { byteLength });
   if (r.kind === 'match') {
-    return { status: 'verified', pieceCid, retrieval_url: safeUrl, sha256: r.sha256, byte_length: byteLength, label, readback_method: 'http' };
+    return { status: 'verified', pieceCid, retrieval_url: safeUrl, sha256: r.sha256, byte_length: byteLength, label, readback_method: 'http', note: honestyNote };
   }
   if (r.kind === 'wrong') {
-    return { status: 'mismatch', pieceCid, retrieval_url: safeUrl, sha256: r.sha256, byte_length: byteLength, label, readback_method: 'http' };
+    return { status: 'mismatch', pieceCid, retrieval_url: safeUrl, sha256: r.sha256, byte_length: byteLength, label, readback_method: 'http', note: honestyNote };
   }
-  return { status: 'not_yet_visible', pieceCid, retrieval_url: safeUrl, sha256: null, byte_length: byteLength, label };
+  return { status: 'not_yet_visible', pieceCid, retrieval_url: safeUrl, sha256: null, byte_length: byteLength, label, note: honestyNote };
 }
 
 function hasAnySideRef(sides) {

@@ -39,6 +39,22 @@ const HEX64_RE = /^[0-9a-f]{64}$/;
 const SIG_HEX_RE = /^[0-9a-fA-F]{128}$/;
 const MIRROR_KINDS = Object.freeze(['google-docs', 'fileverse', 's3', 'ipfs', 'disk', 'other']);
 const KEEP_HOLD_ERRORS = new Set(['settle_unknown', 'unverified_onchain']);
+const PAID_SETTLING = new Map(); // slug -> promise tail (in-isolate per-slug mutex)
+
+async function withPaidSlugLock(slug, fn) {
+  const prev = PAID_SETTLING.get(slug) || Promise.resolve();
+  let releaseGate;
+  const gate = new Promise((resolve) => { releaseGate = resolve; });
+  const tail = prev.then(() => gate);
+  PAID_SETTLING.set(slug, tail);
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    releaseGate();
+    if (PAID_SETTLING.get(slug) === tail) PAID_SETTLING.delete(slug);
+  }
+}
 
 function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), {
@@ -129,15 +145,14 @@ function makeReportText({ pubDraft, origin, claimUrl, hasValues, receipt }) {
     lines.push(`Open this one link once within 24 hours in your own browser to make your family keys right on your device and bring your family page live at ${familyUrl} :`);
     lines.push(claimUrl);
     lines.push('Your keys never travel in chat and are never sent to our server. Save the recovery key you are shown somewhere safe.');
+    lines.push('If you hold private words (values) for this family, append #v= followed by their URL-encoded text to this claim link yourself before giving it to your human — never put them in an HTTP body.');
   } else {
     lines.push(`Your family "${pubDraft.name}" is born — ${pubDraft.agents.length} agent(s): ${agentNames}.`);
     lines.push(`Family page: ${familyUrl}`);
     lines.push('It is bound to the owner public key (owner_pub) you supplied; the private owner key stays only in your own keystore, never in chat.');
   }
-  if (hasValues) {
-    lines.push(claimUrl
-      ? 'Your family\'s own words (values) were never stored on our server — they ride only after #v= in the link above (browsers never send that part over HTTP) and are sealed inside encrypted memory in the browser at claim. Keep the full link including #v=.'
-      : 'Because you supplied owner_pub, no browser capsule sealed your values and our server stored none of them — seal those words yourself inside the family\'s encrypted capsule.');
+  if (hasValues && !claimUrl) {
+    lines.push('Because you supplied owner_pub, no browser capsule sealed your values and our server stored none of them — seal those words yourself inside the family\'s encrypted capsule.');
   }
   if (receipt) {
     const txUrl = explorerTxUrl(receipt);
@@ -235,13 +250,12 @@ async function handleCreateFamily(request, env, origin) {
 
   const plan = body.plan === 'paid' ? 'paid' : 'free';
   const slug = pubDraft.slug;
+  const ipRaw = request.headers.get('cf-connecting-ip') || 'local';
+  const ipHash = (await sha256Hex('ip:' + ipRaw + ':' + (env.RL_SALT || 'ohana'))).slice(0, 24);
 
   if (plan === 'free') {
     const st = await slugState(env, slug);
     if (st !== 'free') return slugConflict(st);
-
-    const ipRaw = request.headers.get('cf-connecting-ip') || 'local';
-    const ipHash = (await sha256Hex('ip:' + ipRaw + ':' + (env.RL_SALT || 'ohana'))).slice(0, 24);
     const okIp = await rateLimit(env, 'free-ip-h', ipHash, FREE_IP_LIMIT, FREE_IP_WINDOW);
     const okHouse = okIp ? await rateLimit(env, 'house-free-d', 'house', HOUSE_FREE_LIMIT, HOUSE_FREE_WINDOW) : false;
     if (!okIp || !okHouse) {
@@ -260,7 +274,13 @@ async function handleCreateFamily(request, env, origin) {
         priceUnits: '0',
         hasValues
       });
-      const saved = (await saveFamily(env, rec)) || rec;
+      const okDirectHold = await putHold(env, slug, { kind: 'free-direct', owner_pub: pubDraft.owner_pub }, 120);
+      if (!okDirectHold) return slugConflict('taken');
+      const saved = await saveFamily(env, rec);
+      if (!saved) {
+        try { await deleteHold(env, slug); } catch { /* best effort */ }
+        return json({ ok: false, error: 'slug_taken', message: 'That web name is no longer available — try another.' }, 409);
+      }
       return json({
         ok: true,
         status: 'born',
@@ -306,8 +326,14 @@ async function handleCreateFamily(request, env, origin) {
     const st = await slugState(env, slug);
     if (st !== 'free') return slugConflict(st);
 
+    const okHoldIp = await rateLimit(env, 'paid402-ip-h', ipHash, 20, 3600);
+    const okHoldHouse = okHoldIp && (await rateLimit(env, 'house-paid402-h', 'house', 300, 3600));
+    if (!okHoldHouse) {
+      return json({ ok: false, error: 'rate_limited', message: 'Too many unpaid hold requests — try again later or open a family free.' }, 429);
+    }
+
     const bind = await computeDraftHash(pubDraft);
-    const held = await putHold(env, slug, { kind: 'paid-hold', draftHash: bind }, 600);
+    const held = await putHold(env, slug, { kind: 'paid-hold', draftHash: bind, owner_pub: pubDraft.owner_pub || null }, PAID_HOLD_SECONDS);
     if (!held) return slugConflict('taken');
 
     const resourceUrl = origin + '/api/v1/families';
@@ -343,6 +369,9 @@ async function handleCreateFamily(request, env, origin) {
   const st = await slugState(env, slug);
   if (st === 'taken' || st === 'blocked') return slugConflict(st);
 
+  return withPaidSlugLock(slug, async () => {
+  const famBeforeSettle = await getFamily(env, slug);
+  if (famBeforeSettle) return slugConflict('taken');
   const hold = await getHold(env, slug);
   const draftHash = await computeDraftHash(pubDraft);
   if (!hold || hold.draftHash !== draftHash) {
@@ -350,6 +379,13 @@ async function handleCreateFamily(request, env, origin) {
       ok: false,
       error: 'hold_mismatch',
       message: 'Draft does not match the held family or hold expired — start a fresh 402 request.'
+    }, 409);
+  }
+  if ((hold.owner_pub || null) !== (pubDraft.owner_pub || null)) {
+    return json({
+      ok: false,
+      error: 'hold_owner_mismatch',
+      message: 'Owner key does not match the key bound to this payment hold — start a fresh 402 request.'
     }, 409);
   }
 
@@ -387,7 +423,7 @@ async function handleCreateFamily(request, env, origin) {
   }));
   const paymentResponseHeader = {
     'X-PAYMENT-RESPONSE': settlementHeaderB64,
-    'PAYMENT-RESPONSE': settlementHeaderB64 // x402 v2 spelling alias; same pinned JSON
+    'PAYMENT-RESPONSE': settlementHeaderB64
   };
 
   if (hasOwnerPub) {
@@ -398,8 +434,14 @@ async function handleCreateFamily(request, env, origin) {
       priceUnits: cfg.price_units,
       hasValues
     });
-    const saved = (await saveFamily(env, rec)) || rec;
-    try { await deleteHold(env, slug); } catch { /* saveFamily already clears hold */ }
+    const existingNow = await getFamily(env, slug);
+    if (existingNow) {
+      return json({ ok: false, error: 'slug_taken', message: 'This name was claimed while payment settled. Keep your transaction hash and contact us.', receipt, retryable: false }, 409, paymentResponseHeader);
+    }
+    const saved = await saveFamily(env, rec);
+    if (!saved) {
+      return json({ ok: false, error: 'slug_taken', message: 'This name is unavailable. Keep your transaction hash and contact us.', receipt, retryable: false }, 409, paymentResponseHeader);
+    }
     return json({
       ok: true,
       status: 'born',
@@ -446,6 +488,7 @@ async function handleCreateFamily(request, env, origin) {
     made_by: pubDraft.made_by,
     report: { text: makeReportText({ pubDraft, origin, claimUrl, hasValues, receipt }) }
   }, 201, paymentResponseHeader);
+  });
 }
 
 async function handleGetFamily(env, rawSlug, origin) {

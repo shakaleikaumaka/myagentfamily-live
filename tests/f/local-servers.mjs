@@ -162,6 +162,9 @@ export async function startWranglerDev({
     '--local', '--ip', '127.0.0.1', '--port', String(p), '--compatibility-date', '2026-10-02',
     '--persist-to', persist
   ];
+  if (!Object.prototype.hasOwnProperty.call(vars, 'ENABLE_PLAIN_TRANSFER')) {
+    args.push('--var', 'ENABLE_PLAIN_TRANSFER:1'); // LOCAL anvil fork harness only — never in wrangler*.jsonc
+  }
   for (const [k, v] of Object.entries(vars)) args.push('--var', `${k}:${v}`);
   if (extraArgs.length) args.push(...extraArgs);
   const child = spawn(process.execPath, args, {

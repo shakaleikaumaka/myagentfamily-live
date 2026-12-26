@@ -26,19 +26,19 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
+      if (url.hostname === 'www.myagentfamily.com') {
+        url.hostname = 'myagentfamily.com';
+        return withSecurity(Response.redirect(url.toString(), 301));
+      }
       for (const h of [handleSeal, handleSuby, handleAgentDoor, handlePeer, handleCore]) {
         const res = await h(request, env, ctx, url);
         if (res) return withSecurity(res);
       }
-      if (url.hostname === 'www.myagentfamily.com') {
-        url.hostname = 'myagentfamily.com';
-        return Response.redirect(url.toString(), 301);
-      }
       const assetRes = await env.ASSETS.fetch(request);
       return withSecurity(assetRes);
     } catch (e) {
-      // Never log addresses, IPs or payloads — route + error name only.
-      console.log(JSON.stringify({ route: url.pathname.split('/').slice(0, 3).join('/'), ok: false, err: e && e.name ? e.name : 'Error' }));
+      // Fixed route label + filtered error class only — never paths, tokens, addresses or raw names.
+      console.log(JSON.stringify({ route: 'worker', ok: false, reason: e && /^[A-Za-z]{1,30}$/.test(String(e.name || '')) ? String(e.name) : 'Error' }));
       return withSecurity(Response.json({ ok: false, error: 'server_error', message: 'Something went wrong on our side. Nothing left your wallet.' }, { status: 500 }));
     }
   }

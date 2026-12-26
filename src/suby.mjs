@@ -13,7 +13,8 @@ import {
   deleteHold,
   createClaim,
   putNonceOnce,
-  attachReceiptByTokenHash
+  attachReceiptByTokenHash,
+  rateLimit
 } from './kv.mjs';
 import { getPaymentConfig } from './api-core.mjs';
 
@@ -134,6 +135,15 @@ async function saveSession(env, rec) {
   await kvPutJson(env, 'suby:session:' + rec.session_id, rec, remainingTtlSeconds(rec));
 }
 
+async function safeDeleteClaim(env, tokenHash) {
+  if (!tokenHash || typeof tokenHash !== 'string') return;
+  try {
+    await env.FAMILIES.delete('claim:' + tokenHash);
+  } catch {
+    // Best effort cleanup — unclaimable paid claim has no receipt anyway.
+  }
+}
+
 async function safeDeleteHold(env, slug) {
   try {
     await deleteHold(env, slug);
@@ -210,6 +220,11 @@ async function handleCheckout(request, env, url) {
   if (!v.ok) {
     return jsonRes({ ok: false, error: v.error, message: v.message }, 400);
   }
+  const cfgEarly = getPaymentConfig(env);
+  if (cfgEarly && cfgEarly.paused) {
+    logFixed(route, false, 'paused');
+    return jsonRes({ ok: false, error: 'paused', message: 'The house is resting right now — try again soon, or run it free.' }, 503);
+  }
   // Strip private values: pubDraft is the ONLY draft object used for hash, claim and KV.
   const { values, ...pubDraft } = v.draft;
   void values;
@@ -246,6 +261,12 @@ async function handleCheckout(request, env, url) {
     );
   }
 
+  const ipH = await sha256Hex('suby-co-h:' + (env.RL_SALT || 'ohana') + ':' + (request.headers.get('cf-connecting-ip') || 'local'));
+  if (!(await rateLimit(env, 'suby-co-ip-h', ipH, 10, 3600)) || !(await rateLimit(env, 'suby-co-house-d', 'house', 200, 86400))) {
+    logFixed(route, false, 'rate_limited');
+    return jsonRes({ ok: false, error: 'rate_limited', message: 'Too many checkout attempts — please try later.' }, 429);
+  }
+
   const draftHash = await computeDraftHash(pubDraft);
   let holdOk = false;
   try {
@@ -265,9 +286,9 @@ async function handleCheckout(request, env, url) {
       madeBy: pubDraft.made_by || { agent: 'web-checkout' },
       planKind: 'paid',
       receipt: null,
-      has_values: Boolean(v.draft.values),
+      has_values: false, // values are never carried through Suby checkout — user writes them on the claim page
       replaceHold: true,
-      ttlSeconds: SESSION_TTL_SECONDS
+      ttlSeconds: HOLD_TTL_SECONDS
     });
   } catch {
     claim = null;
@@ -285,10 +306,11 @@ async function handleCheckout(request, env, url) {
   const status_key = bytesToHex(globalThis.crypto.getRandomValues(new Uint8Array(32)));
   const status_key_sha256 = await sha256Hex(status_key);
 
-  const cfg = await getPaymentConfig(env);
+  const cfg = cfgEarly;
   const priceCents = String(Math.round(Number(cfg.price_usd) * 100));
   if (!/^[1-9]\d*$/.test(priceCents)) {
     await safeDeleteHold(env, slug);
+    await safeDeleteClaim(env, tokenHash);
     logFixed(route, false, 'bad_price_pin');
     return jsonRes({ ok: false, error: 'suby_upstream', message: CHECKOUT_UNAVAILABLE_MESSAGE }, 200);
   }
@@ -335,6 +357,7 @@ async function handleCheckout(request, env, url) {
 
   if (!resp || (resp.status !== 201 && resp.status !== 200) || !parsed || typeof parsed !== 'object') {
     await safeDeleteHold(env, slug);
+    await safeDeleteClaim(env, tokenHash);
     logFixed(route, false, 'suby_upstream');
     return jsonRes({ ok: false, error: 'suby_upstream', message: CHECKOUT_UNAVAILABLE_MESSAGE }, 200);
   }
@@ -346,6 +369,7 @@ async function handleCheckout(request, env, url) {
 
   if (!sessId || !safeCheckoutUrl) {
     await safeDeleteHold(env, slug);
+    await safeDeleteClaim(env, tokenHash);
     logFixed(route, false, sessId ? 'bad_checkout_url' : 'suby_upstream');
     return jsonRes(
       {
@@ -377,6 +401,7 @@ async function handleCheckout(request, env, url) {
     await env.FAMILIES.put('suby:slug:' + slug, String(sessId), { expirationTtl: SESSION_TTL_SECONDS });
   } catch {
     await safeDeleteHold(env, slug);
+    await safeDeleteClaim(env, tokenHash);
     logFixed(route, false, 'kv_error');
     return jsonRes({ ok: false, error: 'suby_upstream', message: CHECKOUT_UNAVAILABLE_MESSAGE }, 200);
   }
@@ -574,10 +599,7 @@ async function handlePaymentSucceeded(env, body, cfg) {
   // Strict amount + currency pins from server config — fail closed on missing or wrong amount.
   const expectedCents = Math.round(Number(cfg.price_usd) * 100);
   const capturedCents = extractCapturedCents(d);
-  const currencyOk =
-    d.currency === undefined || d.currency === null
-      ? true
-      : typeof d.currency === 'string' && d.currency.toUpperCase() === 'USD';
+  const currencyOk = typeof d.currency === 'string' && d.currency.toUpperCase() === 'USD';
   if (capturedCents === null || capturedCents !== expectedCents || !currencyOk) {
     session.flagged = 'amount_mismatch';
     try {
@@ -640,6 +662,17 @@ async function handlePaymentSucceeded(env, body, cfg) {
 async function handleRevoke(env, type, body) {
   const route = 'suby-webhook';
   const d = body.data && typeof body.data === 'object' && !Array.isArray(body.data) ? body.data : {};
+  const paymentId = extractPaymentId(d);
+  const TOMBSTONE_TTL = 60 * 60 * 24 * 90; // 90 days — covers card dispute windows even if session lookup misses
+  if (paymentId) {
+    try {
+      await env.FAMILIES.put('suby:revpay:' + paymentId, JSON.stringify({ reason: type, at: new Date().toISOString() }), {
+        expirationTtl: TOMBSTONE_TTL
+      });
+    } catch {
+      logFixed(route, false, 'kv_error');
+    }
+  }
   const session = await findSessionForEvent(env, d);
   if (!session) {
     logFixed(route, false, 'unknown_session');
@@ -648,19 +681,11 @@ async function handleRevoke(env, type, body) {
   session.paid = false;
   session.revoked_reason = type;
   session.revoked_at = new Date().toISOString();
-  const paymentId = extractPaymentId(d);
   try {
     await saveSession(env, session);
-    if (paymentId) {
-      // Marker blocks a late/out-of-order payment.succeeded for this same payment from re-granting.
-      await env.FAMILIES.put('suby:revpay:' + paymentId, JSON.stringify({ reason: type, at: session.revoked_at }), {
-        expirationTtl: remainingTtlSeconds(session)
-      });
-    }
     if (session.tokenHash) {
-      // Advisory marker for claim consumption (see docs/SUBY-NOTES.md & NEEDED_FROM_CONDUCTOR).
       await env.FAMILIES.put('suby:revoked:' + session.tokenHash, JSON.stringify({ reason: type, at: session.revoked_at }), {
-        expirationTtl: remainingTtlSeconds(session)
+        expirationTtl: TOMBSTONE_TTL
       });
     }
   } catch {

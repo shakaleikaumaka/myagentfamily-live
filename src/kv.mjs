@@ -19,13 +19,13 @@ function isolateState(env) {
   if (kv && (typeof kv === 'object' || typeof kv === 'function')) {
     let st = ISOLATE_STATE.get(kv);
     if (!st) {
-      st = { holds: new Map(), inflightHolds: new Set(), nonces: new Set(), rl: new Map() };
+      st = { holds: new Map(), inflightHolds: new Set(), nonces: new Set(), rl: new Map(), claimLocks: new Map() };
       ISOLATE_STATE.set(kv, st);
     }
     return st;
   }
   // Fallback when no KV object given (callers always pass env.FAMILIES; guarded for safety).
-  return { holds: new Map(), inflightHolds: new Set(), nonces: new Set(), rl: new Map() };
+  return { holds: new Map(), inflightHolds: new Set(), nonces: new Set(), rl: new Map(), claimLocks: new Map() };
 }
 
 function omitValues(obj) {
@@ -85,6 +85,18 @@ export async function saveFamily(env, family) {
   // Never overwrite an explicit takedown block with a live family record.
   if (await isBlockedInKV(env, slug)) {
     if (clean.status !== 'taken-down') return null;
+  }
+
+  // Never overwrite a born family with a different owner key (defence-in-depth behind birth locks).
+  const existing = await getFamily(env, slug);
+  if (
+    existing &&
+    existing.status === 'born' &&
+    existing.owner_pub &&
+    clean.owner_pub &&
+    existing.owner_pub !== clean.owner_pub
+  ) {
+    return null;
   }
 
   await env.FAMILIES.put('fam:' + slug, JSON.stringify(clean));
@@ -291,12 +303,30 @@ export async function attachReceiptByTokenHash(env, tokenHash, receipt) {
 }
 
 export async function consumeClaimAndBind(env, token, opts = {}) {
+  const tokenHashHex = typeof token === 'string' && token ? await sha256Hex(token) : '';
+  const st = isolateState(env);
+  const prev = tokenHashHex ? (st.claimLocks.get(tokenHashHex) || Promise.resolve()) : Promise.resolve();
+  let releaseGate;
+  const gate = new Promise((resolve) => { releaseGate = resolve; });
+  const tail = prev.then(() => gate);
+  if (tokenHashHex) st.claimLocks.set(tokenHashHex, tail);
+  await prev;
+  try {
+    return await consumeClaimAndBindInner(env, token, tokenHashHex, opts || {});
+  } finally {
+    releaseGate();
+    if (tokenHashHex && st.claimLocks.get(tokenHashHex) === tail) st.claimLocks.delete(tokenHashHex);
+  }
+}
+
+async function consumeClaimAndBindInner(env, token, tokenHashHex, opts = {}) {
   const {
     owner_pub,
     recovery_kid = null,
     capsule_sha256 = null,
     door_sha256 = null,
-    signature
+    signature,
+    has_values = false
   } = opts || {};
 
   const claim = await getClaim(env, token);
@@ -306,7 +336,6 @@ export async function consumeClaimAndBind(env, token, opts = {}) {
   if (!parseEd25519Pub(owner_pub)) {
     return { ok: false, error: 'bad_owner_pub', message: 'Owner public key must be a valid ed25519 public key.' };
   }
-  const tokenHashHex = await sha256Hex(token);
   if (claim.plan_kind === 'paid' && (!claim.receipt || typeof claim.receipt !== 'object')) {
     return { ok: false, error: 'claim_unpaid', message: 'Payment has not been confirmed yet — check your checkout status page in a moment.' };
   }
@@ -328,13 +357,31 @@ export async function consumeClaimAndBind(env, token, opts = {}) {
     return { ok: false, error: 'slug_blocked', message: 'This family web address is not available.' };
   }
 
+  const markConsumed = async () => {
+    const remTtl = Math.max(60, Math.ceil((Number(claim.exp) - Date.now()) / 1000));
+    await env.FAMILIES.put('claim:' + tokenHashHex, JSON.stringify({ ...omitValues(claim), consumed_owner_pub: owner_pub }), {
+      expirationTtl: remTtl
+    });
+  };
+
+  if (claim.consumed_owner_pub) {
+    if (claim.consumed_owner_pub !== owner_pub) {
+      return { ok: false, error: 'claim_already_used', message: 'This claim link was already used by another key.' };
+    }
+    const boundFam = await getFamily(env, slug);
+    if (boundFam && boundFam.status !== 'taken-down' && boundFam.owner_pub === owner_pub) {
+      return { ok: true, family: boundFam, already_bound: true };
+    }
+    return { ok: false, error: 'claim_invalid', message: 'This claim link is no longer active.' };
+  }
+
   const existing = await getFamily(env, slug);
   if (existing) {
     if (existing.status !== 'taken-down' && existing.owner_pub === owner_pub) {
-      // Idempotent retry by the same owner key.
-      await env.FAMILIES.delete('claim:' + tokenHashHex);
+      // Same owner key with a still-live claim link: record consumption marker, never delete.
+      await markConsumed();
       await deleteHold(env, slug);
-      return { ok: true, family: existing };
+      return { ok: true, family: existing, already_bound: true };
     }
     return { ok: false, error: 'slug_taken', message: 'That family web address already belongs to another owner key.' };
   }
@@ -363,7 +410,7 @@ export async function consumeClaimAndBind(env, token, opts = {}) {
     recovery_kid: recovery_kid ?? null,
     capsule_sha256: capsule_sha256 ?? null,
     door_sha256: door_sha256 ?? null,
-    has_values: Boolean(claim.has_values),
+    has_values: Boolean(claim.has_values || has_values === true),
     born: nowIso,
     draft_created_at: claim.created_at,
     plan_kind: claim.plan_kind,
@@ -384,7 +431,7 @@ export async function consumeClaimAndBind(env, token, opts = {}) {
   if (!saved) {
     return { ok: false, error: 'slug_blocked', message: 'This family web address is not available.' };
   }
-  await env.FAMILIES.delete('claim:' + tokenHashHex);
+  await markConsumed();
   await deleteHold(env, slug);
 
   const cons = await verifyFamilyConsistency(env, saved.slug);
@@ -434,6 +481,16 @@ export async function blockFamily(env, slug) {
       status: 'taken-down'
     }));
   }
+}
+
+// Conductor-reviewed restore ONLY — never exposed on any public route.
+export async function unblockFamily(env, slug) {
+  const s = String(slug || '');
+  if (!validSlugFormat(s)) return null;
+  await env.FAMILIES.delete('block:' + s);
+  const fam = await getFamily(env, s);
+  if (!fam) return null;
+  return saveFamily(env, { ...omitValues(fam), status: 'born' });
 }
 
 export async function rateLimit(env, bucketName, keyHashHex, limit, windowSeconds) {
