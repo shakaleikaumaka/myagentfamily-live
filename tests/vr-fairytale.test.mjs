@@ -98,22 +98,22 @@ test('journey mid-section markup: between #how and #year, default clean cut shar
   const iYear = indexHtml.indexOf('id="year"');
   assert.ok(iHow > 0 && iHow < iJourney && iJourney < iYear, '#journey sits in-flow between #how and #year');
 
-  const defaultSrc = '/assets/visual/journey-1m11s-kenburns.mp4';
+  const defaultSrc = '/assets/visual/journey-1m11s-live-animated.mp4';
   assert.ok(indexHtml.includes(`id="journey-bg-video"`) && indexHtml.includes(`src="${defaultSrc}"`), 'journey backdrop default src present');
   // Both videos share the exact same default asset path → one-file replacement updates both
   const videoTags = [...indexHtml.matchAll(/<video\b[^>]*>/g)].map((m) => m[0]);
   const jTag = videoTags.find((t) => t.includes('id="journey-bg-video"'));
   const vTag = videoTags.find((t) => t.includes('id="vr-cinema-video"'));
   assert.ok(jTag && vTag, 'both journey and VR cinema video tags exist');
-  assert.ok(jTag.includes(`src="${defaultSrc}"`) && vTag.includes(`src="${defaultSrc}"`), 'both default to clean Ken Burns cut');
-  assert.ok(jTag.includes('poster="/assets/visual/journey-1m11s-kenburns-poster.jpg"'), 'poster wired on journey backdrop');
+  assert.ok(jTag.includes(`src="${defaultSrc}"`) && vTag.includes(`src="${defaultSrc}"`), 'both default to branded 1:11 hero cut');
+  assert.ok(jTag.includes('poster="/assets/visual/journey-1m11s-branded-poster.jpg"'), 'poster wired on journey backdrop');
   assert.ok(vTag.includes('muted') && vTag.includes('playsinline') && vTag.includes('loop'), 'cinema video muted loop playsinline');
 
   for (const id of ['vr-tilt-btn', 'vr-enter-btn', 'vr-pause-btn', 'journey-pause-btn', 'maf-vr-bg', 'vr-explore-overlay', 'vr-explore-close']) {
     assert.ok(indexHtml.includes(`id="${id}"`), `#${id} present in index.html`);
   }
   assert.ok(indexHtml.includes('data-cut="kenburns"') && indexHtml.includes('data-cut="live"'), 'both cut switcher buttons present');
-  assert.ok(indexHtml.includes('href="/assets/visual/journey-1m11s-kenburns.mp4" download'), 'download film link present');
+  assert.ok(indexHtml.includes('href="/assets/visual/journey-1m11s-live-animated.mp4" download'), 'download film link present');
 
   const verbatimCredit = 'Photos: EthCC 2026 · ETHPrague 2026 · ETHGlobal · Official Devcon 8 photographers (Devcon 8, Mumbai, 3–6 Nov 2026)';
   assert.ok(indexHtml.includes(verbatimCredit), 'verbatim end-credit line rendered on page');
@@ -150,7 +150,7 @@ test('local web-ready mp4 assets and poster exist with mobile-friendly sizes (no
     assert.ok(size > 1_000_000, `${rel} > 1 MB (${size})`);
     assert.ok(size < 8_500_000, `${rel} mobile-friendly (< 8.5 MB, actual ${(size / 1e6).toFixed(2)} MB)`);
   }
-  const poster = path.join(ROOT, 'public/assets/visual/journey-1m11s-kenburns-poster.jpg');
+  const poster = path.join(ROOT, 'public/assets/visual/journey-1m11s-branded-poster.jpg');
   assert.ok(existsSync(poster) && statSync(poster).size > 10_000, 'journey poster exists and non-trivial');
 });
 

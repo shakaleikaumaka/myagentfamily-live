@@ -11,8 +11,8 @@ const CUTS = Object.freeze({
   kenburns: '/assets/visual/journey-1m11s-kenburns.mp4',
   live: '/assets/visual/journey-1m11s-live-animated.mp4'
 });
-const KENBURNS_POSTER = '/assets/visual/journey-1m11s-kenburns-poster.jpg';
-const DEFAULT_CUT = 'kenburns';
+const BRANDED_POSTER = '/assets/visual/journey-1m11s-branded-poster.jpg';
+const DEFAULT_CUT = 'live';
 
 const LABELS = {
   'vrui.tilt': {
@@ -570,7 +570,7 @@ function initVrFairytale() {
     let cinemaFramesDrawn = 0;
     let cinemaPosterImg = null;
 
-    loadColorTex(KENBURNS_POSTER, (tex) => {
+    loadColorTex(BRANDED_POSTER, (tex) => {
       // Poster CanvasTexture is drawn into our shared canvas once (keeps one material map unchanged)
       if (cinemaCtx && tex.image) {
         drawCover(cinemaCtx, tex.image, 640, 360, tex.image.width, tex.image.height);
