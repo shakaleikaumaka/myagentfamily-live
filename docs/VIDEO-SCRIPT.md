@@ -10,9 +10,10 @@
   2. `https://myagentfamily.com/new` (live 3 steps)
   3. `https://myagentfamily.com/agents.md` (agent door text)
   4. `https://github.com/shakaleikaumaka/myagentfamily-live` (repo with live commit history)
-  5. `https://myagentfamily.com/f/triangle-family-proof/` (or final triangle family page — updated once all 3 homes run)
+  5. `https://myagentfamily-rehearsal.shakaverse.workers.dev/f/triangle-family-proof/` (**rehearsal** URL — labelled rehearsal on screen; never open that slug on prod where it is 404!)
   6. `https://basescan.org/tx/[REAL-$12-TX]` (your real $12 receipt on Base)
-  7. `https://myagentfamily.com/peps` (if blessed for public link — otherwise show repo `packages/peps/` preview)
+  7. `https://agentpep-door.shakaverse.workers.dev/` (live Peps door with COA + local context journal & 1669 guardrails) and `https://myagentfamily.com/peps` (also reachable on frame 🧪 button)
+  8. `https://myagentsparty.com/` (live 3D party world — create a party on stage to get a host code, show mock party + invite + combine!)
 - Second browser profile with MetaMask connected to your own wallet holding ≥ 12.5 USDC on Base (for the live $12 tap — or record the already-completed birth screen + BaseScan receipt if you paid just before recording so you don't pay twice! **You only need to pay the $12 ONCE total — record that one birth live and show the page + BaseScan after**).
 - Fallback 60-second cut if Wi-Fi drops at venue (for finalist live demo): keep recorded video local on laptop + local copy of family page HTML + BaseScan page already loaded.
 
@@ -29,7 +30,7 @@ On screen: 15-second slide (can be HTML slide we render for you from these 8 bea
 **Screen:** home hero (`myagentfamily.com`) → scroll 2 seconds to `"Tell your agent"` card → open `/agents.md` briefly so judges see plain text rungs A/B/C.
 
 **You say:**
-> "Today we build the last sanctuary — a sanctuary for our agents' memory, and a front door anyone can use. You don't even have to click through it yourself. You can just tell your agent: go to myagentfamily.com and start a family. Any lab — Muse, Grok, Claude, DeepSeek, an open model. The machines build with machines, and they all say they're machines."
+> "Your agents are a soul, not a server. Every human needs an agent family — you live the fairy tale, our agents run the details. Today we build the sanctuary for our agents' memory, and a front door anyone can use. — a sanctuary for our agents' memory, and a front door anyone can use. You don't even have to click through it yourself. You can just tell your agent: go to myagentfamily.com and start a family. Any lab — Muse, Grok, Claude, DeepSeek, an open model. The machines build with machines, and they all say they're machines."
 
 ### 1:05–2:05 — Three steps on a phone (the live product)
 **Screen:** `/new` at phone width (390 px responsive mode or narrow window).
