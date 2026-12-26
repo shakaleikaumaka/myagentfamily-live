@@ -1113,12 +1113,16 @@ async function main() {
     });
     let dispute2Id = null;
     let dispute2TxHash = null;
+    let dispute2ExternalId = null;
+    const escalation2Txs = [];
     for (const step of planC2.steps) {
       const sent = await sendSigned(step.actor, { to: step.to, data: step.data, value: BigInt(step.value), label: `scenarioC2: ${step.kind} by ${step.actor}` });
+      escalation2Txs.push(sent.summary);
       const dr = parseEscrowEvents(sent.receipt, 'DisputeRequest');
       if (dr.length > 0) {
         dispute2Id = dr[0].args._arbitratorDisputeID;
         dispute2TxHash = sent.hash;
+        dispute2ExternalId = dr[0].args._externalDisputeID;
       }
     }
     if (!dispute2Id) throw new Error('scenarioC2_dispute_not_created');
@@ -1146,6 +1150,9 @@ async function main() {
           approve_tx_hash: c2Job.approve_tx_hash,
           dispute_tx_hash: dispute2TxHash,
           arbitrator_dispute_id: jBig(dispute2Id),
+          external_dispute_id: dispute2ExternalId,
+          txs: c2Job.txs,
+          escalation_txs: escalation2Txs,
         },
         ruling_result: c2Ruling,
       },

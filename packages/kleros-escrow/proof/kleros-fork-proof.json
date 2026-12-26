@@ -7,8 +7,8 @@
     "amount_note": "Prize pool not independently verified in this lane; see official Kleros bounty page."
   },
   "window_check": {
-    "started_at_utc": "2026-12-26T04:59:08.987Z",
-    "finished_at_utc": "2026-12-26T04:59:30.999Z",
+    "started_at_utc": "2026-12-26T05:00:39.188Z",
+    "finished_at_utc": "2026-12-26T05:01:01.430Z",
     "in_window": true,
     "window_start_utc": "2026-12-26T01:00:00.000Z",
     "window_end_utc": "2026-12-27T01:00:00.000Z",
@@ -16,12 +16,12 @@
   },
   "fork": {
     "chain_id": 42161,
-    "fork_block_number": 536779781,
-    "fork_block_hash": "0xb16ed9155978d0e1df0aedcccfb552b1fa440a92606e5edffe0a465385eb131e",
-    "fork_block_timestamp": 1798261148,
-    "started_fork_block_number": 536779781
+    "fork_block_number": 536780091,
+    "fork_block_hash": "0x1d9d2c3d411cbce4cbe85a9d95445adf9e613894284fdf853b010b2e680dcc76",
+    "fork_block_timestamp": 1798261238,
+    "started_fork_block_number": 536780091
   },
-  "fork_block_number": 536779781,
+  "fork_block_number": 536780091,
   "rpc_endpoints_used": {
     "local_fork_execution_rpc": "http://127.0.0.1:8851",
     "anvil_fork_upstream_rpc": "https://arb1.arbitrum.io/rpc",
@@ -93,35 +93,35 @@
   },
   "funding_on_fork": {
     "method": "anvil_setBalance (5 ETH local fork gas per EOA) + anvil_impersonateAccount on a real USDC Transfer recipient (balance > 100 USDC verified on fork) sending USDC.transfer via eth_sendTransaction on 127.0.0.1 ONLY",
-    "usdc_holder_impersonated_on_fork_only": "0x2daddc17d8ee38e8c8082349aec15dd26b10eabc",
+    "usdc_holder_impersonated_on_fork_only": "0x56bd3be20df7e842087dd12e1bb7c7195fab6ac2",
     "eth_set_per_eoa_wei": "5000000000000000000",
     "usdc_sent_to_each_eoa_units": "20000000",
-    "buyer_address": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
-    "seller_address": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+    "buyer_address": "0xD79d8e4FdA170Ac344089d02e389a5FD06b4d0E4",
+    "seller_address": "0x85a22B2ef6deFE0C7fABdFc0B0Da2e02104A144a",
     "buyer_eth_balance_wei": "5000000000000000000",
     "seller_eth_balance_wei": "5000000000000000000",
     "test_keys_note": "Buyer and seller EOAs use ephemeral random private keys generated in memory for this local run only; private keys are never logged or written to any file.",
     "funding_txs": [
       {
         "label": "fund buyer 20 USDC on fork (impersonated holder)",
-        "impersonated_from": "0x2daddc17d8ee38e8c8082349aec15dd26b10eabc",
-        "tx_hash": "0xa6e9d495ccc1d73c14838ded03edfd225e49985b45f02dbaee1ba5f34ffef543",
-        "block_number": 536779782,
-        "block_hash": "0x5c09dc49ba4f7644d4065c28ef2335d194ce081f7d48af6172eab00fee340a88",
+        "impersonated_from": "0x56bd3be20df7e842087dd12e1bb7c7195fab6ac2",
+        "tx_hash": "0x238425d8249006786761ba58fbc24dd43e31504af78d3800ab848f6d83123d9f",
+        "block_number": 536780092,
+        "block_hash": "0xb4439360fc2d616db38ef509244588627348d9991a1f07b030be2cf9c2e27e8b",
         "gas_used": "62159",
         "status": "success",
-        "from": "0x2daddc17d8ee38e8c8082349aec15dd26b10eabc",
+        "from": "0x56bd3be20df7e842087dd12e1bb7c7195fab6ac2",
         "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
       },
       {
         "label": "fund seller 20 USDC on fork (impersonated holder)",
-        "impersonated_from": "0x2daddc17d8ee38e8c8082349aec15dd26b10eabc",
-        "tx_hash": "0xb2ff57650783281957ae2745152eece81a081bfba48a0687a2aa26386d90b4af",
-        "block_number": 536779783,
-        "block_hash": "0xa4b7518c8ea6eb01e0174d2ba43c6f1e7ba4f8826e4f44e074511a26e027e9d1",
+        "impersonated_from": "0x56bd3be20df7e842087dd12e1bb7c7195fab6ac2",
+        "tx_hash": "0xb0f8ab41241675c363cd84f7e9ca184bc45e8b47b347cc9aca70c2c48b8721ae",
+        "block_number": 536780093,
+        "block_hash": "0x8690c0c56bf928870d3709fc9ff36a7c8d2eef7038ce3d611fbffe49a36a6835",
         "gas_used": "62159",
         "status": "success",
-        "from": "0x2daddc17d8ee38e8c8082349aec15dd26b10eabc",
+        "from": "0x56bd3be20df7e842087dd12e1bb7c7195fab6ac2",
         "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
       }
     ]
@@ -155,9 +155,9 @@
           "name": "Peps 🧪",
           "home": "local-anvil-fork"
         },
-        "created_at": "2026-12-26T04:59:17.203Z",
-        "deadline": "2026-12-27T04:59:17.203Z",
-        "deadline_epoch": 1798347557,
+        "created_at": "2026-12-26T05:00:48.050Z",
+        "deadline": "2026-12-27T05:00:48.050Z",
+        "deadline_epoch": 1798347648,
         "service_description": "Paperwork consistency check on typed certificate fields ONLY. Not medical advice, not lab verification, not diagnosis.",
         "deliverable_criteria": {
           "required_status_values": [
@@ -180,7 +180,7 @@
         "arbitration_question": "Did the hired agent deliver a report conforming to the agreed deliverable_criteria for input_sha256 bc3f7d433aa7d5aed3b2f2f706aaf33a83fafc629b95dd3b705cf9bb7838d241 within the deadline?",
         "arbitration_scope_note": "Dispute is strictly over software deliverable conformance to written spec — never medical diagnosis, treatment or advice."
       },
-      "job_uri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiBiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNDo1OToxNy4yMDNaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA0OjU5OjE3LjIwM1oiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzU1NywiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiJiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
+      "job_uri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiBiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNTowMDo0OC4wNTBaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA1OjAwOjQ4LjA1MFoiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzY0OCwiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiJiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
       "plan_summary": {
         "unsigned": true,
         "never_sent_by_module": true,
@@ -189,7 +189,7 @@
         "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
         "amount_units": "2000000",
         "amount_usdc": "2",
-        "deadline_epoch": 1798347557,
+        "deadline_epoch": 1798347648,
         "labels": [
           "Agent-to-agent hire via Kleros Escrow V2 on Arbitrum",
           "Unsigned transaction plan — caller signs with its own wallet; nothing sent by this module",
@@ -198,59 +198,59 @@
       },
       "transaction_id": "125",
       "transaction_id_number": 125,
-      "approve_tx_hash": "0x320e97e7926eece2f6bb125fa78d709f46d991b9d4004aae5f59aecdd276102b",
-      "create_tx_hash": "0x3b5ae78e454175f4819683da5a03394f361bce6141b548edfe69801ac9baa27e",
+      "approve_tx_hash": "0x2f1c55d223fef7041c3ceb1e6319d2671515ea08574e2d3ec5a67ba948cb7626",
+      "create_tx_hash": "0xc0d2d36c95acf0594883700569afeaeafa80b472a0773ed439e8733b9b2ff64b",
       "txs": [
         {
           "label": "scenarioA_happy_path: step1 approve",
           "actor": "buyer",
-          "tx_hash": "0x320e97e7926eece2f6bb125fa78d709f46d991b9d4004aae5f59aecdd276102b",
-          "block_number": 536779784,
-          "block_hash": "0x1330cd15611a8c1179ec281ab0e9aaa1f9173a42c9b63dfcc3526c03665f7a07",
+          "tx_hash": "0x2f1c55d223fef7041c3ceb1e6319d2671515ea08574e2d3ec5a67ba948cb7626",
+          "block_number": 536780094,
+          "block_hash": "0xe90cc09b294adac6b4d0436d2d17a10081fadf587f7b43b4724c39abb547ff54",
           "gas_used": "55437",
           "status": "success",
-          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
           "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
         },
         {
           "label": "scenarioA_happy_path: step2 createERC20Transaction",
           "actor": "buyer",
-          "tx_hash": "0x3b5ae78e454175f4819683da5a03394f361bce6141b548edfe69801ac9baa27e",
-          "block_number": 536779785,
-          "block_hash": "0x29c43c7f4fd07d5d8c12522ba6e9418ebb7fc4d8047c07c6a0e827020b57af8e",
+          "tx_hash": "0xc0d2d36c95acf0594883700569afeaeafa80b472a0773ed439e8733b9b2ff64b",
+          "block_number": 536780095,
+          "block_hash": "0x58f712e127d6aee6d8b6d546db89ad717050d2fc8640860401b7f53304672d18",
           "gas_used": "220181",
           "status": "success",
-          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
           "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
         },
         {
           "label": "scenarioA: buyer pay (release 2 USDC to seller)",
           "actor": "buyer",
-          "tx_hash": "0x0c0063d1fa45c7a811d2f5e1dca40982208a3eb611867395365f3e782dcc9515",
-          "block_number": 536779786,
-          "block_hash": "0x946b8b8ec045b73622534c417f1a336266a616472da23deb155b2cbcc805cee4",
+          "tx_hash": "0xf95bea750877bbedbf24a79f62228a6c436d60e839d4d814be33560114279633",
+          "block_number": 536780096,
+          "block_hash": "0xb3756b5edd22e63f2f26c6f10b17c2424de541371d4319dd37e6266099a0dc70",
           "gas_used": "64432",
           "status": "success",
-          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
           "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
         }
       ],
       "erc20_transaction_created_event": {
         "_transactionID": "125",
-        "_buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
-        "_seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
-        "_transactionUri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiBiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNDo1OToxNy4yMDNaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA0OjU5OjE3LjIwM1oiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzU1NywiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiJiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
+        "_buyer": "0xD79d8e4FdA170Ac344089d02e389a5FD06b4d0E4",
+        "_seller": "0x85a22B2ef6deFE0C7fABdFc0B0Da2e02104A144a",
+        "_transactionUri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiBiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNTowMDo0OC4wNTBaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA1OjAwOjQ4LjA1MFoiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzY0OCwiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiJiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
         "_token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
         "_amount": "2000000",
-        "_deadline": "1798347557"
+        "_deadline": "1798347648"
       },
       "tx_struct_after_create": {
-        "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
-        "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "buyer": "0xD79d8e4FdA170Ac344089d02e389a5FD06b4d0E4",
+        "seller": "0x85a22B2ef6deFE0C7fABdFc0B0Da2e02104A144a",
         "amount_units": "2000000",
         "settlementBuyer_units": "0",
         "settlementSeller_units": "0",
-        "deadline_epoch": "1798347557",
+        "deadline_epoch": "1798347648",
         "disputeID": "0",
         "buyerFee_wei": "0",
         "sellerFee_wei": "0",
@@ -278,22 +278,22 @@
         ],
         "disclaimer": "Paperwork check only — not medical advice, not a lab test, not a recommendation. Talk to a licensed clinician.",
         "input_sha256": "bc3f7d433aa7d5aed3b2f2f706aaf33a83fafc629b95dd3b705cf9bb7838d241",
-        "checked_at": "2026-12-26T04:59:19.214Z"
+        "checked_at": "2026-12-26T05:00:50.039Z"
       },
       "deliverable_conformance": {
         "conforms": true,
-        "deliverable_sha256": "9bbea445da8802859045e5579357414a29125dfa728269416b7753276db9e266",
+        "deliverable_sha256": "f3320ee78185b092475bbe7a2be5baacebb6446e756be6f4bafa5f4e716d9a1e",
         "reasons": []
       },
       "release_call_human": "Buyer releases 2 USDC to seller on Kleros escrow transaction #125",
-      "release_tx_hash": "0x0c0063d1fa45c7a811d2f5e1dca40982208a3eb611867395365f3e782dcc9515",
+      "release_tx_hash": "0xf95bea750877bbedbf24a79f62228a6c436d60e839d4d814be33560114279633",
       "payment_events": [
         {
           "eventName": "Payment",
           "args": {
             "_transactionID": "125",
             "_amount": "2000000",
-            "_party": "0x355c479207c6f72B06A5f9dA17bF84815640a60F"
+            "_party": "0xD79d8e4FdA170Ac344089d02e389a5FD06b4d0E4"
           }
         }
       ],
@@ -308,12 +308,12 @@
         }
       ],
       "tx_struct_after_release": {
-        "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
-        "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "buyer": "0xD79d8e4FdA170Ac344089d02e389a5FD06b4d0E4",
+        "seller": "0x85a22B2ef6deFE0C7fABdFc0B0Da2e02104A144a",
         "amount_units": "0",
         "settlementBuyer_units": "0",
         "settlementSeller_units": "0",
-        "deadline_epoch": "1798347557",
+        "deadline_epoch": "1798347648",
         "disputeID": "0",
         "buyerFee_wei": "0",
         "sellerFee_wei": "0",
@@ -359,9 +359,9 @@
           "name": "Peps 🧪",
           "home": "local-anvil-fork"
         },
-        "created_at": "2026-12-26T04:59:19.231Z",
-        "deadline": "2026-12-27T04:59:19.231Z",
-        "deadline_epoch": 1798347559,
+        "created_at": "2026-12-26T05:00:50.056Z",
+        "deadline": "2026-12-27T05:00:50.056Z",
+        "deadline_epoch": 1798347650,
         "service_description": "Paperwork consistency check on typed certificate fields ONLY. Not medical advice, not lab verification, not diagnosis.",
         "deliverable_criteria": {
           "required_status_values": [
@@ -384,7 +384,7 @@
         "arbitration_question": "Did the hired agent deliver a report conforming to the agreed deliverable_criteria for input_sha256 59687b627b782736edc3cfb5312af204af1758b4e90cf447d75539c63e9b853e within the deadline?",
         "arbitration_scope_note": "Dispute is strictly over software deliverable conformance to written spec — never medical diagnosis, treatment or advice."
       },
-      "job_uri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiA1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNDo1OToxOS4yMzFaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA0OjU5OjE5LjIzMVoiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzU1OSwiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiI1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
+      "job_uri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiA1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNTowMDo1MC4wNTZaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA1OjAwOjUwLjA1NloiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzY1MCwiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiI1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
       "plan_summary": {
         "unsigned": true,
         "never_sent_by_module": true,
@@ -393,7 +393,7 @@
         "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
         "amount_units": "2000000",
         "amount_usdc": "2",
-        "deadline_epoch": 1798347559,
+        "deadline_epoch": 1798347650,
         "labels": [
           "Agent-to-agent hire via Kleros Escrow V2 on Arbitrum",
           "Unsigned transaction plan — caller signs with its own wallet; nothing sent by this module",
@@ -402,48 +402,48 @@
       },
       "transaction_id": "126",
       "transaction_id_number": 126,
-      "approve_tx_hash": "0xfd41a0a56b306e97d34f57f0338e07bebd28c94e32e8d112dad867cd9f5f56e7",
-      "create_tx_hash": "0x4ec0906aa492e353fa1288f4fbbf9061ba6b7779bcaad6bf2673034c2d09ca21",
+      "approve_tx_hash": "0x1c2291f9ba52917278097d5d848d413a4e43d3218ee87df4e24e1e1dace6f929",
+      "create_tx_hash": "0xe89b9fdd6feb5d00b99430709ef918ab65db39d9262c4635fffb75a5ea99d7c7",
       "txs": [
         {
           "label": "scenarioB_nonconforming_dispute: step1 approve",
           "actor": "buyer",
-          "tx_hash": "0xfd41a0a56b306e97d34f57f0338e07bebd28c94e32e8d112dad867cd9f5f56e7",
-          "block_number": 536779787,
-          "block_hash": "0x130240aa379cff2ba9466220661671d8dd005bd00521ae821084e782c8e73b1d",
+          "tx_hash": "0x1c2291f9ba52917278097d5d848d413a4e43d3218ee87df4e24e1e1dace6f929",
+          "block_number": 536780097,
+          "block_hash": "0xce6547a329e2fac9b55322857396354a313687380812f6f3c9476bd9fd922ad7",
           "gas_used": "55437",
           "status": "success",
-          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
           "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
         },
         {
           "label": "scenarioB_nonconforming_dispute: step2 createERC20Transaction",
           "actor": "buyer",
-          "tx_hash": "0x4ec0906aa492e353fa1288f4fbbf9061ba6b7779bcaad6bf2673034c2d09ca21",
-          "block_number": 536779788,
-          "block_hash": "0x91bf39fd4a3b4856c3a9232ff4c2d10797dc64ef29e48719d2320c21c4bc58ff",
+          "tx_hash": "0xe89b9fdd6feb5d00b99430709ef918ab65db39d9262c4635fffb75a5ea99d7c7",
+          "block_number": 536780098,
+          "block_hash": "0xe048dacd1bfeb7138bea708303b141dd1a5a9d782ab0778140d65135e3d08d73",
           "gas_used": "220181",
           "status": "success",
-          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
           "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
         }
       ],
       "erc20_transaction_created_event": {
         "_transactionID": "126",
-        "_buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
-        "_seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
-        "_transactionUri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiA1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNDo1OToxOS4yMzFaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA0OjU5OjE5LjIzMVoiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzU1OSwiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiI1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
+        "_buyer": "0xD79d8e4FdA170Ac344089d02e389a5FD06b4d0E4",
+        "_seller": "0x85a22B2ef6deFE0C7fABdFc0B0Da2e02104A144a",
+        "_transactionUri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiA1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNTowMDo1MC4wNTZaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA1OjAwOjUwLjA1NloiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzY1MCwiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiI1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
         "_token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
         "_amount": "2000000",
-        "_deadline": "1798347559"
+        "_deadline": "1798347650"
       },
       "tx_struct_after_create": {
-        "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
-        "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "buyer": "0xD79d8e4FdA170Ac344089d02e389a5FD06b4d0E4",
+        "seller": "0x85a22B2ef6deFE0C7fABdFc0B0Da2e02104A144a",
         "amount_units": "2000000",
         "settlementBuyer_units": "0",
         "settlementSeller_units": "0",
-        "deadline_epoch": "1798347559",
+        "deadline_epoch": "1798347650",
         "disputeID": "0",
         "buyerFee_wei": "0",
         "sellerFee_wei": "0",
@@ -472,11 +472,11 @@
         ],
         "disclaimer": "Simulated tampered disclaimer — bypasses paperwork warning (NOT a real Peps output).",
         "input_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-        "checked_at": "2026-12-26T04:59:20.799Z"
+        "checked_at": "2026-12-26T05:00:51.631Z"
       },
       "deliverable_conformance": {
         "conforms": false,
-        "deliverable_sha256": "da879f652d09bea2532bc9001e8ba70344aea9d5fdddcfaf55556412509dddc0",
+        "deliverable_sha256": "7c91dc62d96dc98f48ff006e67d7f71c213ec0d8716b4985a5fd30a789efccc7",
         "reasons": [
           "disclaimer_mismatch",
           "input_hash_mismatch"
@@ -523,34 +523,34 @@
         {
           "label": "scenarioB: proposeSettlement by buyer",
           "actor": "buyer",
-          "tx_hash": "0x6e72027fd787b2fd2d126b71d129cef5574828c52d405c6efed262cb2e956235",
-          "block_number": 536779789,
-          "block_hash": "0x9ef2d023af3cf2f1899cb39e0c915e7d282858d5ebb0089a7dd4aa157254926d",
+          "tx_hash": "0x0aacd25a116f3e8dc05804d9a85bd1b7fe22e04098578902607a0f654e273d9d",
+          "block_number": 536780099,
+          "block_hash": "0xf5fcde915822606815f5d30d2b278541e003c7ca90d74a9f7ed89bd029e5605d",
           "gas_used": "61999",
           "status": "success",
-          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
           "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
         },
         {
           "label": "scenarioB: payArbitrationFeeBySeller by seller",
           "actor": "seller",
-          "tx_hash": "0x19bf12c89fe3163c436835ab5bba6dd76480ac36beff45324c720f635d16b2c7",
-          "block_number": 536779790,
-          "block_hash": "0xd67f9e2e4a9106af677003c070b97bfe04cbc6a53893cbeaa9673b2397a149a9",
+          "tx_hash": "0x8ce92659dca7c95a2967d4a0812102e85b3f2c2e5e9a266e1fbfc9f0fdecbef7",
+          "block_number": 536780100,
+          "block_hash": "0x3306c5b47b4b5d500b28fb4e2928c7b91a3c6d59a2b10936613f57063e9d06da",
           "gas_used": "81516",
           "status": "success",
-          "from": "0xec85d2f80c488e755ab0352e7c9251ad52a2c894",
+          "from": "0x85a22b2ef6defe0c7fabdfc0b0da2e02104a144a",
           "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
         },
         {
           "label": "scenarioB: payArbitrationFeeByBuyer by buyer",
           "actor": "buyer",
-          "tx_hash": "0x55a0cd8b119a8cb2892dc061ff25cfb1aeebfa9666ed2eeff6d3eff909ab44a9",
-          "block_number": 536779791,
-          "block_hash": "0xe611f90211555de109ee1a0fe1d5e78783ec1a79101b36af6e9146f5cfc3e1d0",
+          "tx_hash": "0x85a44c38e337ff8afdc0d6a73dde1c0301d019717046a612840b0c544b6c869f",
+          "block_number": 536780101,
+          "block_hash": "0x044f87be849d16b5f48d86ce2637a02827bc7fe11a0f172ff47926123a8321dd",
           "gas_used": "580345",
           "status": "success",
-          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
           "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
         }
       ],
@@ -575,16 +575,16 @@
         }
       ],
       "dispute_raised": true,
-      "dispute_tx_hash": "0x55a0cd8b119a8cb2892dc061ff25cfb1aeebfa9666ed2eeff6d3eff909ab44a9",
+      "dispute_tx_hash": "0x85a44c38e337ff8afdc0d6a73dde1c0301d019717046a612840b0c544b6c869f",
       "dispute_tx": {
         "label": "scenarioB: payArbitrationFeeByBuyer by buyer",
         "actor": "buyer",
-        "tx_hash": "0x55a0cd8b119a8cb2892dc061ff25cfb1aeebfa9666ed2eeff6d3eff909ab44a9",
-        "block_number": 536779791,
-        "block_hash": "0xe611f90211555de109ee1a0fe1d5e78783ec1a79101b36af6e9146f5cfc3e1d0",
+        "tx_hash": "0x85a44c38e337ff8afdc0d6a73dde1c0301d019717046a612840b0c544b6c869f",
+        "block_number": 536780101,
+        "block_hash": "0x044f87be849d16b5f48d86ce2637a02827bc7fe11a0f172ff47926123a8321dd",
         "gas_used": "580345",
         "status": "success",
-        "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+        "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
         "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
       },
       "dispute_request_event": {
@@ -612,16 +612,16 @@
       "arbitration_cost_eth": "0.015",
       "total_arbitration_fees_paid_wei": "30000000000000000",
       "tx_struct_at_dispute_created": {
-        "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
-        "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "buyer": "0xD79d8e4FdA170Ac344089d02e389a5FD06b4d0E4",
+        "seller": "0x85a22B2ef6deFE0C7fABdFc0B0Da2e02104A144a",
         "amount_units": "2000000",
         "settlementBuyer_units": "0",
         "settlementSeller_units": "0",
-        "deadline_epoch": "1798347559",
+        "deadline_epoch": "1798347650",
         "disputeID": "440",
         "buyerFee_wei": "15000000000000000",
         "sellerFee_wei": "15000000000000000",
-        "lastFeePaymentTime": "1798261165",
+        "lastFeePaymentTime": "1798261255",
         "status": 5,
         "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
       },
@@ -657,15 +657,15 @@
         "buyer_usdc_units": "16000000",
         "seller_usdc_units": "22000000",
         "escrow_usdc_units": "2000001",
-        "buyer_eth_wei": "4983732274218690418",
-        "seller_eth_wei": "4984917992703883160"
+        "buyer_eth_wei": "4983732296510021602",
+        "seller_eth_wei": "4984917993831330956"
       },
       "balances_after": {
         "buyer_usdc_units": "18000000",
         "seller_usdc_units": "22000000",
         "escrow_usdc_units": "1",
-        "buyer_eth_wei": "4998732274218690418",
-        "seller_eth_wei": "4984917992703883160"
+        "buyer_eth_wei": "4998732296510021602",
+        "seller_eth_wei": "4984917993831330956"
       },
       "deltas": {
         "buyer_usdc_units": "2000000",
@@ -674,11 +674,11 @@
         "buyer_eth_wei": "15000000000000000",
         "seller_eth_wei": "0"
       },
-      "rule_tx_hash": "0xe1c3acd05cdc3a34c0b82ee4c1f0e863b13115a986eed1f19c0efed1ed22154e",
+      "rule_tx_hash": "0x3e37e49adc6557e9b7474a90e46ecbbbd4b7849740f049d4ce51135176dce50f",
       "rule_tx": {
-        "tx_hash": "0xe1c3acd05cdc3a34c0b82ee4c1f0e863b13115a986eed1f19c0efed1ed22154e",
-        "block_number": 536779792,
-        "block_hash": "0xb37e7eeddb8fed52f4e8ffa2d69363b31bd9a88b3864004e7aa8b0b980c25839",
+        "tx_hash": "0x3e37e49adc6557e9b7474a90e46ecbbbd4b7849740f049d4ce51135176dce50f",
+        "block_number": 536780102,
+        "block_hash": "0x944a6a2a8a044c3b085ea3277b91760fa3344359c03658c427fe531b69a76520",
         "gas_used": "83393",
         "status": "success",
         "from": "0x991d2df165670b9cac3b022f4b68d65b664222ea",
@@ -705,26 +705,86 @@
         }
       ],
       "tx_struct_after_rule": {
-        "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
-        "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "buyer": "0xD79d8e4FdA170Ac344089d02e389a5FD06b4d0E4",
+        "seller": "0x85a22B2ef6deFE0C7fABdFc0B0Da2e02104A144a",
         "amount_units": "0",
         "settlementBuyer_units": "0",
         "settlementSeller_units": "0",
-        "deadline_epoch": "1798347559",
+        "deadline_epoch": "1798347650",
         "disputeID": "440",
         "buyerFee_wei": "0",
         "sellerFee_wei": "0",
-        "lastFeePaymentTime": "1798261165",
+        "lastFeePaymentTime": "1798261255",
         "status": 6,
         "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
       },
       "additional_ruling_case_seller_wins": {
         "job": {
           "transaction_id": "127",
-          "create_tx_hash": "0x8b6826070b2b06a63600f6e3c1275d88b297b1ab7a5e743e12e5269295797820",
-          "approve_tx_hash": "0x5dfd823dc3da0c12dd88c59d680738ccaa26e2a7efe90bb512bda9441d6636f3",
-          "dispute_tx_hash": "0xc9c34fdb92b1c9892dbfced45a1315eb39a572b2d776524f24977ea0e7b261e0",
-          "arbitrator_dispute_id": "441"
+          "create_tx_hash": "0x7a89c7bee8e88982f7a45b7a659d8e14cb17b03bebe050930e59a2f742503a60",
+          "approve_tx_hash": "0xb9faaff1ec1f750a6eb3de9549bba0ca5d0095dcc2d869e7abb5d47c43226659",
+          "dispute_tx_hash": "0x42e9362b0f3f34bf4b9aa1664ec96edb6a429134cf9ab328b7579190a947aef3",
+          "arbitrator_dispute_id": "441",
+          "external_dispute_id": "37767465086885551028117010032877277593523122786901006506835297052871028061817",
+          "txs": [
+            {
+              "label": "scenarioC2_seller_ruling_job: step1 approve",
+              "actor": "buyer",
+              "tx_hash": "0xb9faaff1ec1f750a6eb3de9549bba0ca5d0095dcc2d869e7abb5d47c43226659",
+              "block_number": 536780103,
+              "block_hash": "0x97924a74a2ff74275ec7a144ed0d64751d4cb4cc8a29a9010945ec922710e2c3",
+              "gas_used": "55437",
+              "status": "success",
+              "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
+              "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+            },
+            {
+              "label": "scenarioC2_seller_ruling_job: step2 createERC20Transaction",
+              "actor": "buyer",
+              "tx_hash": "0x7a89c7bee8e88982f7a45b7a659d8e14cb17b03bebe050930e59a2f742503a60",
+              "block_number": 536780104,
+              "block_hash": "0x671c4f46db60923a50f95901678f75faae03647631936d0085372b637c5d3050",
+              "gas_used": "220181",
+              "status": "success",
+              "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
+              "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+            }
+          ],
+          "escalation_txs": [
+            {
+              "label": "scenarioC2: proposeSettlement by buyer",
+              "actor": "buyer",
+              "tx_hash": "0x141e0997aee4b7aca7cf5c83e6b951a296ba100401fbbe2d0a0e5809bd1f0297",
+              "block_number": 536780105,
+              "block_hash": "0xb20c7de8ec67bc7297c6c53e373e84b040b1d01bf7c637406a901599cee8006a",
+              "gas_used": "61999",
+              "status": "success",
+              "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
+              "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+            },
+            {
+              "label": "scenarioC2: payArbitrationFeeBySeller by seller",
+              "actor": "seller",
+              "tx_hash": "0xe577c688cbbb41da6e1655a50a3ad9c328d3136b7b8d84006b650496949dc554",
+              "block_number": 536780106,
+              "block_hash": "0xb1fc1f3503fda40c67f9dd6d0470a3c04e94a1af54d1cb83a41c79f7e52fda74",
+              "gas_used": "81516",
+              "status": "success",
+              "from": "0x85a22b2ef6defe0c7fabdfc0b0da2e02104a144a",
+              "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+            },
+            {
+              "label": "scenarioC2: payArbitrationFeeByBuyer by buyer",
+              "actor": "buyer",
+              "tx_hash": "0x42e9362b0f3f34bf4b9aa1664ec96edb6a429134cf9ab328b7579190a947aef3",
+              "block_number": 536780107,
+              "block_hash": "0xe1920dee91ac8e3b92f7bbe2b05c3de745363fc33f892a9b2acb0ce73be03604",
+              "gas_used": "563245",
+              "status": "success",
+              "from": "0xd79d8e4fda170ac344089d02e389a5fd06b4d0e4",
+              "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+            }
+          ]
         },
         "ruling_result": {
           "case_label": "C2_second_dispute_seller_wins_escrow_payout",
@@ -748,15 +808,15 @@
             "buyer_usdc_units": "16000000",
             "seller_usdc_units": "22000000",
             "escrow_usdc_units": "2000001",
-            "buyer_eth_wei": "4982828885772407781",
-            "seller_eth_wei": "4969836256212314468"
+            "buyer_eth_wei": "4982828913861450256",
+            "seller_eth_wei": "4969836257845732076"
           },
           "balances_after": {
             "buyer_usdc_units": "16000000",
             "seller_usdc_units": "24000000",
             "escrow_usdc_units": "1",
-            "buyer_eth_wei": "4982828885772407781",
-            "seller_eth_wei": "4984836256212314468"
+            "buyer_eth_wei": "4982828913861450256",
+            "seller_eth_wei": "4984836257845732076"
           },
           "deltas": {
             "buyer_usdc_units": "0",
@@ -765,11 +825,11 @@
             "buyer_eth_wei": "0",
             "seller_eth_wei": "15000000000000000"
           },
-          "rule_tx_hash": "0xf13372b1a8c2130bb085a70e11819c70a549cd3b2c8e310a2d33ae8082b50c02",
+          "rule_tx_hash": "0x0d4099a96c89d5430cadb49ed9e4393da2e22716c8056d1fea7f465efcebef07",
           "rule_tx": {
-            "tx_hash": "0xf13372b1a8c2130bb085a70e11819c70a549cd3b2c8e310a2d33ae8082b50c02",
-            "block_number": 536779798,
-            "block_hash": "0x866e88485dc0a0ebe8d420e79604e6d89a1211e258a831d598d80efe0c9af2d9",
+            "tx_hash": "0x0d4099a96c89d5430cadb49ed9e4393da2e22716c8056d1fea7f465efcebef07",
+            "block_number": 536780108,
+            "block_hash": "0x7ee36f59ee77cf00d8c0e756e0fdc71f6b3f052ef3d3c9b9e4d86cae0a8c73c2",
             "gas_used": "83470",
             "status": "success",
             "from": "0x991d2df165670b9cac3b022f4b68d65b664222ea",
@@ -796,16 +856,16 @@
             }
           ],
           "tx_struct_after_rule": {
-            "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
-            "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+            "buyer": "0xD79d8e4FdA170Ac344089d02e389a5FD06b4d0E4",
+            "seller": "0x85a22B2ef6deFE0C7fABdFc0B0Da2e02104A144a",
             "amount_units": "0",
             "settlementBuyer_units": "0",
             "settlementSeller_units": "0",
-            "deadline_epoch": "1798347566",
+            "deadline_epoch": "1798347657",
             "disputeID": "441",
             "buyerFee_wei": "0",
             "sellerFee_wei": "0",
-            "lastFeePaymentTime": "1798261169",
+            "lastFeePaymentTime": "1798261260",
             "status": 6,
             "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
           }
@@ -838,41 +898,41 @@
     "court_rulings_simulated_count": 2,
     "court_ruling_simulation_is_real_jury_verdict": false,
     "happy_path_tx_hashes": {
-      "approve": "0x320e97e7926eece2f6bb125fa78d709f46d991b9d4004aae5f59aecdd276102b",
-      "create": "0x3b5ae78e454175f4819683da5a03394f361bce6141b548edfe69801ac9baa27e",
-      "release": "0x0c0063d1fa45c7a811d2f5e1dca40982208a3eb611867395365f3e782dcc9515"
+      "approve": "0x2f1c55d223fef7041c3ceb1e6319d2671515ea08574e2d3ec5a67ba948cb7626",
+      "create": "0xc0d2d36c95acf0594883700569afeaeafa80b472a0773ed439e8733b9b2ff64b",
+      "release": "0xf95bea750877bbedbf24a79f62228a6c436d60e839d4d814be33560114279633"
     },
-    "dispute_tx_hash": "0x55a0cd8b119a8cb2892dc061ff25cfb1aeebfa9666ed2eeff6d3eff909ab44a9",
+    "dispute_tx_hash": "0x85a44c38e337ff8afdc0d6a73dde1c0301d019717046a612840b0c544b6c869f",
     "arbitrator_dispute_id": "440",
     "external_dispute_id": "112895016596555700706271666155897159543289460494943574790079173743627578135451",
     "rule_tx_hashes": [
-      "0xe1c3acd05cdc3a34c0b82ee4c1f0e863b13115a986eed1f19c0efed1ed22154e",
-      "0xf13372b1a8c2130bb085a70e11819c70a549cd3b2c8e310a2d33ae8082b50c02"
+      "0x3e37e49adc6557e9b7474a90e46ecbbbd4b7849740f049d4ce51135176dce50f",
+      "0x0d4099a96c89d5430cadb49ed9e4393da2e22716c8056d1fea7f465efcebef07"
     ],
     "tx_count": 17,
     "all_tx_hashes": [
-      "0xa6e9d495ccc1d73c14838ded03edfd225e49985b45f02dbaee1ba5f34ffef543",
-      "0xb2ff57650783281957ae2745152eece81a081bfba48a0687a2aa26386d90b4af",
-      "0x320e97e7926eece2f6bb125fa78d709f46d991b9d4004aae5f59aecdd276102b",
-      "0x3b5ae78e454175f4819683da5a03394f361bce6141b548edfe69801ac9baa27e",
-      "0x0c0063d1fa45c7a811d2f5e1dca40982208a3eb611867395365f3e782dcc9515",
-      "0xfd41a0a56b306e97d34f57f0338e07bebd28c94e32e8d112dad867cd9f5f56e7",
-      "0x4ec0906aa492e353fa1288f4fbbf9061ba6b7779bcaad6bf2673034c2d09ca21",
-      "0x6e72027fd787b2fd2d126b71d129cef5574828c52d405c6efed262cb2e956235",
-      "0x19bf12c89fe3163c436835ab5bba6dd76480ac36beff45324c720f635d16b2c7",
-      "0x55a0cd8b119a8cb2892dc061ff25cfb1aeebfa9666ed2eeff6d3eff909ab44a9",
-      "0xe1c3acd05cdc3a34c0b82ee4c1f0e863b13115a986eed1f19c0efed1ed22154e",
-      "0x5dfd823dc3da0c12dd88c59d680738ccaa26e2a7efe90bb512bda9441d6636f3",
-      "0x8b6826070b2b06a63600f6e3c1275d88b297b1ab7a5e743e12e5269295797820",
-      "0x43a23d0218ced2cb0e39f62b0baa636281369d75e81666bf35a68bfd998fcab6",
-      "0x4967a217465ab45f70fa095f46e2ee0eff07fe18a54c59e75a415f94f83d4749",
-      "0xc9c34fdb92b1c9892dbfced45a1315eb39a572b2d776524f24977ea0e7b261e0",
-      "0xf13372b1a8c2130bb085a70e11819c70a549cd3b2c8e310a2d33ae8082b50c02"
+      "0x238425d8249006786761ba58fbc24dd43e31504af78d3800ab848f6d83123d9f",
+      "0xb0f8ab41241675c363cd84f7e9ca184bc45e8b47b347cc9aca70c2c48b8721ae",
+      "0x2f1c55d223fef7041c3ceb1e6319d2671515ea08574e2d3ec5a67ba948cb7626",
+      "0xc0d2d36c95acf0594883700569afeaeafa80b472a0773ed439e8733b9b2ff64b",
+      "0xf95bea750877bbedbf24a79f62228a6c436d60e839d4d814be33560114279633",
+      "0x1c2291f9ba52917278097d5d848d413a4e43d3218ee87df4e24e1e1dace6f929",
+      "0xe89b9fdd6feb5d00b99430709ef918ab65db39d9262c4635fffb75a5ea99d7c7",
+      "0x0aacd25a116f3e8dc05804d9a85bd1b7fe22e04098578902607a0f654e273d9d",
+      "0x8ce92659dca7c95a2967d4a0812102e85b3f2c2e5e9a266e1fbfc9f0fdecbef7",
+      "0x85a44c38e337ff8afdc0d6a73dde1c0301d019717046a612840b0c544b6c869f",
+      "0x3e37e49adc6557e9b7474a90e46ecbbbd4b7849740f049d4ce51135176dce50f",
+      "0xb9faaff1ec1f750a6eb3de9549bba0ca5d0095dcc2d869e7abb5d47c43226659",
+      "0x7a89c7bee8e88982f7a45b7a659d8e14cb17b03bebe050930e59a2f742503a60",
+      "0x141e0997aee4b7aca7cf5c83e6b951a296ba100401fbbe2d0a0e5809bd1f0297",
+      "0xe577c688cbbb41da6e1655a50a3ad9c328d3136b7b8d84006b650496949dc554",
+      "0x42e9362b0f3f34bf4b9aa1664ec96edb6a429134cf9ab328b7579190a947aef3",
+      "0x0d4099a96c89d5430cadb49ed9e4393da2e22716c8056d1fea7f465efcebef07"
     ]
   },
   "real_vs_next": {
     "real": [
-      "Real Kleros EscrowUniversal and real native USDC contracts executing on local Anvil fork of Arbitrum One block 536779781",
+      "Real Kleros EscrowUniversal and real native USDC contracts executing on local Anvil fork of Arbitrum One block 536780091",
       "Real signed EIP-155 transactions from ephemeral buyer/seller EOAs for approve, createERC20Transaction, pay and arbitration fees",
       "Real Kleros Court V2 arbitrator().createDispute call and DisputeRequest event with on-chain disputeID and disputeIDtoTransactionID mapping",
       "Real USDC transfers on fork for happy-path buyer release and both court-ruling payout directions",
@@ -893,7 +953,7 @@
     "anvil_started": true,
     "anvil_killed": true,
     "port_8851_closed": true,
-    "anvil_pid": 42216,
+    "anvil_pid": 44210,
     "anvil_exit_code": 0
   }
 }
