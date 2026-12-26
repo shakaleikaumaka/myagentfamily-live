@@ -298,6 +298,7 @@ async function handleCheckout(request, env, url) {
     mode: 'payment',
     priceCents,
     currency: 'USD',
+    taxBehavior: 'inclusive',
     displayName: ('My Agent Family — ' + pubDraft.name).slice(0, 200),
     displayDescription: cfg.period === 'once' ? 'Opens your family page + memory kit ($12 once).' : 'My Agent Family',
     successUrl: origin + '/new?suby=return&slug=' + encodeURIComponent(slug) + '&key=' + status_key,

@@ -3,6 +3,7 @@
 import { handleSeal } from './seal-route.mjs';
 import { handleAgentDoor } from './agent-door.mjs';
 import { handlePeer } from './peer.mjs';
+import { handleSuby } from './suby.mjs';
 import { handleCore } from './api-core.mjs';
 
 const SECURITY_HEADERS = {
@@ -25,7 +26,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
-      for (const h of [handleSeal, handleAgentDoor, handlePeer, handleCore]) {
+      for (const h of [handleSeal, handleSuby, handleAgentDoor, handlePeer, handleCore]) {
         const res = await h(request, env, ctx, url);
         if (res) return withSecurity(res);
       }

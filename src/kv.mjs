@@ -307,6 +307,13 @@ export async function consumeClaimAndBind(env, token, opts = {}) {
     return { ok: false, error: 'bad_owner_pub', message: 'Owner public key must be a valid ed25519 public key.' };
   }
   const tokenHashHex = await sha256Hex(token);
+  if (claim.plan_kind === 'paid' && (!claim.receipt || typeof claim.receipt !== 'object')) {
+    return { ok: false, error: 'claim_unpaid', message: 'Payment has not been confirmed yet — check your checkout status page in a moment.' };
+  }
+  const revokedMark = await env.FAMILIES.get('suby:revoked:' + tokenHashHex);
+  if (revokedMark) {
+    return { ok: false, error: 'claim_revoked', message: 'This payment was refunded or disputed — no family keys were bound.' };
+  }
   const sigOk = await verifyEd25519Hex(
     owner_pub,
     claimMessage(claim.draft.slug, tokenHashHex, owner_pub),
