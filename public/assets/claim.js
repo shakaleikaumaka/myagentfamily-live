@@ -9,6 +9,7 @@ const CREDIT_LINE_TEXT = 'Built by Open Source Orchestra: Shaka Lei Kaumaka & th
 const root = document.getElementById('claim-root');
 const content = document.getElementById('claim-content');
 const rawToken = (root && root.dataset && root.dataset.token) || '';
+const token = rawToken;
 const tokenOk = /^[0-9a-f]{32,64}$/.test(rawToken);
 
 function el(tag, className, text) {
@@ -144,7 +145,7 @@ function renderPreview(preview) {
 
   if (madeBy && madeBy.agent) {
     const extra = [madeBy.model, madeBy.lab].filter(Boolean).join(' · ');
-    add(card1, 'p', 'small muted', 'made by ' + madeBy.agent +  (/machine/i.test(String(agentLabel || '')) ? '' : ' (a machine)') + (extra ? ' · ' + extra : ''));
+    add(card1, 'p', 'small muted', 'made by ' + madeBy.agent +  (/machine/i.test(String(madeBy.agent || '')) ? '' : ' (a machine)') + (extra ? ' · ' + extra : ''));
   }
 
   if (planKind === 'paid') {
@@ -206,13 +207,13 @@ function renderPreview(preview) {
         origin: location.origin
       });
       status.textContent = 'Signing your claim with your new owner key…';
-      const sigObj = await kit.signClaim(session, preview.draft.slug, rawToken);
+      const sigObj = await kit.signClaim(session, preview.draft.slug, token);
       status.textContent = 'Binding your owner key to your family…';
       const res = await fetch('/api/v1/claim', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          token: rawToken,
+          token,
           owner_pub: art.owner_pub || sigObj.owner_pub,
           recovery_kid: art.recovery_kid,
           capsule_sha256: art.capsule_sha256,
