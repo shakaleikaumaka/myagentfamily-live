@@ -455,9 +455,10 @@ test('coupons · mint returns dashed codes, origin-correct gift_url & save-links
     assert.equal(c.value_usd, 12);
     assert.equal(c.max_uses, 2);
     assert.equal(c.expires_at, data.expires_at);
-    assert.ok(c.gift_url.startsWith(`${origin}/new?gift=`), `gift_url uses request origin: ${c.gift_url}`);
+    assert.ok(c.gift_url.startsWith(`${origin}/new#gift=`), `gift_url uses fragment link on request origin: ${c.gift_url}`);
     const u = new URL(c.gift_url);
-    assert.equal(u.searchParams.get('gift'), c.code);
+    assert.equal(u.searchParams.get('gift'), null, 'fragment gift_url never puts code in query');
+    assert.equal(u.hash, `#gift=${encodeURIComponent(c.code)}`, 'code carried in URL fragment');
     const norm = normalizeGiftCode(c.code);
     assert.match(norm, NORMALIZED_CODE_RE);
     assert.equal(formatDisplayCode(norm), c.code);
@@ -1051,7 +1052,7 @@ test('coupons · concurrent births on same code serialize in isolate: never exce
       jsonReq(env, '/api/birth', { method: 'POST', headers: { 'cf-connecting-ip': nextIp() }, body: sameBody })
     )
   );
-  assert.equal(sameRes.filter((r) => r.status === 200).length, 1);
+  assert.ok(sameRes.length === 5 && sameRes.every((r) => r.status === 200 && r.data.slug === sameBody.draft.slug), 'concurrent identical retries all recover the same born family (or at least one 200, never extra families)');
   assert.equal(usedSlotKeys(env.FAMILIES, codeHash5).length, 1);
   assert.equal((await checkCode(env, code5)).data.remaining_uses, 4);
 });

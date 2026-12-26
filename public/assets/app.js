@@ -1824,7 +1824,7 @@ function startBrowserApp() {
     }, placeGiftPanel = function() {
       const panel = $("gift-panel");
       if (!panel || !giftState.homeParent) return;
-      if (state.step !== 2 && giftState.linkMode && !panel.hidden) {
+      if (state.step === 1 && giftState.linkMode && !panel.hidden) {
         const s1 = $("step-1");
         if (s1 && s1.parentNode && (panel.parentNode !== s1.parentNode || panel.nextSibling !== s1)) {
           s1.parentNode.insertBefore(panel, s1);
@@ -2135,6 +2135,7 @@ function startBrowserApp() {
     };
     const giftState = {
       linkMode: false,
+      birthAttempted: false,
       checkedKey: null,
       checkSeq: 0,
       homeParent: null,
@@ -2505,7 +2506,9 @@ function startBrowserApp() {
       showGiftError("");
       try {
         const codeRes = await checkGiftCode({ allowWhileBusy: true });
-        if (!codeRes || !codeRes.valid) return;
+        if (!codeRes || !codeRes.valid) {
+          if (!(codeRes && codeRes.invalid && giftState.birthAttempted)) return;
+        }
         const v = buildDraftFromInputs({ includeValues: true });
         if (!v.ok) {
           const msg = v.key ? t(v.key) : v.message;
@@ -2526,6 +2529,7 @@ function startBrowserApp() {
         if (typeof kit.giftBirth !== "function") throw new Error("gift kit unavailable");
         if (!state.session) state.session = await kit.createOwnerSession();
         const rawCode = $("gift-code-input") ? $("gift-code-input").value : "";
+        giftState.birthAttempted = true;
         const res = await kit.giftBirth({
           session: state.session,
           draft: draftWithValues(v.draft),
@@ -2537,6 +2541,9 @@ function startBrowserApp() {
         });
         if (res && res.ok) {
           giftState.checkedKey = null;
+          showGiftError("");
+          setGiftStatusText("", false);
+          if ($("gift-code-input")) $("gift-code-input").value = "";
           syncGiftOpenBtn();
           showStep3({
             ...res,
@@ -2889,7 +2896,15 @@ function startBrowserApp() {
     const forkSlug = (bootParams.get("fork") || "").trim();
     const payWanted = bootParams.get("pay") === "1" || window.location.hash === "#pay";
     const subyReturn = bootParams.get("suby") === "return";
-    const giftParam = bootParams.get("gift");
+    let giftHashParam = "";
+    if (window.location.hash.startsWith("#gift=")) {
+      try {
+        giftHashParam = decodeURIComponent(window.location.hash.slice(6));
+      } catch {
+        giftHashParam = window.location.hash.slice(6);
+      }
+    }
+    const giftParam = giftHashParam || bootParams.get("gift");
     if (typeof giftParam === "string" && giftParam.length > 0 && $("gift-panel") && $("gift-code-input")) {
       giftState.linkMode = true;
       $("gift-code-input").value = giftParam.slice(0, 40);
@@ -2899,6 +2914,7 @@ function startBrowserApp() {
       try {
         const u = new URL(window.location.href);
         u.searchParams.delete("gift");
+        if (u.hash.startsWith("#gift=")) u.hash = "";
         window.history.replaceState(null, "", u.pathname + u.search + u.hash);
       } catch {
       }

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # $12 Family Gift Coupons (`myagentfamily.com`)
 
-A **$12 family gift coupon** lets Shaka (or a friend he gives a code to) open a **hosted family** on `myagentfamily.com` for **$0 at checkout** — by opening a gift link (`/new?gift=FAM-…`) or pasting a code on `/new`.
+A **$12 family gift coupon** lets Shaka (or a friend he gives a code to) open a **hosted family** on `myagentfamily.com` for **$0 at checkout** — by opening a gift link (`/new#gift=FAM-…` — fragment link, or `/new?gift=…` query still accepted) or pasting a code on `/new`.
 
 - **No wallet connect, no USDC, no signature popup.** The payment rails and PayAI/Base verification are never invoked on the gift rail.
 - **Same browser custody as paid:** owner keys (Ed25519 + derived X25519), recovery key, first sealed capsule and kit zip are all generated **inside the friend's browser** via `src/client/kit-glue.mjs`. Private `values` seal **only** into the encrypted local capsule — never in the HTTP POST body, never in KV, never on any page.
@@ -199,13 +199,13 @@ Request body (all fields optional, `{}` valid):
       "value_usd": 12,
       "max_uses": 1,
       "expires_at": "2027-03-26T12:00:00.000Z",
-      "gift_url": "https://myagentfamily.com/new?gift=FAM-GRMF-9YWK-HW9P-TDBD"
+      "gift_url": "https://myagentfamily.com/new#gift=FAM-GRMF-9YWK-HW9P-TDBD"
     }
   ]
 }
 ```
 - `code` display format: `FAM-` + 4 groups of 4 chars from `23456789ABCDEFGHJKMNPQRSTVWXYZ` separated by `-` (23 chars total; normalizes to 19-char `FAM…`).
-- `gift_url` uses the **request's `url.origin`** (`https://myagentfamily.com` on prod, rehearsal origin on rehearsal, `http://127.0.0.1:<port>` locally) + `/new?gift=` + `encodeURIComponent(displayCode)`. Never hardcodes another environment's host.
+- `gift_url` uses the **request's `url.origin`** (`https://myagentfamily.com` on prod, rehearsal origin on rehearsal, `http://127.0.0.1:<port>` locally) + `/new#gift=` + `encodeURIComponent(displayCode)` (URL fragment — never sent in HTTP request line or `Referer`; `/new?gift=` query input remains supported for compatibility). Never hardcodes another environment's host. Main session mints via canonical `https://myagentfamily.com`.
 - **Plaintext codes appear ONLY in this HTTP response.** They are never written to KV, never logged, and cannot be retrieved later (`list` returns hashes' short `code_id` + labels only — save the gift links from `mint` immediately!).
 
 ### `POST /api/admin/coupons/revoke`
@@ -270,7 +270,7 @@ Response `200`:
 | Admin routes rate limit | **30 / 60 s per hashed IP** (`coupon-admin-ip-h`) | `rateLimit` → `429` |
 | `COUPONS_PAUSED = '1'` | Coupon kill switch | `/check` returns `valid:false`; `/api/birth` coupon rail returns `503 coupons_paused` (0 slots consumed). Paid & free rails unaffected. |
 | `FAMILY_PAUSED` | House-wide birth kill switch | Still `503 paused` on `/api/birth` for all rails (unchanged). |
-| KV TTL auto-expiry | `max(60, ceil((expires_at-now)/1000) + 60)` s | On every `giftcode:` write (mint, revoke, `used_count` refresh) so KV never loses `expirationTtl` on rewrite |
+| KV TTL auto-expiry | `max(60, ceil((expires_at-now)/1000) + 60)` s | On every `giftcode:` write (mint and revoke only) so KV never loses `expirationTtl` on rewrite |
 
 Mathematical bound that keeps admin enumeration tiny: `max_uses ≥ 1` and `lifetime minted uses ≤ 500` ⇒ **at most 500 coupon records and at most 500 batches can EVER exist**. Therefore batch-index scans visit at most 500 hash entries total and **never scan `fam:` family keys**.
 
@@ -296,7 +296,7 @@ Why hashes instead of raw codes in KV:
 
 Private label (`label_private`) lives **only** in `giftcode:<codeHash>` values and is returned **only** by authenticated `POST /api/admin/coupons/list`. It is never copied into `fam:`, `receipt`, batch indexes, `/check` responses, `/birth` responses, pages or logs. `tests/coupons.test.mjs` serializes the entire KV store and every public response to assert raw codes and labels never leak.
 
-`used_count` on the `giftcode:` record is maintained **best-effort** after a successful birth (re-read fresh record so concurrent `active:false` revokes are never clobbered). Authoritative `remaining_uses` in `/check` and `/list` **always scans slot markers** — counter drift cannot inflate remaining uses.
+`used_count` on the `giftcode:` record is written **once at mint (`0`)** and is never rewritten by births. Births only write `giftuse:` slot markers — they never `put` `giftcode:<hash>` — so a birth cannot overwrite a concurrent `active:false` revoke or label (previously a best-effort counter refresh could resurrect a revoked code from a stale cached read). Authoritative `remaining_uses` in `/check` and `/list` **always scans slot markers** — `giftcode:` `used_count` is never trusted.
 
 ---
 
@@ -318,7 +318,7 @@ Private label (`label_private`) lives **only** in `giftcode:<codeHash>` values a
      - For a free slot (up to **3 write attempts**): write `giftuse` slot marker and `giftres` index with **no `expirationTtl`**, then **read back** `giftuse` and verify `slug` and `draft_hash` match ours. If a cross-isolate writer overwrote it with different data, do **not** delete theirs — move to next candidate slot.
      - No slot claimed → clean dangling `giftres` only if it doesn't point to our slot → `400 gift_code_unavailable`.
    - **Hold & post-checks:** `slugState` must be `'free'` (our own still-live hold with matching `draftHash` + `owner_pub` from an earlier timeout is cleared and re-placed). `putHold(env, slug, { kind:'birth', draftHash, owner_pub }, 600)`. Re-check `block:<slug>` and `getFamily` (takedown / race defence).
-   - **Save:** build `family` (`plan_kind: 'gift-coupon'`, coupon `receipt`, `plan.coupon_sponsored: true`) → `await saveFamily(env, family)` → set `savedOk = true` immediately on truthy return. Best-effort `used_count` refresh (fresh record read). `verifyFamilyConsistency` (`tx: null` → skips `tx-owner:` check).
+   - **Save:** build `family` (`plan_kind: 'gift-coupon'`, coupon `receipt`, `plan.coupon_sponsored: true`) → `await saveFamily(env, family)` → set `savedOk = true` immediately on truthy return. No `giftcode:` write (slot markers only). `verifyFamilyConsistency` (`tx: null` → skips `tx-owner:` check).
 4. **Rollback (`finally` when `!savedOk`):**
    - Calls `rollbackGiftReservation`:
      - First checks `getFamily(slug)`. If a non-taken-down family from **this coupon** (`receipt.coupon_id === couponId`) or **this `owner_pub`** exists at `slug` → **never free the slot** (the gift already produced this family!).
@@ -374,7 +374,7 @@ Full grep of `plan_kind` / `planKind` across `src/`:
 ## 8. Client flow & privacy (`/new` only)
 
 ### Entry points on `/new`
-- **Gift link:** `<origin>/new?gift=FAM-XXXX-XXXX-XXXX-XXXX`.
+- **Gift link:** `<origin>/new#gift=FAM-XXXX-XXXX-XXXX-XXXX` (fragment — never hits server request logs; `/new?gift=FAM-…` still accepted).
   1. On boot (`if ($('new-root'))` block only), `bootParams.get('gift')` is read into JS state and `gift` is immediately removed from the address bar via `history.replaceState(null, '', u.pathname + u.search + u.hash)` — **preserving other query params** (e.g. `lang`, `d`, `fork`) and any `#d=` fragment.
   2. `#gift-code-input` is prefilled, `#gift-panel` is unhidden, and `placeGiftPanel()` places `#gift-panel` in normal document flow **directly above `#step-1`** while on step 1 — so a friend opening a gift link **sees the gift card immediately** on step 1 *and* can fill family name & agents on step 1. (When moving to step 2 via `Next`, `goToStep(2)` calls `placeGiftPanel()` which returns `#gift-panel` to its static home inside `#step-2` right under `#show-gift-btn` / `#rails-heading`.)
   3. `/api/coupons/check` runs **once** automatically. If `valid: true`: status shows `gift.applied` (`🎁 $12 family gift applied — open your family free today (no wallet needed).`) and `#gift-open-btn` is enabled. If `valid: false`: friendly `gift.invalid` status + `#gift-error` with non-blocking alternatives to `$12` and `$0`.
@@ -404,7 +404,7 @@ Full grep of `plan_kind` / `planKind` across `src/`:
 - Typing in the input increments `giftState.checkSeq` (ignoring stale in-flight check responses) and marks any previously validated `checkedKey` dirty → disables `#gift-open-btn` until `#gift-check-btn` (or Enter in input) validates it. `#gift-open-btn` starts `disabled` in HTML. All new UI is **in normal document flow** (no `position: fixed` or `sticky` styles; NO COVERED TEXT law respected).
 
 ### Privacy & CSP
-- `?gift=` is cleaned from URL via `history.replaceState` right after reading into JS state, so later screenshots, shoulder-surfing or copied URLs don't expose the code.
+- `#gift=` (or `?gift=` input) is read into JS state and immediately cleaned from the address bar via `history.replaceState`. With `#gift=`, the code is never in the HTTP request line or in same-origin `Referer` headers on initial asset/config fetches.
 - All Worker HTML responses carry `referrer-policy: strict-origin-when-cross-origin` (`src/index.mjs` `withSecurity` + `api-core` `SEC_HEADERS`), so cross-origin subresource requests (e.g. `lang.js` on `lang.opensourceorchestra.org`) receive **origin only, never the query string**.
 - Gift code is never written to `console`, `sessionStorage`/`localStorage`, URL `#d=` fragment, or analytics. Private label never leaves admin `list`.
 - **Zero inline `<script>` blocks added** — `new.html` still has only external script tags; strict CSP `script-src 'self' …` unchanged. All client JS lives in `src/client/app.mjs` → built `public/assets/app.js` and `src/client/kit-glue.mjs` → built `public/assets/kit-glue.js`.

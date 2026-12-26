@@ -515,7 +515,7 @@ async function handleAdminMint(request, env, url) {
             value_usd: COUPON_VALUE_USD,
             max_uses: maxUses,
             expires_at: expiresAt,
-            gift_url: `${url.origin}/new?gift=${encodeURIComponent(display)}`
+            gift_url: `${url.origin}/new#gift=${encodeURIComponent(display)}`
           });
         }
 
@@ -714,11 +714,11 @@ async function rollbackGiftReservation(env, res) {
 async function deleteOwnHoldSafe(env, slug, draftHash, ownerPub) {
   try {
     const h = await getHold(env, slug);
-    if (!h || (h.draftHash === draftHash && h.owner_pub === ownerPub)) {
+    if (h && h.draftHash === draftHash && h.owner_pub === ownerPub) {
       await deleteHold(env, slug);
     }
   } catch {
-    await deleteHold(env, slug).catch(() => {});
+    // Fail closed: never delete a hold we could not read back — it may belong to another buyer.
   }
 }
 
@@ -729,15 +729,14 @@ async function allocateOrReuseReservation(env, codeHash, slug, slugHash, draftHa
   // 1. Idempotency lookup via giftres index.
   const idx = await readJsonKV(env, resKey);
   if (idx && Number.isInteger(Number(idx.slot)) && Number(idx.slot) >= 0 && Number(idx.slot) < maxUses) {
-    if (idx.draft_hash && idx.draft_hash !== draftHash) {
-      return { conflict: true };
-    }
     const slot = Number(idx.slot);
     const u = await readJsonKV(env, 'giftuse:' + codeHash + ':' + slot);
-    if (u && u.slug === slug && u.draft_hash === draftHash) {
+    if (u && u.slug === slug) {
+      // Live slot for THIS (code, slug): reuse when draft matches; conflict only on a live differing reservation.
+      if (u.draft_hash && u.draft_hash !== draftHash) return { conflict: true };
       return { reservation: { slot, codeHash, slugHash, draftHash, slug } };
     }
-    // Stale index (slot gone or reclaimed) — clear stale index and fall through to fresh allocation.
+    // Stale index (slot missing or owned by another slug): clear stale index FIRST, then allocate fresh below.
     await env.FAMILIES.delete(resKey).catch(() => {});
   }
 
@@ -838,7 +837,31 @@ export async function handleGiftCouponBirth(env, request, opts) {
     const slugHash = await sha256Hex(pubDraft.slug);
 
     try {
-      let rec = await readJsonKV(env, 'giftcode:' + codeHash);
+      // Idempotent recovery: THIS browser session's key already opened THIS slug with THIS code.
+      // Return the saved family without reserving a new slot or calling saveFamily (born_count unchanged).
+      const alreadyBorn = await getFamily(env, pubDraft.slug);
+      if (
+        alreadyBorn &&
+        alreadyBorn.status === 'born' &&
+        alreadyBorn.plan_kind === 'gift-coupon' &&
+        alreadyBorn.owner_pub === ownerPub &&
+        alreadyBorn.receipt &&
+        alreadyBorn.receipt.coupon_id === couponId
+      ) {
+        return {
+          status: 200,
+          logCode: 'coupon_gift_idempotent',
+          body: {
+            ok: true,
+            slug: alreadyBorn.slug,
+            family: alreadyBorn,
+            family_url: '/f/' + alreadyBorn.slug + '/',
+            receipt: alreadyBorn.receipt,
+            message: 'Your family is born — opened with a family gift coupon.'
+          }
+        };
+      }
+      const rec = await readJsonKV(env, 'giftcode:' + codeHash);
       if (!isCouponLive(rec)) {
         return formatUnavailableBirth(); // nonexistent, revoked or expired — uniform, 0 consumed
       }
@@ -975,16 +998,7 @@ export async function handleGiftCouponBirth(env, request, opts) {
       }
       savedOk = true; // family is written — slot is now permanently used; never roll back past this point.
 
-      // Best-effort convenience counter update on fresh record (never overwrite concurrent revoke or label).
-      try {
-        const freshRec = await readJsonKV(env, 'giftcode:' + codeHash);
-        if (freshRec) {
-          const usedNow = await countUsedSlots(env, codeHash, maxUses);
-          await putCouponRecord(env, codeHash, { ...freshRec, used_count: usedNow });
-        }
-      } catch {
-        // used_count is best-effort only — authoritative remaining always scans slot markers.
-      }
+      // Births NEVER rewrite giftcode:<hash> — slot markers are authoritative, so concurrent revokes are never clobbered.
 
       const cons = await verifyFamilyConsistency(env, saved.slug);
       if (!cons || !cons.ok) {
@@ -1044,7 +1058,7 @@ export async function handleGiftCouponBirth(env, request, opts) {
     } finally {
       if (!savedOk) {
         if (reservation) await rollbackGiftReservation(env, reservation);
-        if (holdPlaced || reservation) await deleteOwnHoldSafe(env, pubDraft.slug, draftHash, ownerPub);
+        if (holdPlaced) await deleteOwnHoldSafe(env, pubDraft.slug, draftHash, ownerPub);
       }
     }
   });
@@ -1059,7 +1073,7 @@ export async function handleCoupons(request, env, ctx, url) {
   const method = (request.method || 'GET').toUpperCase();
 
   const isCheck = p === '/api/coupons/check';
-  const isAdminRoot = p === '/api/admin/coupons' || p.startsWith('/api/admin/coupons/') || p.startsWith('/api/admin/coupons');
+  const isAdminRoot = p === '/api/admin/coupons' || p.startsWith('/api/admin/coupons/');
   if (!isCheck && !isAdminRoot) return null;
 
   try {

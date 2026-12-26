@@ -677,6 +677,7 @@ function startBrowserApp() {
 
     const giftState = {
       linkMode: false,
+      birthAttempted: false,
       checkedKey: null,
       checkSeq: 0,
       homeParent: null,
@@ -1498,7 +1499,7 @@ function startBrowserApp() {
     function placeGiftPanel() {
       const panel = $('gift-panel');
       if (!panel || !giftState.homeParent) return;
-      if (state.step !== 2 && giftState.linkMode && !panel.hidden) {
+      if (state.step === 1 && giftState.linkMode && !panel.hidden) {
         const s1 = $('step-1');
         if (s1 && s1.parentNode && (panel.parentNode !== s1.parentNode || panel.nextSibling !== s1)) {
           s1.parentNode.insertBefore(panel, s1);
@@ -1607,7 +1608,11 @@ function startBrowserApp() {
       try {
         // 1. Confirm code validity via server BEFORE building/sealing any artifacts.
         const codeRes = await checkGiftCode({ allowWhileBusy: true });
-        if (!codeRes || !codeRes.valid) return;
+        if (!codeRes || !codeRes.valid) {
+          // Retry after an interrupted earlier birth: code may already have been consumed by OUR first save.
+          // Let the server's idempotent handler confirm and show step 3 (recovery key + zip) instead of hiding it.
+          if (!(codeRes && codeRes.invalid && giftState.birthAttempted)) return;
+        }
 
         // 2. Validate local draft before building keys/capsule.
         const v = buildDraftFromInputs({ includeValues: true });
@@ -1632,6 +1637,7 @@ function startBrowserApp() {
         if (typeof kit.giftBirth !== 'function') throw new Error('gift kit unavailable');
         if (!state.session) state.session = await kit.createOwnerSession();
         const rawCode = $('gift-code-input') ? $('gift-code-input').value : '';
+        giftState.birthAttempted = true;
         const res = await kit.giftBirth({
           session: state.session,
           draft: draftWithValues(v.draft),
@@ -1643,6 +1649,9 @@ function startBrowserApp() {
         });
         if (res && res.ok) {
           giftState.checkedKey = null;
+          showGiftError('');
+          setGiftStatusText('', false);
+          if ($('gift-code-input')) $('gift-code-input').value = '';
           syncGiftOpenBtn();
           showStep3({
             ...res,
@@ -2303,7 +2312,12 @@ function startBrowserApp() {
 
     // Gift link /new?gift=...: read code into JS state, prefill + auto-check once, then clean ?gift= from
     // address bar (preserving other query params like lang and #d= fragment) so screenshots don't expose it.
-    const giftParam = bootParams.get('gift');
+    let giftHashParam = '';
+    if (window.location.hash.startsWith('#gift=')) {
+      try { giftHashParam = decodeURIComponent(window.location.hash.slice(6)); }
+      catch { giftHashParam = window.location.hash.slice(6); }
+    }
+    const giftParam = giftHashParam || bootParams.get('gift');
     if (typeof giftParam === 'string' && giftParam.length > 0 && $('gift-panel') && $('gift-code-input')) {
       giftState.linkMode = true;
       $('gift-code-input').value = giftParam.slice(0, 40);
@@ -2313,6 +2327,7 @@ function startBrowserApp() {
       try {
         const u = new URL(window.location.href);
         u.searchParams.delete('gift');
+        if (u.hash.startsWith('#gift=')) u.hash = '';
         window.history.replaceState(null, '', u.pathname + u.search + u.hash);
       } catch { /* history unavailable — code stays only in memory */ }
       checkGiftCode().catch(() => {});
