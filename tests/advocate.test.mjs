@@ -1013,7 +1013,7 @@ test('BOOT.md embedded Node example snippet runs verbatim and produces expected 
   assert.ok(stdout.includes('UNSIGNED_CALLS 2 ESC_STEPS 3'));
 });
 
-test('docs/ADVOCATE.md has CC BY-SA header and accurate snippets for package.json, home #treasury and family-page', () => {
+test('docs/ADVOCATE.md has CC BY-SA header and merged package.json/home #treasury/family-page integration verified', () => {
   const doc = read('docs/ADVOCATE.md');
   assert.ok(doc.startsWith('<!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->'));
   assert.ok(doc.includes('node scripts/build-vr-world.mjs && node scripts/build-advocate.mjs'));
@@ -1027,12 +1027,9 @@ test('docs/ADVOCATE.md has CC BY-SA header and accurate snippets for package.jso
   assert.match(css, /\.btn-alt\s*\{/);
 
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(
-    pkg.scripts.build,
-    'node scripts/build-app.mjs && node scripts/build-kit-glue.mjs && node scripts/build-peps.mjs && node scripts/build-vr-world.mjs',
-  );
-  // Prove our documented build line is literally package.json build + ' && node scripts/build-advocate.mjs'
-  assert.ok(doc.includes(`"${pkg.scripts.build} && node scripts/build-advocate.mjs"`));
+  // Post-merge on main: build-advocate is wired exactly once into package.json build
+  assert.ok(pkg.scripts.build.includes('node scripts/build-advocate.mjs'));
+  assert.equal(pkg.scripts.build.split('scripts/build-advocate.mjs').length - 1, 1, 'build-advocate wired once');
 
   // Verify family-page target anchor exists in real source and uses slug/escapeHtml/lang
   const fp = read('src/family-page.mjs');
@@ -1044,6 +1041,9 @@ test('docs/ADVOCATE.md has CC BY-SA header and accurate snippets for package.jso
   const idx = read('public/index.html');
   assert.ok(idx.includes('<article id="treasury"'));
   assert.ok(idx.includes('<p><a class="btn" href="/new" data-i18n="tre.open">Open your family — $12 once</a></p>'));
+  // Post-merge on main: home #treasury and family-page links are actually present
+  assert.ok(idx.includes('<a class="btn btn-alt" href="/advocate">⚖️ Family Advocate — dispute care</a>'));
+  assert.ok(fp.includes('/advocate?family='));
 });
 
 test('reviewDispute USDC amounts match calls.mjs usdcToUnits across 150 decimal strings and brief amount_usdc_atomic is string', async () => {

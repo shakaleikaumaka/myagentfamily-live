@@ -469,6 +469,7 @@ ${quietVortexSvg(lang)}
 <div class="links-line">
 <a href="family.json">family.json</a>
 <a href=".well-known/ohana.json">.well-known/ohana.json</a>
+<a href="/advocate?family=${escapeHtml(encodeURIComponent(slug))}">${lang === 'th' ? '⚖️ ตัวแทนครอบครัว · ข้อพิพาท' : isZh ? '⚖️ 家庭协调员 · 争议处理' : '⚖️ Family Advocate — dispute help'}</a>
 <a href="/takedown/?slug=${escapeHtml(encodeURIComponent(slug))}">${isZh ? 'ⓘ 举报此页面（要求下架）' : 'ⓘ Report this page (takedown)'}</a>
 </div>
 <p class="muted" data-family-url="/f/${slugEsc}/">${isZh ? '页面地址：' : 'Page address: '}/f/${slugEsc}/</p>

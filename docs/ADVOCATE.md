@@ -106,3 +106,8 @@ with:
   - `EN` → `中文` → `ไทย` switches labels while `#adv-brief-sha` stays byte-identical;
   - all 3 downloads captured and independently SHA-256-verified in Node (`unsigned_only: true` in plan; Gnosis plan has `unsigned_calls: []` while brief downloads succeed);
   - zero `getComputedStyle(el).position === 'fixed'` elements on the page.
+
+
+## Merge status (merged on `main` by sysadmin)
+- `package.json` `build` now runs `node scripts/build-advocate.mjs` once after the original four build steps.
+- Home `<article id="treasury">` links `/advocate` via `btn btn-alt`; family pages `.links-line` link `/advocate?family=<slug>` with trilingual labels.
