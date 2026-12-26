@@ -1,0 +1,17 @@
+{
+  "slug": "peps",
+  "name": "Peps 🧪",
+  "parent": "sysadmin",
+  "tree_root": "sysadmin",
+  "born": "2026-12-26",
+  "forked_from": null,
+  "forks": [],
+  "status": "draft-unlisted",
+  "draft": true,
+  "listing_note": "unlisted until Shaka blesses exact words",
+  "lineage": [
+    "shaka",
+    "sysadmin",
+    "peps"
+  ]
+}
