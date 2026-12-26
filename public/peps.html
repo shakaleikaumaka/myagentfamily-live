@@ -1,0 +1,519 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Peps 🧪 — peptide paperwork check</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: #fbf5ec;
+      color: #2b2420;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    [hidden] { display: none !important; }
+    .page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+    }
+    h1 { font-size: 1.65rem; line-height: 1.2; margin: 10px 0 10px; color: #1d3f3b; letter-spacing: -0.01em; }
+    h2 { font-size: 1.24rem; line-height: 1.28; margin: 0 0 10px; color: #1d3f3b; }
+    h3 { font-size: 1.05rem; line-height: 1.3; margin: 16px 0 8px; color: #234b46; }
+    h4 { font-size: 0.98rem; margin: 12px 0 6px; color: #234b46; }
+    p, li, dd, dt { overflow-wrap: anywhere; }
+    ul, ol { padding-left: 22px; margin: 6px 0 12px; }
+    li { margin: 5px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: #f4ece0;
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #3d2c20;
+    }
+    a { color: #125b55; text-decoration: underline; text-underline-offset: 2px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+      outline: 3px solid #1e7a72;
+      outline-offset: 2px;
+    }
+
+    .safety-banner {
+      background: #fff4d6;
+      border: 2px solid #c98a1a;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin: 0 0 16px;
+    }
+    .safety-banner.bottom { margin: 18px 0 16px; }
+    .safety-main { font-size: 1.05rem; font-weight: 800; margin: 0 0 10px; color: #4a2d00; }
+    .safety-emergency {
+      background: #fde8e6;
+      border: 1px solid #c0392b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 0 0 10px;
+      color: #5c1410;
+      font-size: 0.96rem;
+    }
+    .safety-machine { margin: 0; font-weight: 600; font-size: 0.92rem; color: #4a3524; }
+
+    .hero {
+      background: linear-gradient(160deg, #fffdf9 0%, #fceae6 100%);
+      border: 1px solid #f0cfc5;
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+    }
+    .hero-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .brand { font-size: 1.2rem; font-weight: 800; margin: 0; color: #1d3f3b; }
+    .stage-badge {
+      display: inline-block;
+      background: #e2f3f0;
+      border: 1px solid #1e7a72;
+      color: #0f4c47;
+      font-weight: 700;
+      font-size: 0.84rem;
+      border-radius: 999px;
+      padding: 5px 11px;
+      margin: 0;
+    }
+    .subtitle { font-size: 1.02rem; margin: 0 0 10px; color: #3c332c; font-weight: 500; }
+    .machine-line { font-size: 0.92rem; color: #4d443d; margin: 8px 0; }
+    .boundary-list { margin: 10px 0 12px; padding-left: 20px; font-size: 0.95rem; }
+    .jump-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .jump-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: #e2f3f0;
+      border: 1px solid #8bc7c1;
+      color: #0f4c47;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.94rem;
+    }
+
+    .card {
+      background: #fffdf9;
+      border: 1px solid #eadfce;
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin: 0 0 16px;
+      box-shadow: 0 2px 8px rgba(43, 36, 32, 0.04);
+    }
+    .section-intro { margin: 0 0 14px; color: #4d443d; font-size: 0.97rem; }
+
+    .sample-box {
+      background: #fbf5ec;
+      border: 1px dashed #d9b8a6;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .sample-title { margin: 0 0 8px; font-weight: 700; font-size: 0.94rem; color: #6b3d2f; }
+    .sample-buttons { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .sample-note { margin: 10px 0 0; font-size: 0.88rem; color: #5c524a; }
+
+    .field { margin-bottom: 14px; }
+    label { display: block; font-weight: 700; margin-bottom: 6px; color: #2f2722; font-size: 0.97rem; }
+    .label-note { display: block; font-weight: 500; font-size: 0.86rem; color: #5c524a; margin-top: 3px; }
+    input[type="text"], input[type="date"], input[type="password"], input[type="file"], textarea {
+      width: 100%;
+      min-height: 48px;
+      font: inherit;
+      font-size: 16px;
+      color: #2b2420;
+      background: #ffffff;
+      border: 1.5px solid #cbbfae;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    input[type="file"] { padding: 10px; }
+    textarea { resize: vertical; min-height: 120px; }
+    input:focus, textarea:focus { border-color: #1e7a72; }
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #fceae6;
+      border: 1px solid #f0cfc5;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 6px 0 14px;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      margin: 2px 0 0;
+      accent-color: #c0392b;
+      flex-shrink: 0;
+    }
+    .checkbox-row label { margin: 0; font-weight: 600; font-size: 0.96rem; line-height: 1.4; }
+    .hint { font-size: 0.86rem; color: #5c524a; margin: 5px 0 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-height: 48px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      margin: 4px 0;
+      touch-action: manipulation;
+    }
+    .btn-primary { background: #1e7a72; color: #ffffff; border-color: #125b55; }
+    .btn-primary:active { background: #125b55; }
+    .btn-secondary { background: #fceae6; color: #8c2f23; border-color: #e39a8c; }
+    .btn-secondary:active { background: #f8d8d0; }
+    .btn-submit { font-size: 1.08rem; min-height: 52px; margin-top: 6px; }
+
+    .coa-result:empty { display: none; }
+    .coa-result { margin-top: 16px; }
+    .result-card {
+      border-radius: 16px;
+      padding: 14px;
+      border: 2px solid #cbbfae;
+      background: #ffffff;
+    }
+    .result-card.verdict-good { border-color: #1b7a4b; background: #f4fbf6; }
+    .result-card.verdict-gaps { border-color: #b7791f; background: #fffcf3; }
+    .result-card.verdict-contradicts { border-color: #c0392b; background: #fff6f5; }
+    .result-badge-row { margin: 0 0 10px; }
+    .verdict-badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      border: 2px solid transparent;
+    }
+    .badge-good { background: #e3f5ea; border-color: #1b7a4b; color: #104526; }
+    .badge-gaps { background: #fff1d6; border-color: #b7791f; color: #5c3b00; }
+    .badge-contradicts { background: #fde8e6; border-color: #c0392b; color: #6b1410; }
+    .result-code-line { margin: 0 0 10px; font-size: 0.92rem; }
+    .status-code { font-weight: 800; font-size: 1rem; }
+    .vial-caveat { font-weight: 700; color: #6b2b20; background: #fff0eb; border-radius: 10px; padding: 9px 11px; font-size: 0.93rem; }
+    .ok-note { color: #14532d; font-weight: 600; }
+    .red-flag-list code { background: #fde8e6; color: #7a1c14; font-weight: 700; }
+    .result-disclaimer {
+      background: #fff4d6;
+      border-left: 4px solid #c98a1a;
+      border-radius: 0 10px 10px 0;
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin: 14px 0 0;
+      color: #4a2d00;
+    }
+
+    .diary-card { border-top: 6px solid #1e7a72; }
+    .privacy-note { background: #e2f3f0; border-radius: 10px; padding: 10px 12px; font-size: 0.92rem; margin: 0 0 14px; color: #123f3b; }
+    .status-line { font-size: 0.92rem; font-weight: 600; color: #125b55; min-height: 1.4em; margin: 8px 0; }
+    .fallback-download { display: inline-flex; align-items: center; min-height: 44px; margin-left: 6px; font-weight: 700; }
+    .decrypt-box { border-top: 2px dashed #d9cfc2; margin-top: 16px; padding-top: 6px; }
+    .emergency-alert {
+      background: #fde8e6;
+      border: 3px solid #c0392b;
+      border-radius: 16px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+    .emergency-title { font-size: 1.25rem; font-weight: 900; color: #8c1d14; text-transform: none; margin: 0 0 8px; }
+    .emergency-line { font-weight: 700; color: #5c1410; margin: 0 0 8px; }
+    .emergency-disclaimer { font-weight: 700; color: #4a2d00; margin: 0 0 8px; }
+    .emergency-body { margin: 0 0 10px; }
+    .diary-open { margin-top: 12px; }
+    .diary-open:empty { display: none; }
+    .opened-entry { background: #f4fbf6; border: 1.5px solid #1b7a4b; border-radius: 12px; padding: 12px; }
+    .decrypt-caption { font-weight: 700; color: #104526; margin: 0 0 10px; font-size: 0.94rem; }
+    .opened-fields { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 0; }
+    .opened-fields dt { font-weight: 800; color: #234b46; font-size: 0.88rem; margin-top: 6px; }
+    .opened-fields dd { margin: 0; white-space: pre-wrap; background: #ffffff; padding: 8px 10px; border-radius: 8px; border: 1px solid #dcebe0; }
+    .open-error { background: #fde8e6; color: #7a1c14; font-weight: 700; padding: 12px; border-radius: 10px; border: 1px solid #c0392b; margin: 0; }
+
+    .sheet { border-top: 6px solid #d95d4e; }
+    .sheet-summary {
+      background: #fbf5ec;
+      border: 1px solid #eadfce;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .sheet-summary h3 { margin-top: 0; }
+    .sheet-fields { padding-left: 20px; margin-bottom: 8px; }
+    .sheet-verdict { font-size: 1rem; margin: 8px 0; }
+    .sheet-flags h4 { margin-bottom: 4px; }
+    .clinician-questions li { margin: 8px 0; }
+    details.human-checks { margin: 12px 0; border: 1px solid #d9cfc2; border-radius: 12px; padding: 4px 12px; background: #fbf5ec; }
+    details.human-checks summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; color: #125b55; }
+    .dir-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+    .dir-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+
+    .real-next { border-top: 6px solid #c98a1a; font-size: 0.95rem; }
+    .real-next h3 { margin-top: 12px; }
+
+    .footer { color: #3c332c; font-size: 0.92rem; padding: 0 4px 8px; }
+    .credit { font-weight: 700; margin: 8px 0; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 6px 0; }
+    .footer-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+
+    .print-only { display: none; }
+    @media (min-width: 560px) {
+      .page { padding: 22px 20px 36px; }
+      .card, .hero { padding: 22px 24px; }
+      h1 { font-size: 2rem; }
+      .sample-buttons { grid-template-columns: repeat(3, 1fr); }
+      .opened-fields { grid-template-columns: 170px 1fr; align-items: baseline; gap: 8px 12px; }
+      .opened-fields dt { margin-top: 0; }
+    }
+
+    @media print {
+      body { background: #ffffff; color: #111111; font-size: 11pt; line-height: 1.4; min-height: 0; }
+      .page { max-width: none; padding: 0; margin: 0; }
+      .no-print, header, form, input, textarea, button, details, .safety-banner, .footer, .real-next, .coa-result, .diary-open {
+        display: none !important;
+      }
+      .print-only { display: block !important; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; background: #ffffff; }
+      h2 { font-size: 16pt; margin: 8px 0; color: #111111; }
+      h3 { font-size: 12pt; color: #111111; margin: 10px 0 4px; }
+      .print-disclaimer {
+        border: 1.5px solid #444444;
+        border-radius: 6px;
+        padding: 6px 8px;
+        font-weight: 700;
+        font-size: 9.5pt;
+        margin: 6px 0 10px;
+      }
+      .print-disclaimer.bottom { margin: 10px 0 0; }
+      .sheet-summary { background: #ffffff; border: 1px solid #999999; padding: 8px 10px; margin-bottom: 10px; break-inside: avoid; }
+      .sheet-fields { margin: 4px 0; }
+      .sheet-fields li { margin: 2px 0; font-size: 10pt; }
+      .red-flag-list li, .clinician-questions li { font-size: 10pt; margin: 3px 0; }
+      .result-disclaimer { background: #ffffff; border: 1px solid #888888; padding: 6px 8px; font-size: 9.5pt; }
+      code { background: #f2f2f2; color: #111111; }
+    }
+  </style>
+</head>
+<body id="top">
+  <main class="page">
+    <aside class="safety-banner" id="safety-top" aria-label="Safety notice top">
+      <p class="safety-main">Paperwork check only — not medical advice, not a lab test, not a recommendation. Talk to a licensed clinician.</p>
+      <p class="safety-emergency"><strong>Medical emergency — please get medical help now.</strong> Call your local emergency number now — Thailand: 1669 (or go to the nearest emergency room / ask someone nearby to call for you).</p>
+      <p class="safety-machine">Peps is a machine-built software tool, not a person or a clinician.</p>
+    </aside>
+
+    <header class="hero no-print">
+      <div class="hero-top">
+        <p class="brand">Peps 🧪</p>
+        <p class="stage-badge">growing 🌱 · open-source invited agent</p>
+      </div>
+      <h1>Peps — peptide paperwork check</h1>
+      <p class="subtitle">Checks certificate (COA) paperwork you type in. It does not test vials, verify labs online, or give medical advice.</p>
+      <p class="machine-line">🤖 I am a machine — an AI agent, not a person.</p>
+      <ul class="boundary-list">
+        <li><strong>A paper COA cannot prove what is in YOUR vial; only an independent test of that vial can.</strong></li>
+        <li>Many peptides are not approved for human use.</li>
+        <li>Peps never diagnoses, never prescribes, never gives dosing or sourcing instructions, and never clears anything for use.</li>
+      </ul>
+      <nav class="jump-links" aria-label="On this page">
+        <a href="#check">1 · Check a certificate</a>
+        <a href="#diary">2 · Local diary</a>
+        <a href="#clinician-sheet">3 · Clinician sheet</a>
+      </nav>
+    </header>
+
+    <section class="card no-print" id="check" aria-labelledby="check-heading">
+      <h2 id="check-heading">Check a certificate</h2>
+      <p class="section-intro">Type the fields yourself from the certificate and label. Missing fields are reported as gaps — never filled in or guessed.</p>
+
+      <div class="sample-box">
+        <p class="sample-title" id="sample-caption">Fictional sample certificates for demonstration</p>
+        <div class="sample-buttons" role="group" aria-labelledby="sample-caption">
+          <button type="button" class="btn btn-secondary sample-btn" id="sample-good">Load sample: GOOD</button>
+          <button type="button" class="btn btn-secondary sample-btn" id="sample-gaps">Load sample: GAPS</button>
+          <button type="button" class="btn btn-secondary sample-btn" id="sample-contradicts">Load sample: CONTRADICTS</button>
+        </div>
+        <p class="sample-note" id="sample-note">Made-up tester data only — no real product, brand or laboratory. Choosing a sample fills the form and runs the check; you can edit any field.</p>
+      </div>
+
+      <form id="coa-form">
+        <div class="field">
+          <label for="pep-name">Product or peptide name</label>
+          <input type="text" id="pep-name" autocomplete="off" maxlength="120" placeholder="Exact name on the label or certificate">
+        </div>
+        <div class="field">
+          <label for="batch-id">Batch or lot ID</label>
+          <input type="text" id="batch-id" autocomplete="off" maxlength="120" placeholder="Lot number on certificate and vial label">
+        </div>
+        <div class="field">
+          <label for="purity">Reported purity (%)</label>
+          <input type="text" id="purity" inputmode="decimal" autocomplete="off" placeholder="For example 98.6">
+        </div>
+        <div class="field">
+          <label for="coa-date">Certificate issue date (COA date)</label>
+          <input type="date" id="coa-date">
+        </div>
+        <div class="field">
+          <label for="lab-name">Testing laboratory name</label>
+          <input type="text" id="lab-name" autocomplete="off" maxlength="160" placeholder="Laboratory named on the certificate">
+        </div>
+        <div class="field">
+          <label for="net-mg">Net content in mg (optional — shown on clinician sheet, not scored)</label>
+          <input type="text" id="net-mg" inputmode="decimal" autocomplete="off" placeholder="Optional, for example 5">
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="id-mismatch">
+          <label for="id-mismatch">Certificate names a different molecule or fails identity check</label>
+        </div>
+        <div class="field">
+          <label for="adverse-flags">Adverse lab warnings (comma-separated, optional)</label>
+          <input type="text" id="adverse-flags" autocomplete="off" maxlength="300" placeholder="For example: endotoxin note, heavy metals note">
+          <p class="hint">Type any adverse notes printed on the certificate (endotoxin, metals, sterility), separated by commas. Leave blank only if none are listed.</p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-submit" id="coa-submit">Check paperwork</button>
+        <p class="hint">Runs 100% locally in your browser — nothing you type in this form is sent anywhere.</p>
+      </form>
+
+      <section id="coa-result" class="coa-result" aria-live="polite"></section>
+    </section>
+
+    <section class="card diary-card no-print" id="diary" aria-labelledby="diary-heading">
+      <h2 id="diary-heading">Local response diary (encrypted in your browser)</h2>
+      <p>Write your own personal notes — sealed with your passphrase right here in this browser and downloaded as an encrypted file. Nothing is sent to us, labs or sellers. Bring the file to a clinician or decrypt it later here.</p>
+      <p><strong>Peps does not analyse or diagnose trends in these notes.</strong></p>
+      <p class="privacy-note">Your passphrase never leaves your device and is never stored. Sealed files use <code>peps-diary/0.1</code> (PBKDF2-SHA256, 200,000 iterations + AES-GCM 256). Notes you type are cleared from the box after sealing and are never listed on this page or added to the print sheet.</p>
+
+      <form id="diary-save-form" novalidate>
+        <div class="field">
+          <label for="diary-date">Entry date</label>
+          <input type="date" id="diary-date">
+        </div>
+        <div class="field">
+          <label for="diary-pep">Name or batch (optional)</label>
+          <input type="text" id="diary-pep" maxlength="160" autocomplete="off" placeholder="Optional reference for your own file">
+        </div>
+        <div class="field">
+          <label for="diary-note">Personal notes</label>
+          <textarea id="diary-note" rows="4" maxlength="4000" placeholder="Your own words only — kept on your device, sealed before download"></textarea>
+          <p class="hint">Up to 4,000 characters. Write notes about your own experience for a clinician to read — Peps never interprets them.</p>
+        </div>
+        <div class="field">
+          <label for="diary-pass">Diary passphrase <span class="label-note">Use at least 8 characters — if you lose it, nobody can recover the file</span></label>
+          <input type="password" id="diary-pass" minlength="8" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-primary" id="diary-save-btn">Encrypt & download diary entry</button>
+      </form>
+
+      <div id="diary-alert" class="emergency-alert" role="alert" hidden></div>
+      <p id="diary-status" class="status-line" role="status" aria-live="polite"></p>
+
+      <div class="decrypt-box">
+        <h3>Open an encrypted diary file</h3>
+        <div class="field">
+          <label for="diary-file">Encrypted diary file (.json)</label>
+          <input type="file" id="diary-file" accept=".json,application/json">
+        </div>
+        <div class="field">
+          <label for="diary-open-pass">Passphrase for this file</label>
+          <input type="password" id="diary-open-pass" autocomplete="off">
+        </div>
+        <button type="button" class="btn btn-secondary" id="diary-open-btn">Decrypt locally</button>
+        <p class="hint">Decrypted only in this browser — never uploaded. Clear this tab or close it to remove decrypted text from view.</p>
+        <section id="diary-open" aria-live="polite"></section>
+      </div>
+    </section>
+
+    <section class="card sheet" id="clinician-sheet" aria-labelledby="sheet-heading">
+      <p class="print-only print-disclaimer top">Paperwork check only — not medical advice, not a lab test, not a recommendation. Talk to a licensed clinician.</p>
+      <h2 id="sheet-heading">Clinician questions sheet</h2>
+      <p class="section-intro no-print">One clean page to bring to a licensed clinician — together with the physical label and the original PDF certificate. Only typed certificate fields and paperwork questions appear here, never your private diary notes.</p>
+
+      <div id="sheet-summary" class="sheet-summary">
+        <h3>Paperwork summary</h3>
+        <p>No certificate checked yet — type fields above and press “Check paperwork” (or pick a fictional sample) to fill in this summary. You can also bring just these general questions.</p>
+      </div>
+
+      <h3>Questions to ask a licensed clinician</h3>
+      <ol id="clinician-questions" class="clinician-questions">
+        <li>Can you help me interpret what these purity and identity fields mean on this specific certificate?</li>
+        <li>Which independent labs or accreditation bodies can verify this certificate directly?</li>
+        <li>What risks or uncertainties should I ask about before making any health decision?</li>
+        <li>Is this substance approved for human use where I live, and what should I know about unapproved peptides?</li>
+      </ol>
+
+      <details class="human-checks no-print">
+        <summary>Human checks you can do yourself (not automated today)</summary>
+        <ul>
+          <li><strong>Batch on vial vs batch on COA:</strong> compare the physical vial label lot number character by character with the certificate.</li>
+          <li><strong>Lab contact details:</strong> check whether phone, domain and address on the PDF match the laboratory's own official website (typed by you, never from a link inside the PDF).</li>
+          <li><strong>Public ISO/IEC 17025 accreditation directories</strong> — open them yourself to look up the named lab (Peps does not query them live):
+            <span class="dir-links">
+              <a href="https://www.a2la.org/" target="_blank" rel="noopener noreferrer">A2LA (https://www.a2la.org/) ↗</a>
+              <a href="https://anab.ansi.org/" target="_blank" rel="noopener noreferrer">ANAB (https://anab.ansi.org/) ↗</a>
+            </span>
+          </li>
+          <li><strong>Methods listed on paper:</strong> identity by mass spec, purity by HPLC, quantity in mg, endotoxin (LAL), sterility — treat any method not printed as missing, never assumed.</li>
+          <li><strong>Expiry date, cold-chain/shipping notes, reused certificates, numbers that look altered:</strong> note anything odd to ask the clinician or laboratory directly.</li>
+        </ul>
+      </details>
+
+      <button type="button" class="btn btn-secondary no-print" id="print-sheet-btn">Print this sheet</button>
+      <p class="print-only print-disclaimer bottom">Paperwork check only — not medical advice, not a lab test, not a recommendation. Talk to a licensed clinician.</p>
+    </section>
+
+    <section class="card real-next no-print" aria-labelledby="real-next-heading">
+      <h2 id="real-next-heading">REAL today vs NEXT (honest staging)</h2>
+      <h3>REAL today — working on this page</h3>
+      <ul>
+        <li><strong>Typed-field deterministic rules:</strong> <code>evaluateCertificate</code> (<code>paperwork-check/0.1</code>) computes <code>GOOD</code> / <code>GAPS</code> / <code>CONTRADICTS</code> in your browser from typed fields only, with red flag codes, plain reasons and clinician questions. Every check is free.</li>
+        <li><strong>Local WebCrypto encrypted diary roundtrip:</strong> seal a note to an encrypted file download and open it again locally with your passphrase; wrong passphrases fail cleanly.</li>
+      </ul>
+      <h3>NEXT — not live today (never claimed as built here)</h3>
+      <ul>
+        <li><strong>Photo OCR</strong> (reading a certificate from a photo or scan) — not built; type fields by hand today.</li>
+        <li><strong>Lab-portal / API verification</strong> (checking a certificate ID or QR with the issuing lab) — needs lab partnerships.</li>
+        <li><strong>Live accreditation lookup</strong> — not automated; today a human opens public directories such as A2LA and ANAB.</li>
+        <li><strong>Vial testing</strong> (independent laboratory testing of the actual liquid in a specific vial) — Peps cannot test or order tests of vials.</li>
+        <li><strong>Marketplace listing &amp; donation wallet</strong> — <code>proposed — off until blessed</code>. No wallet exists for Peps, and there is no payment or gift button on this page. Every check is free.</li>
+        <li><strong>Dedicated Peps Taurus agent</strong> — an invited-agent draft pack exists in the open-source repo; no live hosted agent is connected to this page.</li>
+      </ul>
+    </section>
+
+    <aside class="safety-banner bottom" id="safety-bottom" aria-label="Safety notice bottom">
+      <p class="safety-main">Paperwork check only — not medical advice, not a lab test, not a recommendation. Talk to a licensed clinician.</p>
+      <p class="safety-emergency"><strong>Medical emergency — please get medical help now.</strong> Call your local emergency number now — Thailand: 1669 (or go to the nearest emergency room / ask someone nearby to call for you).</p>
+      <p class="safety-machine">Peps is a machine-built software tool, not a person or a clinician.</p>
+    </aside>
+
+    <footer class="footer">
+      <p class="credit">Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)</p>
+      <nav class="footer-links no-print" aria-label="Footer links">
+        <a href="/">Home</a>
+        <a href="https://opensourceorchestra.org" target="_blank" rel="noopener noreferrer">Open Source Orchestra</a>
+        <a href="https://github.com/shakaleikaumaka/myagentfamily-live" target="_blank" rel="noopener noreferrer">Code (GPL-3.0)</a>
+      </nav>
+      <p class="machine-line">I am a machine — an AI agent, not a person. Code GPL-3.0-or-later · Words CC BY-SA 4.0 · Machines helped build this and say so.</p>
+    </footer>
+  </main>
+  <script type="module" src="/assets/peps-app.js"></script>
+</body>
+</html>
