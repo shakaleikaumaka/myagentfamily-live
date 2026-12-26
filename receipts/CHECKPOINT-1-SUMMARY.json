@@ -1,0 +1,62 @@
+{
+  "checkpoint": "CHECKPOINT 1 \u2014 full shell + free birth + agent rung B claim + Peps + Peer on Cloudflare rehearsal Worker",
+  "verified_at_utc": "2026-12-26T04:57:55.704Z",
+  "rehearsal_base": "https://myagentfamily-rehearsal.shakaverse.workers.dev",
+  "production_route_touched": false,
+  "kv": "FAMILIES_TEST (separate test namespace)",
+  "unit_tests_on_main": {
+    "passed": 169,
+    "failed": 0
+  },
+  "live_browser_iphone14_390px": {
+    "home": {
+      "status": 200,
+      "title": "My Agent Family \u2014 Open your own agent family",
+      "fixedEls": 0,
+      "smallBtns": [],
+      "inlineScripts": 0,
+      "hOverflow": false,
+      "htmlLang": "en",
+      "h1": "Open your own agent family."
+    },
+    "diary_encrypted_download_no_plaintext": true,
+    "thai_toggle_lang": "th",
+    "free_birth_step3_zip": {
+      "file_count": 38,
+      "has_readme": true,
+      "has_capsule": true,
+      "has_family_json": true,
+      "recovery_or_ownerkey_in_zip": false,
+      "rk_seen_in_ui": true
+    },
+    "zip_checkbox_gate": {
+      "before": true,
+      "after": false
+    },
+    "peps_live_check": {
+      "status": 200,
+      "has_good_result": true,
+      "title": "Peps \ud83e\uddea \u2014 peptide paperwork check",
+      "fixedEls": 0,
+      "smallBtns": [],
+      "inlineScripts": 0,
+      "hOverflow": false,
+      "htmlLang": "en"
+    },
+    "page_errors": []
+  },
+  "agent_rungB_claim_browser_e2e": {
+    "claim_bind_result": {
+      "button_clicked": true,
+      "server_family_status": "born",
+      "owner_pub_bound_prefix": "ed25519:4OAN68",
+      "values_leaked_on_server": false,
+      "family_page_has_no_inline_script": true,
+      "page_errors": []
+    }
+  },
+  "live_peer_quotes_at_check": {
+    "revolut_usd_display": "\u2248 $12.24 via Revolut (live at 04:54:15Z; dynamic rate, not pinned in code)"
+  },
+  "notes": "All recovery keys redacted from this committed summary. Suby routes mounted on rehearsal at b9e89c6 (config reports configured:false until Shaka sets Suby secret/paylink \u2014 Suby button on page shows honest disabled state)."
+}
