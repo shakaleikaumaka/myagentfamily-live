@@ -415,7 +415,9 @@ function startBrowserApp() {
     let bornCount = null;
     const renderBorn = () => {
       const p = $('born-counter');
-      if (bornCount !== null && typeof bornCount === 'number') {
+      if (bornCount === 0) {
+          p.textContent = t('home.bornZero');
+        } else if (bornCount !== null && typeof bornCount === 'number') {
         p.textContent = t('home.bornCount', { count: bornCount });
       } else {
         p.textContent = t('home.bornDefault');

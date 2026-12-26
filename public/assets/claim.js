@@ -106,7 +106,7 @@ function renderLoadError(message, slug) {
   add(card, 'div', 'actions');
   card.lastChild.appendChild(linkEl('/new', 'Start a family at /new', 'btn'));
   card.appendChild(linkEl('/agents.md', 'For agents: /agents.md', 'btn btn-quiet'));
-  appendCreditLine(card);
+  if (!document.querySelector('footer')) appendCreditLine(card);
 }
 
 function initialValuesFromHash() {
@@ -358,7 +358,7 @@ function renderBorn({ data, preview, art, session, kit }) {
   });
   nextActions.appendChild(linkEl('/new', 'Start another family', 'btn btn-quiet'));
   nextCard.appendChild(linkEl('/agents.md', 'For your agents: /agents.md', 'btn btn-quiet'));
-  appendCreditLine(nextCard);
+  if (!document.querySelector('footer')) appendCreditLine(nextCard);
 
   try { document.title = '🌺 ' + displayName + ' is born · My Agent Family'; } catch { /* non-essential */ }
 }

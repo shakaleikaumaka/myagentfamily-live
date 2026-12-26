@@ -1099,3 +1099,19 @@ body.muse-world .truth-strip { background: #FFF8EE; border-radius: 18px; }
 @media (prefers-reduced-motion: reduce) {
   .year-progress span, .year-stage img { transition: none !important; }
 }
+
+/* Astra bounded visual pass (2026-12-26 07:20Z) — page-owned elements only; frame chrome untouched; reduced-motion rules above untouched */
+.brand { display: inline-flex; align-items: center; min-height: 44px; }
+body.muse-world .muse-wordmark { font-size: clamp(1.05rem, 2.4vw, 1.3rem); color: #7FD8C4; letter-spacing: .04em; margin: 0 0 .4rem; line-height: 1.2; }
+body.muse-world .muse-wordmark .family-lit { color: #F2B04E; }
+body.muse-world .hero h1 { font-size: clamp(1.95rem, 4.2vw, 2.85rem); line-height: 1.14; text-wrap: balance; }
+.door-card h3 { font-size: clamp(1.2rem, 1.8vw, 1.42rem); line-height: 1.25; margin: .2rem 0 .55rem; }
+body.muse-world .door-card > figure.scene-art:first-child > img { aspect-ratio: 16 / 9; object-fit: cover; object-position: center; }
+@media (max-width: 480px) {
+  body.muse-world .topbar { width: calc(100% - 24px); margin: 4px auto 8px; padding: .35rem .75rem; row-gap: 0; }
+  body.muse-world .topbar .topnav { margin-left: auto; gap: .5rem; }
+  .year-section .btn-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .year-section .btn-row #year-play { grid-column: 1 / -1; width: 100%; margin: 0; }
+  .year-section .btn-row #year-prev,
+  .year-section .btn-row #year-next { width: 100%; margin: 0; }
+}
