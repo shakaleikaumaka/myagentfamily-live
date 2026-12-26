@@ -1,0 +1,78 @@
+{
+  "release_gate": "RUNSHEET \u00a7F 1\u201310 + L5 extra suites",
+  "ran_at_utc": "2026-12-26T05:56Z",
+  "commit": "b44060b6a6f96b202153c31e266bb4765e865499",
+  "mode": "local-harness",
+  "summary": {
+    "pass": 12,
+    "fail": 0,
+    "skipped": 0,
+    "fPass": 10,
+    "fFail": 0,
+    "fSkipped": 0,
+    "releaseReady": true,
+    "ok": true
+  },
+  "checks": [
+    {
+      "id": 1,
+      "name": "GET /health served pins (http://127.0.0.1:8805)",
+      "status": "PASS"
+    },
+    {
+      "id": 2,
+      "name": "Pin refusals on POST /api/birth before facilitator /settle",
+      "status": "PASS"
+    },
+    {
+      "id": 3,
+      "name": "Replay (authorization / tx hash / same slug) & on-chain ground truth",
+      "status": "PASS"
+    },
+    {
+      "id": 4,
+      "name": "Unfunded throwaway EIP-3009 key in real Chromium + WebKit \u2192 plain message, never \"Load failed\"",
+      "status": "PASS"
+    },
+    {
+      "id": 5,
+      "name": "Plain USDC transfer on anvil Base fork (real Transfer log, reverted tx refused, tx replay refused)",
+      "status": "PASS"
+    },
+    {
+      "id": 6,
+      "name": "Kill switch FAMILY_PAUSED=1 (births resting, free zip works, off \u2192 back)",
+      "status": "PASS"
+    },
+    {
+      "id": 7,
+      "name": "Worker stdout/stderr logs clean (no addresses, signatures, nonces, IPs, slugs or claim tokens)",
+      "status": "PASS"
+    },
+    {
+      "id": 8,
+      "name": "Page pre-sign disclosure + layout/no-covered-text + EN/\u0e44\u0e17\u0e22 + buttons \u226544px",
+      "status": "PASS"
+    },
+    {
+      "id": 9,
+      "name": "PA\u02bbA sign-off file (GO present, not NO-GO)",
+      "status": "PASS"
+    },
+    {
+      "id": 10,
+      "name": "Rollback commands written in receipts/ROLLBACK.md",
+      "status": "PASS"
+    },
+    {
+      "id": "agent-door",
+      "name": "Agent door rungs A/B + paid 402 pins + mirrors + takedown of own QA family",
+      "status": "PASS"
+    },
+    {
+      "id": "peer-seal",
+      "name": "Peer read-only quote/cashout safety + seal signature/owner refusals",
+      "status": "PASS"
+    }
+  ]
+}
