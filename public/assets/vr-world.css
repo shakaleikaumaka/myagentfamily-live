@@ -1,0 +1,448 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* My Agent Family — live 3D fairy-tale world, luminous hero & journey film stage (home `/` only).
+   Kept in its own stylesheet loaded after style.css on index.html so /new and /peps stay completely untouched. */
+
+/* ── Fixed full-viewport 3D canvas behind every home section ── */
+#maf-vr-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+#maf-vr-bg.in-explore {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+#maf-vr-bg.in-explore:active { cursor: grabbing; }
+
+.vr-media-src {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2px;
+  height: 2px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.muse-world { background: #041c24; }
+body.muse-world .page { position: relative; z-index: 1; }
+body.muse-world .topbar,
+body.muse-world main,
+body.muse-world .site-footer { position: relative; z-index: 1; }
+body.muse-world .living-bg { z-index: 0; }
+body.muse-world.vr-ready .living-bg { opacity: 0; }
+
+/* Graceful CSS aurora fallback if WebGL is unavailable or context is lost */
+body.vr-fallback #maf-vr-bg { display: none; }
+body.vr-fallback .living-bg { opacity: 1 !important; }
+body.vr-fallback {
+  background:
+    radial-gradient(1100px 700px at 14% 8%, rgba(20, 112, 126, 0.62), transparent 70%),
+    radial-gradient(900px 600px at 88% 22%, rgba(242, 176, 78, 0.30), transparent 68%),
+    radial-gradient(1000px 760px at 50% 78%, rgba(154, 123, 216, 0.30), transparent 70%),
+    linear-gradient(180deg, #05262E 0%, #0A2B36 50%, #05262E 100%);
+}
+
+/* ── Luminous translucent glass so the 3D world shines behind and between ALL sections ── */
+body.muse-world .topbar {
+  background: rgba(255, 243, 223, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+body.muse-world .site-footer {
+  background: rgba(255, 243, 223, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+body.muse-world .hero.card-warm {
+  background: rgba(5, 38, 46, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(242, 176, 78, 0.42);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28), 0 0 64px rgba(127, 216, 196, 0.10);
+}
+body.muse-world .door-card,
+body.muse-world .how-card,
+body.muse-world .agent-banner,
+body.muse-world .truth-strip {
+  background: rgba(255, 253, 248, 0.84);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-color: rgba(242, 176, 78, 0.36);
+  box-shadow: 0 16px 40px rgba(0, 10, 20, 0.24);
+}
+body.muse-world .door-card-quiet {
+  background: rgba(247, 244, 238, 0.82);
+}
+body.muse-world .truth-strip { color: #2B2320; }
+body.muse-world .truth-strip p { color: #2B2320; }
+body.muse-world .truth-strip a { color: #155E59; }
+
+body.muse-world .scene-section > h2,
+body.muse-world .how-section > h2 {
+  background: rgba(7, 51, 61, 0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFF3DF;
+  border: 1px solid rgba(242, 176, 78, 0.34);
+}
+body.muse-world .scene-section > .section-sub {
+  background: rgba(7, 51, 61, 0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #FFF3DF;
+}
+body.muse-world .year-section {
+  background: rgba(7, 51, 61, 0.80);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* ── Luminous hero headline & fairy-tale line ── */
+body.muse-world .hero h1 {
+  font-size: clamp(2.2rem, 5.6vw, 4.1rem);
+  line-height: 1.06;
+  text-wrap: balance;
+  color: #FFF6E0;
+  letter-spacing: -0.01em;
+  margin: 0.2rem auto 0.75rem;
+  max-width: 20ch;
+  text-shadow:
+    0 0 22px rgba(242, 176, 78, 0.38),
+    0 0 48px rgba(127, 216, 196, 0.24),
+    0 3px 14px rgba(0, 0, 0, 0.55);
+}
+body.muse-world .hero .fairy-line {
+  font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+  line-height: 1.42;
+  max-width: 38rem;
+  margin: 0 auto 1rem;
+  color: #FFD98A;
+  font-weight: 600;
+  text-wrap: balance;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5), 0 0 26px rgba(242, 176, 78, 0.22);
+}
+body.muse-world .hero .lede {
+  color: #FFF3DF;
+  font-size: 1.08rem;
+}
+body.muse-world .hero .price-line {
+  color: #FFD066;
+  font-size: clamp(1rem, 2vw, 1.14rem);
+  font-weight: 700;
+  max-width: 44rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ── In-flow VR controls bar inside hero (never fixed or floating) ── */
+.vr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.65rem auto 0.45rem;
+  max-width: 46rem;
+}
+.vr-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(242, 176, 78, 0.62);
+  background: rgba(7, 51, 61, 0.9);
+  color: #FFF3DF;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.25;
+  cursor: pointer;
+  text-align: center;
+}
+.vr-btn:hover { background: rgba(20, 112, 126, 0.94); color: #FFFFFF; }
+.vr-btn-primary {
+  background: linear-gradient(135deg, #C8462B, #C8324A);
+  border-color: rgba(255, 220, 160, 0.85);
+  color: #FFFFFF;
+}
+.vr-btn-primary:hover { background: #B0293E; }
+.vr-btn[aria-pressed="true"] {
+  background: rgba(242, 176, 78, 0.96);
+  color: #1D1712;
+  border-color: #FFD98A;
+}
+.vr-btn-primary[aria-pressed="true"] {
+  background: linear-gradient(135deg, #C8462B, #C8324A);
+  color: #FFFFFF;
+}
+body.muse-world .vr-controls-hint {
+  font-size: 0.84rem;
+  color: #C9F2EA;
+  margin: 0.2rem auto 0.5rem;
+  max-width: 36rem;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
+body.muse-world .vr-tilt-status {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #FFD98A;
+  margin: 0.1rem 0 0.45rem;
+}
+body.muse-world .vr-tilt-status:empty { display: none; }
+
+/* ── Mid-section cinematic journey film stage ── */
+body.muse-world .journey-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(242, 176, 78, 0.48);
+  background: #05262E;
+  margin: 1.5rem 0 1.6rem;
+  box-shadow: 0 22px 60px rgba(0, 8, 18, 0.38), 0 0 40px rgba(127, 216, 196, 0.08);
+  isolation: isolate;
+}
+.journey-stage-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
+  transform: perspective(900px) rotateX(0deg) rotateY(0deg) scale(1.08);
+  transform-origin: center center;
+  will-change: transform;
+  transition: transform 0.22s ease-out;
+  background: #05262E;
+}
+.journey-stage-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 20, 30, 0.48) 0%, rgba(5, 20, 30, 0.56) 52%, rgba(5, 20, 30, 0.64) 100%);
+}
+.journey-stage-content {
+  position: relative;
+  z-index: 1;
+  padding: 1.7rem 1.2rem 1.4rem;
+  max-width: 52rem;
+  margin: 0 auto;
+  text-align: center;
+  color: #FFF6E4;
+}
+body.muse-world .journey-stage .journey-kicker {
+  color: #9CEEE0;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin: 0 0 0.55rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+body.muse-world .journey-stage h2#journey-title {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #FFF6E4;
+  font-size: clamp(1.5rem, 3.6vw, 2.45rem);
+  line-height: 1.16;
+  text-wrap: balance;
+  max-width: 26ch;
+  margin: 0 auto 0.7rem;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.72);
+}
+body.muse-world .journey-stage .journey-light {
+  color: #FFE1A8;
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  font-weight: 600;
+  max-width: 36rem;
+  margin: 0 auto 1.05rem;
+  text-wrap: balance;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.68);
+}
+.journey-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.6rem;
+  margin: 0 auto 0.95rem;
+}
+.journey-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 225, 168, 0.55);
+  background: rgba(6, 34, 44, 0.86);
+  color: #FFF6E4;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.journey-btn:hover { background: rgba(20, 112, 126, 0.92); color: #FFFFFF; }
+.journey-btn[data-cut][aria-pressed="true"] {
+  background: #F2B04E;
+  border-color: #FFD98A;
+  color: #1E1712;
+}
+#journey-pause-btn[aria-pressed="true"] {
+  border-color: #7FD8C4;
+  box-shadow: 0 0 0 2px rgba(127, 216, 196, 0.28);
+}
+.journey-silent-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(6, 34, 44, 0.84);
+  color: #9CEEE0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  border: 1px solid rgba(127, 216, 196, 0.45);
+}
+body.muse-world .journey-stage .journey-credit,
+body.muse-world .journey-stage .journey-photo-credit {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #F4F7F6;
+  max-width: 46rem;
+  margin: 0.35rem auto 0;
+  background: rgba(4, 22, 32, 0.56);
+  border-radius: 10px;
+  padding: 0.38rem 0.6rem;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+body.muse-world .journey-stage .journey-download-row { margin: 0.35rem 0 0; }
+body.muse-world .journey-stage a.journey-download {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #FFE1A8;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+body.muse-world .journey-stage a.journey-download:hover { color: #FFFFFF; }
+
+@media (max-width: 480px) {
+  body.muse-world .hero { padding: 1.05rem 0.85rem 1.2rem; }
+  .vr-btn { font-size: 0.86rem; padding: 0.5rem 0.8rem; }
+  body.muse-world .journey-stage { margin: 1.25rem 0 1.35rem; }
+  .journey-stage-content { padding: 1.25rem 0.85rem 1.15rem; }
+  .journey-btn { font-size: 0.85rem; padding: 0.48rem 0.8rem; }
+  body.muse-world .journey-stage .journey-credit,
+  body.muse-world .journey-stage .journey-photo-credit { font-size: 0.78rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-stage-video { transition: none !important; transform: scale(1.03) !important; }
+}
+
+/* ── User-invoked full-screen 3D explore dialog (only visible after explicit click) ── */
+.vr-explore-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483100;
+  background: #03161d;
+  display: flex;
+  flex-direction: column;
+  color: #FFF3DF;
+  font-family: 'Outfit', system-ui, sans-serif;
+}
+.vr-explore-overlay[hidden] { display: none !important; }
+body.vr-modal-open { overflow: hidden; }
+.vr-explore-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  background: rgba(5, 38, 46, 0.97);
+  border-bottom: 1px solid rgba(242, 176, 78, 0.35);
+}
+.vr-explore-title {
+  margin: 0;
+  font-size: clamp(0.92rem, 2.4vw, 1.15rem);
+  font-weight: 700;
+  color: #FFE1A8;
+}
+.vr-explore-close {
+  flex: 0 0 auto;
+  min-width: 88px;
+  min-height: 46px;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(242, 176, 78, 0.7);
+  background: rgba(255, 243, 223, 0.14);
+  color: #FFF3DF;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.vr-explore-close:hover { background: rgba(255, 243, 223, 0.26); }
+.vr-explore-stage {
+  flex: 1 1 auto;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+.vr-explore-bottom {
+  flex: 0 0 auto;
+  padding: 0.55rem 0.85rem 0.7rem;
+  background: rgba(5, 38, 46, 0.97);
+  border-top: 1px solid rgba(242, 176, 78, 0.3);
+  text-align: center;
+}
+.vr-explore-hint { margin: 0; font-size: 0.84rem; color: #C9F2EA; }
+.vr-plate-caption {
+  margin: 0.5rem auto 0;
+  max-width: 34rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px;
+  background: rgba(255, 243, 223, 0.96);
+  color: #261D19;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.85rem;
+  text-align: left;
+}
+.vr-plate-caption[hidden] { display: none !important; }
+.vr-plate-title { margin: 0; font-weight: 700; color: #261D19; font-size: 0.95rem; flex: 1 1 12rem; }
+.vr-plate-credit { margin: 0; font-size: 0.76rem; color: #4E4239; flex: 1 1 100%; }
+
+@media (max-width: 480px) {
+  .vr-explore-title { font-size: 0.86rem; line-height: 1.3; }
+  .vr-explore-close { min-width: 80px; padding: 0.4rem 0.75rem; font-size: 0.88rem; }
+  .vr-explore-hint { font-size: 0.78rem; }
+}

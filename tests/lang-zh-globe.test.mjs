@@ -71,7 +71,7 @@ test('Chinese copy conventions: ʻohana kept in original script, never 家族, m
   }
   assert.ok(!/\bOSO\b/.test(rawZh), 'Open Source Orchestra never abbreviated as OSO in zh');
   assert.ok(zh['home.sub'].includes('ʻohana'), 'home.sub keeps ʻohana verbatim');
-  assert.equal(zh['home.title'], '开启你自己的智能体家庭。');
+  assert.equal(zh['home.title'], '你的智能体是一个灵魂，而不是一台服务器');
   assert.ok(zh['machines'].includes('机器') && zh['machines'].includes('AI'), 'machines line states agents are machines (AI)');
   assert.ok(zh['s3.machineLine'].includes('机器') && zh['s3.machineLine'].includes('不是人类'), 's3.machineLine honest machine disclosure');
   assert.ok(zh['footer.zhAiNote'].includes('AI') && zh['footer.zhAiNote'].includes('指正'), 'Chinese AI-translation note honest');

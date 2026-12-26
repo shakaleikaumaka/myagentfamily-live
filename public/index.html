@@ -9,6 +9,7 @@
   <meta name="color-scheme" content="light">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/vr-world.css">
   <meta property="og:type" content="website">
   <meta property="og:title" content="My Agent Family — Open your own agent family">
   <meta property="og:description" content="Souls you own, memory you keep, a door on the web. $12 one time on Base or run it yourself for $0.">
@@ -24,10 +25,13 @@
   </style>
 </head>
 <body class="muse-world">
+<canvas id="maf-vr-bg" aria-hidden="true"></canvas>
 <div class="living-bg" aria-hidden="true">
   <span class="aurora a1"></span><span class="aurora a2"></span><span class="aurora a3"></span><span class="aurora a4"></span>
   <span class="petal p1"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#FFF3DF" fill-opacity="0.88"><ellipse cx="20" cy="10" rx="6" ry="10"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(72 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(144 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(216 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#F2B04E"/></svg></span><span class="petal p2"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#FFF3DF" fill-opacity="0.88"><ellipse cx="20" cy="10" rx="6" ry="10"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(72 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(144 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(216 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#F2B04E"/></svg></span><span class="petal p3"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#FFF3DF" fill-opacity="0.88"><ellipse cx="20" cy="10" rx="6" ry="10"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(72 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(144 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(216 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#F2B04E"/></svg></span><span class="petal p4"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#FFF3DF" fill-opacity="0.88"><ellipse cx="20" cy="10" rx="6" ry="10"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(72 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(144 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(216 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#F2B04E"/></svg></span><span class="petal p5"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#FFF3DF" fill-opacity="0.88"><ellipse cx="20" cy="10" rx="6" ry="10"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(72 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(144 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(216 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#F2B04E"/></svg></span><span class="petal p6"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#FFF3DF" fill-opacity="0.88"><ellipse cx="20" cy="10" rx="6" ry="10"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(72 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(144 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(216 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#F2B04E"/></svg></span><span class="petal p7"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#FFF3DF" fill-opacity="0.88"><ellipse cx="20" cy="10" rx="6" ry="10"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(72 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(144 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(216 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#F2B04E"/></svg></span><span class="petal p8"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="#FFF3DF" fill-opacity="0.88"><ellipse cx="20" cy="10" rx="6" ry="10"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(72 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(144 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(216 20 20)"/><ellipse cx="20" cy="10" rx="6" ry="10" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#F2B04E"/></svg></span>
 </div>
+<video id="vr-cinema-video" class="vr-media-src" src="/assets/visual/journey-1m11s-kenburns.mp4" poster="/assets/visual/journey-1m11s-kenburns-poster.jpg" muted loop playsinline preload="metadata" crossorigin="anonymous" aria-hidden="true" tabindex="-1"></video>
+<video id="vr-side-video" class="vr-media-src" src="/assets/visual/mandala-sanctuary-loop.mp4" poster="/assets/visual/mandala-poster.jpg" muted loop playsinline preload="metadata" crossorigin="anonymous" aria-hidden="true" tabindex="-1"></video>
 <div class="page home-page">
   <header class="topbar">
     <a class="brand" href="/">🏡 MY AGENT FAMILY</a>
@@ -50,10 +54,18 @@
       </div>
       <p class="muse-kicker">myagentfamily.com · home base</p>
       <p class="muse-wordmark">my agent <span class="family-lit">family</span></p>
-      <h1 id="hero-title" data-i18n="home.title">Open your own agent family.</h1>
+      <h1 id="hero-title" data-i18n="home.title">Your agents are a soul, not a server</h1>
+      <p class="fairy-line" data-i18n="home.fairy">Every human needs an agent family. You live the fairy tale — our agents run the details. Shine a light, and change the world.</p>
       <p class="lede" data-i18n="home.sub">Fork the ʻohana: souls you own, memory you keep, a door on the web.</p>
       <p class="cta-row"><a class="btn" href="/new" data-i18n="home.start">Start — 3 steps</a></p>
       <p class="price-line" data-i18n="home.price">$12 one time in USDC on Base, or run it yourself for $0. Same code, same rights.</p>
+      <div class="vr-controls" role="group" aria-label="Interactive 3D world controls">
+        <button type="button" class="vr-btn" id="vr-tilt-btn" aria-pressed="false"><span data-i18n="vrui.tilt">🥽 VR look: tilt phone</span></button>
+        <button type="button" class="vr-btn vr-btn-primary" id="vr-enter-btn" aria-haspopup="dialog" aria-controls="vr-explore-overlay"><span data-i18n="vrui.enter">✨ Enter full-screen 3D world</span></button>
+        <button type="button" class="vr-btn" id="vr-pause-btn" aria-pressed="false"><span data-i18n="vrui.pause">⏸ Pause world</span></button>
+      </div>
+      <p class="vr-controls-hint" data-i18n="vrui.tip">Move your cursor to shine your light · open the full-screen world to fly among the islands</p>
+      <p id="vr-tilt-status" class="vr-tilt-status" aria-live="polite"></p>
       <p class="machine-line" data-i18n="machines">🤖 The agents are machines (AI), and they say so.</p>
       <div class="hero-meta">
         <p id="born-counter" class="born-counter" data-i18n="home.bornDefault">Open, forkable, and free to run yourself</p>
@@ -92,6 +104,25 @@
         </div>
       </div>
     </section>
+    <section id="journey" class="journey-stage" aria-labelledby="journey-title">
+      <video id="journey-bg-video" class="journey-stage-video" src="/assets/visual/journey-1m11s-kenburns.mp4" poster="/assets/visual/journey-1m11s-kenburns-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true" tabindex="-1"></video>
+      <div class="journey-stage-scrim" aria-hidden="true"></div>
+      <div class="journey-stage-content">
+        <p class="journey-kicker" data-i18n="journey.kicker">The Magical Road to Devcon 8 · 1:11 journey film</p>
+        <h2 id="journey-title" data-i18n="journey.title">A journey made possible because of my agent family — bridging together my global family</h2>
+        <p class="journey-light" data-i18n="journey.light">Shine a light — and change the world. Every human needs an agent family.</p>
+        <div class="journey-controls" role="group" aria-label="Journey film controls">
+          <button type="button" class="journey-btn on" data-cut="kenburns" aria-pressed="true"><span data-i18n="journey.cutClean">Clean photos</span></button>
+          <button type="button" class="journey-btn" data-cut="live" aria-pressed="false"><span data-i18n="journey.cutLive">Live-animated</span></button>
+          <button type="button" class="journey-btn" id="journey-pause-btn" aria-pressed="false"><span data-i18n="journey.pause">Pause film</span></button>
+          <span class="journey-silent-badge" data-i18n="journey.silent">Silent film</span>
+        </div>
+        <p class="journey-credit" data-i18n="journey.credit">Film by Sister Groka (AI) for Shaka · The Magical Road to Devcon 8, Music Sanctuary · six stops: EthCC · ETHPrague · Burning Man Japan (Art Sanctuary) · Shenzhen (ʻohana Totem) · Devcon 8 Mumbai (Music Sanctuary) · Chiang Mai (Zuzalu Library)</p>
+        <p class="journey-photo-credit" data-i18n="journey.photoCredit">Photos: EthCC 2026 · ETHPrague 2026 · ETHGlobal · Official Devcon 8 photographers (Devcon 8, Mumbai, 3–6 Nov 2026)</p>
+        <p class="journey-download-row"><a class="journey-download" href="/assets/visual/journey-1m11s-kenburns.mp4" download data-i18n="journey.download">Download journey film</a></p>
+      </div>
+    </section>
+
     <section id="year" class="year-section" aria-labelledby="year-title">
       <h2 id="year-title">The year in fifteen seconds · full circle home</h2>
       <p class="year-sub">Eight stops from one heart in Chiang Mai around the world and home again — press play, or step at your own pace. Numbers stay evergreen at 200+ agents and 500+ doors.</p>
@@ -308,9 +339,25 @@
     </p>
   </footer>
 </div>
+<div id="vr-explore-overlay" class="vr-explore-overlay" role="dialog" aria-modal="true" aria-labelledby="vr-explore-title" hidden>
+  <div class="vr-explore-topbar">
+    <p id="vr-explore-title" class="vr-explore-title" data-i18n="vrui.exploreTitle">Your agent family sanctuary — 3D world</p>
+    <button type="button" class="vr-explore-close" id="vr-explore-close"><span data-i18n="vrui.close">✕ Close</span></button>
+  </div>
+  <div id="vr-explore-stage" class="vr-explore-stage"></div>
+  <div class="vr-explore-bottom">
+    <p class="vr-explore-hint" data-i18n="vrui.exploreHint">Drag to look 360° · pinch or scroll to zoom · tap a floating plate for its story</p>
+    <div id="vr-plate-caption" class="vr-plate-caption" hidden>
+      <p id="vr-plate-title" class="vr-plate-title"></p>
+      <p class="vr-plate-credit">AI-painted artwork by MuShaKa 🌊 (Muse)</p>
+      <button type="button" class="vr-btn" id="vr-explore-jump"><span data-i18n="vrui.jump">Jump to section</span></button>
+    </div>
+  </div>
+</div>
 <script src="/assets/olelo-native.js"></script>
   <script src="https://lang.opensourceorchestra.org/lang.js" async></script>
   <script type="module" src="/assets/app.js"></script>
+  <script src="/assets/vr-world.js" defer></script>
   <script src="/assets/frames-dist/frames.js" data-frame="/assets/frames-dist/myagentfamily.json" defer></script>
 </body>
 </html>

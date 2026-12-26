@@ -5,6 +5,7 @@ import { handleAgentDoor } from './agent-door.mjs';
 import { handlePeer } from './peer.mjs';
 import { handleSuby } from './suby.mjs';
 import { handleCore } from './api-core.mjs';
+import { withMp4RangeSupport } from './media-range.mjs';
 
 const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
@@ -35,7 +36,7 @@ export default {
         if (res) return withSecurity(res);
       }
       const assetRes = await env.ASSETS.fetch(request);
-      return withSecurity(assetRes);
+      return withSecurity(await withMp4RangeSupport(request, assetRes, url.pathname));
     } catch (e) {
       // Fixed route label + filtered error class only — never paths, tokens, addresses or raw names.
       console.log(JSON.stringify({ route: 'worker', ok: false, reason: e && /^[A-Za-z]{1,30}$/.test(String(e.name || '')) ? String(e.name) : 'Error' }));

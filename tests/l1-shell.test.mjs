@@ -184,7 +184,7 @@ test('home page: hero, agent-first card, six scene doors, honest REAL/NEXT and m
   }
 
   const exactSnippets = [
-    'Open your own agent family.',
+    'Your agents are a soul, not a server',
     'Fork the ʻohana: souls you own, memory you keep, a door on the web.',
     '$12 one time in USDC on Base, or run it yourself for $0. Same code, same rights.',
     '🤖 The agents are machines (AI), and they say so.',
