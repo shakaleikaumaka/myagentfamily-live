@@ -62,6 +62,36 @@ function htmlLangForUi(uiLang) {
   return uiLang === 'zh' ? 'zh-CN' : uiLang === 'th' ? 'th' : 'en';
 }
 
+// Family page language codes stored on the draft: 'en' | 'zh' | 'th'.
+// Pure local mirror of normalizeFamilyLang in src/shared.mjs (kept local so shared.mjs blocklist never bundles).
+export function normalizeDraftLang(value) {
+  if (value === undefined) return 'en';
+  if (typeof value !== 'string') return null;
+  const s = value.trim().toLowerCase().replace(/_/g, '-');
+  if (s === 'en' || s === 'th') return s;
+  if (s === 'zh' || s.startsWith('zh-')) return 'zh';
+  return null;
+}
+
+export const FAMILY_LANG_OPTIONS = Object.freeze(['en', 'zh', 'th']);
+
+// Legend + hint copy kept inline (no new i18n/*.json keys) so Chinese UI never inherits the older "(English / ไทย)" wording.
+export const DRAFT_LANG_LEGEND = Object.freeze({
+  en: 'Family language',
+  zh: '家庭语言',
+  th: 'ภาษาของครอบครัว'
+});
+export const DRAFT_LANG_HINT = Object.freeze({
+  en: 'English · 中文 · ไทย — the language of your public family page.',
+  zh: 'English · 中文 · ไทย —— 你公开家庭页面使用的语言。',
+  th: 'English · 中文 · ไทย — ภาษาของหน้าครอบครัวสาธารณะของคุณ'
+});
+export const DRAFT_LANG_ERROR = Object.freeze({
+  en: 'Language must be en (English), zh (中文), or th (ไทย).',
+  zh: '语言必须是 en（English）、zh（中文）或 th（ไทย）。',
+  th: 'ภาษาต้องเป็น en (English), zh (中文) หรือ th (ไทย)'
+});
+
 export const KEPT_ONCE_TEXT = KEPT_ONCE_LINE;
 export const DIARY_FORMAT = 'ohana-note/0.1';
 export const DIARY_KDF = 'PBKDF2-SHA256-200000';
@@ -136,8 +166,8 @@ export function validateDraftLocal(body) {
   if (!SLUG_RE.test(slug) || slug.includes('--') || slug.length < 2 || slug.length > 32) {
     return { ok: false, error: 'bad_slug', field: 'slug-input', key: 'err.slug', message: enDict['err.slug'] };
   }
-  const lang = body.lang === 'th' ? 'th' : body.lang === 'en' || body.lang === undefined ? 'en' : null;
-  if (!lang) return { ok: false, error: 'bad_lang', field: 'draft-lang-en', key: 's1.langLegend', message: 'Language must be en or th.' };
+  const lang = normalizeDraftLang(body.lang);
+  if (!lang) return { ok: false, error: 'bad_lang', field: 'draft-lang-en', key: 's1.langLegend', message: 'Language must be en, zh, or th.' };
   let steward;
   if (body.steward !== undefined && body.steward !== null && String(body.steward).trim() !== '') {
     steward = cleanName(body.steward, 24);
@@ -183,7 +213,7 @@ export function publicDraftForLink(draft) {
   const out = {
     slug: String(draft.slug || slugify(draft.name) || 'family'),
     name: String(draft.name || ''),
-    lang: draft.lang === 'th' ? 'th' : 'en',
+    lang: normalizeDraftLang(draft.lang) || 'en',
     agents: (Array.isArray(draft.agents) ? draft.agents : []).slice(0, 5).map((a) => ({
       slug: a.slug ? String(a.slug) : slugify(a.name || 'agent'),
       name: String(a.name || ''),
@@ -338,6 +368,11 @@ function startBrowserApp() {
     for (const fn of pageCallbacks.lang) {
       try { fn(uiLang); } catch { /* never break UI on a listener */ }
     }
+    // Runs after callbacks so the inline legend/hint always override the older zh.json legend string.
+    const langLegend = document.querySelector('legend[data-i18n="s1.langLegend"]');
+    if (langLegend) langLegend.textContent = DRAFT_LANG_LEGEND[uiLang] || DRAFT_LANG_LEGEND.en;
+    const langHint = document.getElementById('draft-lang-hint');
+    if (langHint) langHint.textContent = DRAFT_LANG_HINT[uiLang] || DRAFT_LANG_HINT.en;
   }
 
   function bridgeCodeForUi(uiCode) {
@@ -654,7 +689,7 @@ function startBrowserApp() {
     const state = {
       step: 1,
       agents: DEFAULT_AGENTS.map((a) => ({ ...a })),
-      lang: uiLang === 'th' ? 'th' : 'en',
+      lang: uiLang === 'th' ? 'th' : uiLang === 'zh' ? 'zh' : 'en',
       slugTouched: false,
       slugState: null,
       slugCheckedFor: '',
@@ -704,20 +739,22 @@ function startBrowserApp() {
 
     // ---- Language radio sync (family page language vs UI chrome language) ----
     function syncDraftLangRadio() {
-      if ($('draft-lang-en')) $('draft-lang-en').checked = state.lang !== 'th';
-      if ($('draft-lang-th')) $('draft-lang-th').checked = state.lang === 'th';
+      const cur = normalizeDraftLang(state.lang) || 'en';
+      if ($('draft-lang-en')) $('draft-lang-en').checked = cur === 'en';
+      if ($('draft-lang-zh')) $('draft-lang-zh').checked = cur === 'zh';
+      if ($('draft-lang-th')) $('draft-lang-th').checked = cur === 'th';
     }
 
     for (const radio of document.querySelectorAll('input[name="draft-lang"]')) {
       radio.addEventListener('change', () => {
-        state.lang = radio.value === 'th' ? 'th' : 'en';
+        state.lang = normalizeDraftLang(radio.value) || 'en';
         if (radio.checked) syncDraftLangRadio();
       });
     }
 
     pageCallbacks.lang.push((lang) => {
-      // Family page language is en|th on the backend; flipping UI chrome to zh keeps the chosen family language.
-      if (lang === 'th' || lang === 'en') state.lang = lang;
+      // Family page language is en|zh|th on the backend; mirror UI chrome switches the way en/th already did.
+      if (lang === 'th' || lang === 'zh' || lang === 'en') state.lang = lang;
       syncDraftLangRadio();
       syncAgentsFromDom();
       renderAgentRows();
@@ -1035,7 +1072,9 @@ function startBrowserApp() {
         return;
       }
       if (err) {
-        err.textContent = v.key && (DICTS[uiLang][v.key] || enDict[v.key]) ? t(v.key) : v.message;
+        err.textContent = v.error === 'bad_lang'
+          ? (DRAFT_LANG_ERROR[uiLang] || DRAFT_LANG_ERROR.en)
+          : v.key && (DICTS[uiLang][v.key] || enDict[v.key]) ? t(v.key) : v.message;
         err.hidden = false;
       }
       if (v.field && $(v.field) && typeof $(v.field).focus === 'function') {
@@ -2239,7 +2278,7 @@ function startBrowserApp() {
         name: obj.name !== undefined ? String(obj.name) : '',
         slug: typeof obj.slug === 'string' && obj.slug.trim() ? obj.slug.trim().toLowerCase() : undefined,
         steward: obj.steward !== undefined ? String(obj.steward) : '',
-        lang: obj.lang === 'th' ? 'th' : 'en',
+        lang: normalizeDraftLang(obj.lang) || 'en',
         agents: agentsInput,
         values_public: false
       };
@@ -2290,7 +2329,7 @@ function startBrowserApp() {
     }
 
     // Initial static render before prefill
-    state.lang = uiLang === 'th' ? 'th' : 'en';
+    state.lang = uiLang === 'th' ? 'th' : uiLang === 'zh' ? 'zh' : 'en';
     syncDraftLangRadio();
     renderAgentRows();
     renderPayModeUi();
@@ -2355,7 +2394,7 @@ function startBrowserApp() {
               name: forkName,
               slug: forkSlugVal,
               steward: typeof data.steward === 'string' ? data.steward : '',
-              lang: data.lang === 'th' ? 'th' : 'en',
+              lang: normalizeDraftLang(data.lang) || 'en',
               agents: Array.isArray(data.agents) && data.agents.length ? data.agents : undefined
             });
             draftValid = Boolean(res && res.ok);

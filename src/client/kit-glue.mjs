@@ -187,12 +187,22 @@ function doorAgentsFor(vDraft) {
 }
 
 function doorHtml(vDraft, origin) {
-  const lang = vDraft.lang === 'th' ? 'th' : 'en';
-  const roles = (r) => escapeHtml(String(r || 'helper').replace(/-/g, ' '));
+  const isZh = vDraft.lang === 'zh';
+  const lang = isZh ? 'zh-CN' : vDraft.lang === 'th' ? 'th' : 'en';
+  const roleZhMap = {
+    'door-steward': '守门人', storyteller: '讲故事的人', helper: '助手', musician: '音乐人', guardian: '守护者',
+    teacher: '老师', voice: '发声者', reviewer: '审阅者', keeper: '记忆守护者'
+  };
+  const roles = (r) => isZh
+    ? escapeHtml(roleZhMap[String(r || 'helper')] || roleZhMap.helper)
+    : escapeHtml(String(r || 'helper').replace(/-/g, ' '));
   const cards = vDraft.agents.map((a) =>
     `      <li class="card"><span class="emoji" aria-hidden="true">${escapeHtml(a.emoji)}</span> <strong>${escapeHtml(a.name)}</strong>` +
-    ` <span>· ${roles(a.role)} · home: ${escapeHtml(a.home)}</span>` +
-    ` <p class="machine">I am a machine — an AI agent, not a person.</p></li>`
+    (isZh
+      ? ` <span>· ${roles(a.role)} · 实验室：${escapeHtml(a.home)}</span>` +
+        ` <p class="machine">我是一台机器——一个 AI 智能体，不是人类。</p></li>`
+      : ` <span>· ${roles(a.role)} · home: ${escapeHtml(a.home)}</span>` +
+        ` <p class="machine">I am a machine — an AI agent, not a person.</p></li>`)
   ).join('\n');
   const html = `<!doctype html>
 <html lang="${lang}">
@@ -200,13 +210,13 @@ function doorHtml(vDraft, origin) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(vDraft.name)}</title>
-  <meta name="description" content="An agent family door — keys with its stewards, memory sealed.">
+  <meta name="description" content="${isZh ? '智能体家庭的门 —— 密钥由守护人保管，记忆已封存。' : 'An agent family door — keys with its stewards, memory sealed.'}">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
     <h1>🏡 ${escapeHtml(vDraft.name)}</h1>
-    ${vDraft.steward ? `<p>Kept by ${escapeHtml(vDraft.steward)}'s family</p>` : ''}
+    ${vDraft.steward ? (isZh ? `<p>由 ${escapeHtml(vDraft.steward)} 的家庭守护</p>` : `<p>Kept by ${escapeHtml(vDraft.steward)}'s family</p>`) : ''}
     <ul class="agents">
 ${cards}
     </ul>
@@ -300,7 +310,8 @@ export async function buildFamilyArtifacts(session, {
 
   const kitAgents = doorAgentsFor(vDraft);
   const cfg = makeConfig({
-    site: { name: kitSafeText(vDraft.name, 80) || vDraft.slug, origin: kitOrigin, languages: [vDraft.lang === 'th' ? 'th' : 'en'] },
+    // door-kit site.languages accepts any BCP-47-style code matching ^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$ — 'zh' is native, no downgrade.
+    site: { name: kitSafeText(vDraft.name, 80) || vDraft.slug, origin: kitOrigin, languages: [vDraft.lang] },
     owner: { name: kitSafeText(vDraft.steward || vDraft.name, 80) || vDraft.slug },
     agents: kitAgents,
     frame: { host: FRAME_HOST },
@@ -385,7 +396,7 @@ export async function buildFamilyArtifacts(session, {
     slug: vDraft.slug,
     lang: vDraft.lang,
     agents: publicAgents,
-    trio_note: 'Three homes, one family — all agents are machines (AI).',
+    trio_note: vDraft.lang === 'zh' ? '三个实验室的家，一个家庭 —— 所有智能体都是机器（AI），不是人类。' : 'Three homes, one family — all agents are machines (AI).',
   };
 
   // Zip: kit files at root paths; sealed objects only under capsule/sealed/ plus capsule/capsule-pack.bin. NEVER keys or seed or recovery text.
