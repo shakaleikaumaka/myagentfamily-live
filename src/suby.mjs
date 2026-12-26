@@ -44,6 +44,13 @@ const checkoutRateMap = new Map();
 // Outbound HTTP seam for tests (null → globalThis.fetch at call time).
 let subyFetchForTests = null;
 
+// Early verified-webhook delegate slot, bound by agent-bless.mjs at module init.
+// Slot avoids a static ./agent-bless.mjs import here so standalone suby.mjs bundles stay self-contained.
+let agentBlessSubyHook = null;
+export function __setAgentBlessSubyHook(fn) {
+  agentBlessSubyHook = typeof fn === 'function' ? fn : null;
+}
+
 export function __setSubyFetchForTests(fn) {
   subyFetchForTests = typeof fn === 'function' ? fn : null;
 }
@@ -735,6 +742,11 @@ async function handleWebhook(request, env) {
   const type = body && typeof body === 'object' ? body.type : null;
   if (typeof id !== 'string' || id.length < 1 || id.length > 100 || typeof type !== 'string' || type.length < 1) {
     return jsonRes({ ok: false, error: 'bad_event' }, 400);
+  }
+
+  if (agentBlessSubyHook) {
+    const abRes = await agentBlessSubyHook(env, body);
+    if (abRes) return abRes;
   }
 
   const first = await putNonceOnce(env, 'suby-evt:' + id, 'suby-webhook');
