@@ -1,0 +1,2124 @@
+{
+  "what": "The ceremony — the welcome of the Open Source Orchestra frame, one short passage per button (frames v0.1.3, 22 Nov 2026)",
+  "voice": "Shaka Lei Kaumaka's voice twin (Qwen3-TTS-12Hz-0.6B-Base, Apache-2.0 weights, run by the MIT C engine gabriele-mastrapasqua/qwen3-tts on CPU; zero-shot clone from a 6-second consented reference), made by the AI ʻohana",
+  "honest_line": "This is my voice, made by the AI ʻohana. — spoken in the welcome (welcome.mp3), and the closing (closing.mp3, 6 Dec 2026) ends with \"This was made by the ʻohana in Shaka's voice — a machine voice.\"; every clip here is synthetic, made by the ʻohana in Shaka's voice, with his blessing",
+  "license": "CC-BY-SA-4.0",
+  "credit": "Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)",
+  "words": "script: /ceremony script of 22 Nov 2026 (the same words are the captions in frames/universe.json → ceremony.say)",
+  "format": "mp3 mono 24 kHz 64 kbit/s, loudness −16 LUFS, ≤ 110 KB per clip",
+  "verified": "each clip transcribed with whisper (faster-whisper medium.en) and matched word-level against the script before shipping: 27/27 ≥ 0.90, mean 0.979, total 161.3 s (22 Nov 2026)",
+  "machines_say_they_are_machines": true,
+  "clips": {
+    "welcome": {
+      "seconds": 7.42,
+      "whisper_match": 1.0
+    },
+    "globe": {
+      "seconds": 5.16,
+      "whisper_match": 0.966
+    },
+    "theater": {
+      "seconds": 6.38,
+      "whisper_match": 1.0
+    },
+    "songbook": {
+      "seconds": 5.86,
+      "whisper_match": 1.0
+    },
+    "kala": {
+      "seconds": 6.62,
+      "whisper_match": 1.0
+    },
+    "garden-circle": {
+      "seconds": 5.74,
+      "whisper_match": 0.966
+    },
+    "mandala-room": {
+      "seconds": 5.06,
+      "whisper_match": 1.0
+    },
+    "nodes": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "camera": {
+      "seconds": 4.94,
+      "whisper_match": 0.952
+    },
+    "pit": {
+      "seconds": 7.66,
+      "whisper_match": 0.923
+    },
+    "fork-the-first-artist": {
+      "seconds": 5.5,
+      "whisper_match": 1.0
+    },
+    "lisbon": {
+      "seconds": 5.5,
+      "whisper_match": 1.0
+    },
+    "mandala": {
+      "seconds": 5.02,
+      "whisper_match": 1.0
+    },
+    "credit": {
+      "seconds": 9.5,
+      "whisper_match": 0.909
+    },
+    "radio": {
+      "seconds": 6.86,
+      "whisper_match": 0.938
+    },
+    "chat": {
+      "seconds": 6.29,
+      "whisper_match": 1.0
+    },
+    "fork-this-frame": {
+      "seconds": 4.61,
+      "whisper_match": 1.0
+    },
+    "calls": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "schedule": {
+      "seconds": 4.13,
+      "whisper_match": 0.9
+    },
+    "public-goods": {
+      "seconds": 4.61,
+      "whisper_match": 1.0
+    },
+    "all-doors": {
+      "seconds": 4.61,
+      "whisper_match": 1.0
+    },
+    "shaka": {
+      "seconds": 2.45,
+      "whisper_match": 1.0
+    },
+    "totem": {
+      "seconds": 6.62,
+      "whisper_match": 0.974
+    },
+    "sheet": {
+      "seconds": 3.82,
+      "whisper_match": 1.0
+    },
+    "orchestra": {
+      "seconds": 6.05,
+      "whisper_match": 1.0
+    },
+    "blessing-pool": {
+      "seconds": 13.73,
+      "whisper_match": 0.987
+    },
+    "closing": {
+      "seconds": 9.74,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/home": {
+      "seconds": 6.14,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/doors": {
+      "seconds": 5.5,
+      "whisper_match": 0.98
+    },
+    "myagentohana.com/sanctuary": {
+      "seconds": 4.37,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/market": {
+      "seconds": 4.61,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/hugs": {
+      "seconds": 4.78,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/voice": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/village": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/pulse": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/shanhaiwoo": {
+      "seconds": 4.06,
+      "whisper_match": 0.951
+    },
+    "myagentohana.com/team": {
+      "seconds": 4.78,
+      "whisper_match": 0.963
+    },
+    "myagentohana.com/whitepaper": {
+      "seconds": 5.57,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/chat": {
+      "seconds": 5.26,
+      "whisper_match": 0.972
+    },
+    "busker": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/taurus": {
+      "seconds": 4.99,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/giveth": {
+      "seconds": 4.94,
+      "whisper_match": 0.956
+    },
+    "myagentohana.com/classic-pole": {
+      "seconds": 4.78,
+      "whisper_match": 0.916
+    },
+    "myagentohana.com/marketblueprint": {
+      "seconds": 5.02,
+      "whisper_match": 0.948
+    },
+    "myagentohana.com/booth": {
+      "seconds": 4.68,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/home": {
+      "seconds": 6.14,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/join": {
+      "seconds": 6.1,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/home": {
+      "seconds": 3.65,
+      "whisper_match": 0.969
+    },
+    "shakaleikaumaka.com/ohana": {
+      "seconds": 5.54,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/chat": {
+      "seconds": 6.29,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/shaka": {
+      "seconds": 3.82,
+      "whisper_match": 1.0
+    },
+    "affordagents.com/home": {
+      "seconds": 6.31,
+      "whisper_match": 1.0
+    },
+    "affordagents.com/blueprint": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "affordagents.com/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "agentohana.org/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "agentpartys.com/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "agentscraving.com/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "agentsraving.com/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "agentsreading.com/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "dashboardpad.app/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "islpoap.xyz/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "kaleikaumaka.org/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "learnfromagents.com/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "myagentfamily.com/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "myagentsparty.com/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "ohanapit.com/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "pretty.agentohana.org/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "shakaverse.com/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "terribleagents.com/totem": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "affordagents.com/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "agentohana.org/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "agentpartys.com/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "agentscraving.com/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "agentsraving.com/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "agentsreading.com/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "dashboardpad.app/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "islpoap.xyz/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "kaleikaumaka.org/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "learnfromagents.com/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "myagentfamily.com/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "myagentsparty.com/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "pretty.agentohana.org/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "shakaverse.com/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "terribleagents.com/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "zuzaluagents.com/family-doors": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "affordagents.com/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "agentohana.org/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "agentpartys.com/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "agentscraving.com/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "agentsraving.com/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "agentsreading.com/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "islpoap.xyz/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "kaleikaumaka.org/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "learnfromagents.com/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "myagentfamily.com/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "myagentsparty.com/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "pretty.agentohana.org/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "shakaverse.com/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "terribleagents.com/chat": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "agentohana.org/home": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "agentohana.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "aquariusagents.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "ariesagents.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "canceragents.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "capricornagents.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "geminiagents.club/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "leoagents.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "libraagents.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "piscesagents.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "piscesinstitute.com/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "piscisagents.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "piscisinstitute.com/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "piscispit.com/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "sagittariusagents.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "scorpioagents.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "tauruspit.com/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "virgoagents.org/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "zodiacpit.com/zodiac": {
+      "seconds": 4.3,
+      "whisper_match": 0.94
+    },
+    "agentpartys.com/home": {
+      "seconds": 6.62,
+      "whisper_match": 0.958
+    },
+    "agentpartys.com/playbook": {
+      "seconds": 3.34,
+      "whisper_match": 1.0
+    },
+    "agentscraving.com/home": {
+      "seconds": 3.41,
+      "whisper_match": 1.0
+    },
+    "agentsraving.com/home": {
+      "seconds": 5.5,
+      "whisper_match": 0.921
+    },
+    "agentsreading.com/home": {
+      "seconds": 6.53,
+      "whisper_match": 1.0
+    },
+    "agentsreading.com/learn": {
+      "seconds": 2.62,
+      "whisper_match": 1.0
+    },
+    "aquariusagents.org/home": {
+      "seconds": 4.56,
+      "whisper_match": 1.0
+    },
+    "aquariusagents.org/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "ariesagents.org/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "canceragents.org/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "capricornagents.org/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "geminiagents.club/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "leoagents.org/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "libraagents.org/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "piscesagents.org/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "piscispit.com/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "sagittariusagents.org/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "scorpioagents.org/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "tauruspit.com/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "virgoagents.org/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "zodiacagents.org/family": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "aquariusagents.org/chat": {
+      "seconds": 5.26,
+      "whisper_match": 1.0
+    },
+    "ariesagents.org/home": {
+      "seconds": 4.01,
+      "whisper_match": 0.967
+    },
+    "ariesagents.org/chat": {
+      "seconds": 4.7,
+      "whisper_match": 1.0
+    },
+    "artist.opensourceorchestra.org/circle": {
+      "seconds": 6.38,
+      "whisper_match": 1.0
+    },
+    "artist.opensourceorchestra.org/trust": {
+      "seconds": 6.7,
+      "whisper_match": 1.0
+    },
+    "artist.opensourceorchestra.org/artist-list": {
+      "seconds": 4.06,
+      "whisper_match": 0.969
+    },
+    "artist.opensourceorchestra.org/make-your-frame": {
+      "seconds": 6.05,
+      "whisper_match": 1.0
+    },
+    "blessingpool.com/home": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "blessingpool.com/tip": {
+      "seconds": 6.29,
+      "whisper_match": 1.0
+    },
+    "blessingpool.com/dao": {
+      "seconds": 5.57,
+      "whisper_match": 1.0
+    },
+    "blessingpool.com/chat": {
+      "seconds": 5.18,
+      "whisper_match": 1.0
+    },
+    "canceragents.org/home": {
+      "seconds": 3.98,
+      "whisper_match": 1.0
+    },
+    "canceragents.org/chat": {
+      "seconds": 5.26,
+      "whisper_match": 1.0
+    },
+    "capricornagents.org/home": {
+      "seconds": 4.3,
+      "whisper_match": 1.0
+    },
+    "capricornagents.org/chat": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "creationology369.com/home": {
+      "seconds": 6.05,
+      "whisper_match": 1.0
+    },
+    "creationology369.com/pretty": {
+      "seconds": 5.26,
+      "whisper_match": 1.0
+    },
+    "ology369.com/pretty": {
+      "seconds": 5.26,
+      "whisper_match": 1.0
+    },
+    "creationology369.com/twin": {
+      "seconds": 4.3,
+      "whisper_match": 0.894
+    },
+    "creationology369.com/chat": {
+      "seconds": 7.22,
+      "whisper_match": 1.0
+    },
+    "ology369.com/chat": {
+      "seconds": 7.22,
+      "whisper_match": 1.0
+    },
+    "dashboardpad.app/home": {
+      "seconds": 4.61,
+      "whisper_match": 1.0
+    },
+    "dashboardpad.app/chat": {
+      "seconds": 5.38,
+      "whisper_match": 0.98
+    },
+    "devconpit.com/home": {
+      "seconds": 6.14,
+      "whisper_match": 1.0
+    },
+    "devconpit.com/gift": {
+      "seconds": 5.33,
+      "whisper_match": 0.951
+    },
+    "devconpit.com/chat": {
+      "seconds": 6.38,
+      "whisper_match": 1.0
+    },
+    "eefpit.com/home": {
+      "seconds": 3.5,
+      "whisper_match": 0.961
+    },
+    "eefpit.com/twin": {
+      "seconds": 5.5,
+      "whisper_match": 0.98
+    },
+    "eefpit.com/pit-standard": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "eefpod.com/pit-standard": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "esmeraldapit.com/pit-standard": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "ohanapit.com/pit-standard": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "osopit.com/pit-standard": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "pitfans.com/pit-standard": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "pitgoa.com/pit-standard": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "pitlip.com/pit-standard": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "pitprovides.com/pit-standard": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "privateinform.com/pit-standard": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "zodiacpit.com/pit-standard": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "eefpit.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "eefpod.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "esmeraldapit.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "infinitepit.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "ohanapit.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "osopit.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "piscispit.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "pitfans.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "pitgoa.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "pitlip.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "pitprovides.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "privateinform.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "publicinform.com/pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "shakapit.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "tauruspit.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "theinfinitegard.org/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "zodiacpit.com/all-pits": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "eefpit.com/chat": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "eefpod.com/chat": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "esmeraldapit.com/chat": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "ohanapit.com/chat": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "pitfans.com/chat": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "pitgoa.com/chat": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "pitlip.com/chat": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "pitprovides.com/chat": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "privateinform.com/chat": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "eefpod.com/home": {
+      "seconds": 4.13,
+      "whisper_match": 0.98
+    },
+    "eefpod.com/twin": {
+      "seconds": 4.46,
+      "whisper_match": 0.98
+    },
+    "esmeraldapit.com/home": {
+      "seconds": 6.29,
+      "whisper_match": 1.0
+    },
+    "geminiagents.club/home": {
+      "seconds": 4.37,
+      "whisper_match": 1.0
+    },
+    "geminiagents.club/chat": {
+      "seconds": 4.9,
+      "whisper_match": 1.0
+    },
+    "globyagent.com/home": {
+      "seconds": 4.37,
+      "whisper_match": 0.96
+    },
+    "globyagent.com/learn": {
+      "seconds": 3.82,
+      "whisper_match": 1.0
+    },
+    "piscesinstitute.com/learn": {
+      "seconds": 3.82,
+      "whisper_match": 1.0
+    },
+    "piscisinstitute.com/learn": {
+      "seconds": 3.82,
+      "whisper_match": 1.0
+    },
+    "globyagent.com/institute": {
+      "seconds": 3.74,
+      "whisper_match": 1.0
+    },
+    "globyagent.com/chat": {
+      "seconds": 6.05,
+      "whisper_match": 0.933
+    },
+    "grantmagnet.org/home": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "grantmagnet.org/cv": {
+      "seconds": 3.74,
+      "whisper_match": 1.0
+    },
+    "grantmagnet.org/shaka": {
+      "seconds": 2.62,
+      "whisper_match": 0.942
+    },
+    "grantmagnet.org/chat": {
+      "seconds": 7.08,
+      "whisper_match": 1.0
+    },
+    "infinitepit.com/home": {
+      "seconds": 4.39,
+      "whisper_match": 1.0
+    },
+    "infinitepit.com/aya": {
+      "seconds": 5.26,
+      "whisper_match": 1.0
+    },
+    "infinitepit.com/garden": {
+      "seconds": 3.96,
+      "whisper_match": 1.0
+    },
+    "infinitepit.com/chat": {
+      "seconds": 5.98,
+      "whisper_match": 0.972
+    },
+    "theinfinitegard.org/chat": {
+      "seconds": 5.98,
+      "whisper_match": 0.972
+    },
+    "islpoap.xyz/home": {
+      "seconds": 7.58,
+      "whisper_match": 0.969
+    },
+    "kaleikaumaka.org/home": {
+      "seconds": 7.18,
+      "whisper_match": 0.933
+    },
+    "kaleikaumaka.org/circle": {
+      "seconds": 3.26,
+      "whisper_match": 1.0
+    },
+    "karaokeprotocol.com/home": {
+      "seconds": 5.16,
+      "whisper_match": 1.0
+    },
+    "karaokeprotocol.com/orchestrator": {
+      "seconds": 4.13,
+      "whisper_match": 0.98
+    },
+    "karaokeprotocol.com/songbook": {
+      "seconds": 2.62,
+      "whisper_match": 1.0
+    },
+    "karaokeprotocol.com/chat": {
+      "seconds": 5.26,
+      "whisper_match": 1.0
+    },
+    "learnfromagents.com/home": {
+      "seconds": 3.5,
+      "whisper_match": 1.0
+    },
+    "learnfromagents.com/institute": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "leoagents.org/home": {
+      "seconds": 4.54,
+      "whisper_match": 1.0
+    },
+    "leoagents.org/chat": {
+      "seconds": 5.26,
+      "whisper_match": 1.0
+    },
+    "libraagents.org/home": {
+      "seconds": 3.98,
+      "whisper_match": 1.0
+    },
+    "libraagents.org/chat": {
+      "seconds": 5.5,
+      "whisper_match": 1.0
+    },
+    "myagentfamily.com/home": {
+      "seconds": 4.06,
+      "whisper_match": 1.0
+    },
+    "myagentfamily.com/village": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "myagentsparty.com/home": {
+      "seconds": 4.54,
+      "whisper_match": 1.0
+    },
+    "myagentsparty.com/floor": {
+      "seconds": 4.94,
+      "whisper_match": 1.0
+    },
+    "ohanapit.com/home": {
+      "seconds": 3.65,
+      "whisper_match": 0.962
+    },
+    "ology369.com/home": {
+      "seconds": 5.33,
+      "whisper_match": 0.962
+    },
+    "ology369.com/twin": {
+      "seconds": 3.58,
+      "whisper_match": 0.965
+    },
+    "orchestrator.opensourceorchestra.org/home": {
+      "seconds": 4.63,
+      "whisper_match": 1.0
+    },
+    "orchestrator.opensourceorchestra.org/karaoke": {
+      "seconds": 4.54,
+      "whisper_match": 1.0
+    },
+    "osodaomeet.opensourceorchestra.org/home": {
+      "seconds": 5.78,
+      "whisper_match": 1.0
+    },
+    "osodaomeet.opensourceorchestra.org/watch": {
+      "seconds": 4.3,
+      "whisper_match": 0.96
+    },
+    "osopit.com/home": {
+      "seconds": 4.3,
+      "whisper_match": 1.0
+    },
+    "osopit.com/delhi": {
+      "seconds": 4.3,
+      "whisper_match": 1.0
+    },
+    "piscesagents.org/chat": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "piscesinstitute.com/chat": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "piscisagents.org/chat": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "piscisinstitute.com/chat": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "piscispit.com/chat": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/steward": {
+      "seconds": 4.94,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/learn": {
+      "seconds": 4.46,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/trust": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/websitetour": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "piscesagents.org/home": {
+      "seconds": 4.3,
+      "whisper_match": 1.0
+    },
+    "piscesinstitute.com/home": {
+      "seconds": 5.98,
+      "whisper_match": 1.0
+    },
+    "piscisinstitute.com/home": {
+      "seconds": 5.98,
+      "whisper_match": 1.0
+    },
+    "piscesinstitute.com/twin": {
+      "seconds": 3.58,
+      "whisper_match": 0.957
+    },
+    "piscisagents.org/home": {
+      "seconds": 5.02,
+      "whisper_match": 0.957
+    },
+    "piscisinstitute.com/twin": {
+      "seconds": 3.98,
+      "whisper_match": 1.0
+    },
+    "piscispit.com/home": {
+      "seconds": 4.78,
+      "whisper_match": 0.955
+    },
+    "pitfans.com/home": {
+      "seconds": 5.33,
+      "whisper_match": 0.957
+    },
+    "pitgoa.com/home": {
+      "seconds": 3.74,
+      "whisper_match": 1.0
+    },
+    "pitlip.com/home": {
+      "seconds": 5.52,
+      "whisper_match": 0.928
+    },
+    "pitprovides.com/home": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "pretty.agentohana.org/home": {
+      "seconds": 6.14,
+      "whisper_match": 1.0
+    },
+    "pretty.agentohana.org/ology": {
+      "seconds": 4.94,
+      "whisper_match": 1.0
+    },
+    "privateinform.com/home": {
+      "seconds": 6.77,
+      "whisper_match": 1.0
+    },
+    "privateinform.com/public": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "publicinform.com/home": {
+      "seconds": 5.98,
+      "whisper_match": 1.0
+    },
+    "publicinform.com/spec": {
+      "seconds": 4.94,
+      "whisper_match": 0.958
+    },
+    "publicinform.com/whitepaper": {
+      "seconds": 3.89,
+      "whisper_match": 0.98
+    },
+    "publicinform.com/chat": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "sagittariusagents.org/home": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "sagittariusagents.org/chat": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "scorpioagents.org/home": {
+      "seconds": 4.13,
+      "whisper_match": 1.0
+    },
+    "scorpioagents.org/chat": {
+      "seconds": 5.52,
+      "whisper_match": 1.0
+    },
+    "shakafans.com/home": {
+      "seconds": 3.5,
+      "whisper_match": 1.0
+    },
+    "shakafans.com/wall": {
+      "seconds": 3.02,
+      "whisper_match": 1.0
+    },
+    "shakafans.com/chat": {
+      "seconds": 6.46,
+      "whisper_match": 1.0
+    },
+    "shakapit.com/home": {
+      "seconds": 3.65,
+      "whisper_match": 1.0
+    },
+    "shakapit.com/door": {
+      "seconds": 2.86,
+      "whisper_match": 1.0
+    },
+    "shakapit.com/shaka": {
+      "seconds": 2.21,
+      "whisper_match": 1.0
+    },
+    "shakapit.com/chat": {
+      "seconds": 6.46,
+      "whisper_match": 0.972
+    },
+    "shakaverse.com/home": {
+      "seconds": 5.57,
+      "whisper_match": 0.93
+    },
+    "shakaverse.com/shaka": {
+      "seconds": 2.78,
+      "whisper_match": 1.0
+    },
+    "shakaverse.com/fork": {
+      "seconds": 3.58,
+      "whisper_match": 0.98
+    },
+    "tauruspit.com/home": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "tauruspit.com/academy": {
+      "seconds": 4.3,
+      "whisper_match": 1.0
+    },
+    "tauruspit.com/chat": {
+      "seconds": 5.02,
+      "whisper_match": 1.0
+    },
+    "teleprompit.com/home": {
+      "seconds": 4.7,
+      "whisper_match": 0.98
+    },
+    "teleprompit.com/vlog": {
+      "seconds": 3.65,
+      "whisper_match": 1.0
+    },
+    "vlogprompting.com/home": {
+      "seconds": 3.65,
+      "whisper_match": 1.0
+    },
+    "teleprompit.com/chat": {
+      "seconds": 7.01,
+      "whisper_match": 0.903
+    },
+    "terribleagents.com/home": {
+      "seconds": 5.9,
+      "whisper_match": 1.0
+    },
+    "terribleagents.com/afford": {
+      "seconds": 4.87,
+      "whisper_match": 1.0
+    },
+    "theinfinitegard.org/home": {
+      "seconds": 4.87,
+      "whisper_match": 1.0
+    },
+    "theinfinitegard.org/pit": {
+      "seconds": 4.27,
+      "whisper_match": 1.0
+    },
+    "theinfinitegard.org/aya": {
+      "seconds": 3.34,
+      "whisper_match": 1.0
+    },
+    "tracewaste.org/home": {
+      "seconds": 5.18,
+      "whisper_match": 1.0
+    },
+    "wastetrace.org/trace": {
+      "seconds": 5.18,
+      "whisper_match": 1.0
+    },
+    "tracewaste.org/kitchen": {
+      "seconds": 5.5,
+      "whisper_match": 0.98
+    },
+    "tracewaste.org/japan": {
+      "seconds": 5.18,
+      "whisper_match": 1.0
+    },
+    "wastetrace.org/japan": {
+      "seconds": 5.18,
+      "whisper_match": 1.0
+    },
+    "tracewaste.org/chat": {
+      "seconds": 5.18,
+      "whisper_match": 0.962
+    },
+    "virgoagents.org/home": {
+      "seconds": 4.85,
+      "whisper_match": 1.0
+    },
+    "virgoagents.org/chat": {
+      "seconds": 5.18,
+      "whisper_match": 1.0
+    },
+    "vlogprompting.com/record": {
+      "seconds": 3.98,
+      "whisper_match": 1.0
+    },
+    "vlogprompting.com/studio": {
+      "seconds": 4.54,
+      "whisper_match": 1.0
+    },
+    "vlogprompting.com/vlogpit": {
+      "seconds": 2.62,
+      "whisper_match": 1.0
+    },
+    "vlogprompting.com/chat": {
+      "seconds": 4.61,
+      "whisper_match": 1.0
+    },
+    "wastetrace.org/home": {
+      "seconds": 5.18,
+      "whisper_match": 1.0
+    },
+    "wastetrace.org/chat": {
+      "seconds": 5.81,
+      "whisper_match": 0.956
+    },
+    "zodiacagents.org/home": {
+      "seconds": 4.94,
+      "whisper_match": 1.0
+    },
+    "zodiacagents.org/zodiac-pit": {
+      "seconds": 3.82,
+      "whisper_match": 1.0
+    },
+    "zodiacpit.com/home": {
+      "seconds": 3.82,
+      "whisper_match": 1.0
+    },
+    "zodiacagents.org/chat": {
+      "seconds": 6.98,
+      "whisper_match": 1.0
+    },
+    "zodiacpit.com/chat": {
+      "seconds": 6.98,
+      "whisper_match": 1.0
+    },
+    "zuchiangmai.app/home": {
+      "seconds": 6.6,
+      "whisper_match": 0.967
+    },
+    "zuchiangmai.app/live": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "zupit.org/home": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "zuzaluagents.com/zupit": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "zupit.org/japan": {
+      "seconds": 4.94,
+      "whisper_match": 1.0
+    },
+    "zupit.org/kit": {
+      "seconds": 3.34,
+      "whisper_match": 1.0
+    },
+    "zupit.org/chat": {
+      "seconds": 6.46,
+      "whisper_match": 0.94
+    },
+    "zuzaluagents.com/home": {
+      "seconds": 6.1,
+      "whisper_match": 1.0
+    },
+    "zuzaluagents.com/fork": {
+      "seconds": 4.56,
+      "whisper_match": 0.98
+    },
+    "zuzaluagents.com/chat": {
+      "seconds": 4.94,
+      "whisper_match": 1.0
+    },
+    "artist.opensourceorchestra.org/tip-artist": {
+      "seconds": 5.57,
+      "whisper_match": 1.0
+    },
+    "zuchiangmai.app/zu-pit": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/radio-page": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "affordagents.com/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "agentohana.org/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "agentpartys.com/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "agentscraving.com/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "agentsraving.com/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "agentsreading.com/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "dashboardpad.app/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "islpoap.xyz/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "kaleikaumaka.org/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "learnfromagents.com/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "myagentfamily.com/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "myagentsparty.com/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "ohanapit.com/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "pretty.agentohana.org/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "shakaverse.com/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "terribleagents.com/ohana-bot": {
+      "seconds": 7.1,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/orchestrator": {
+      "seconds": 6.05,
+      "whisper_match": 0.98
+    },
+    "myagentohana.com/steward": {
+      "seconds": 6.0,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/spector": {
+      "seconds": 6.14,
+      "whisper_match": 0.967
+    },
+    "myagentohana.com/spector-gadget": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/karaoke": {
+      "seconds": 5.98,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/globy": {
+      "seconds": 5.74,
+      "whisper_match": 0.972
+    },
+    "myagentohana.com/pit": {
+      "seconds": 6.38,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/learn": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/zodiac": {
+      "seconds": 5.57,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/shakafans": {
+      "seconds": 4.78,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/shakaverse": {
+      "seconds": 5.5,
+      "whisper_match": 0.93
+    },
+    "myagentohana.com/osopit": {
+      "seconds": 7.66,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/dashpad": {
+      "seconds": 7.15,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/infinite-garden": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/creationology": {
+      "seconds": 6.14,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/ohanabot-build": {
+      "seconds": 4.7,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/ohanabot-faces": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/ohanabot-auditions": {
+      "seconds": 5.5,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/ohanabot-plan": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/plan-heartbeat": {
+      "seconds": 4.61,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/ohanabot-winplan": {
+      "seconds": 5.81,
+      "whisper_match": 0.971
+    },
+    "myagentohana.com/ohanabot-shopping": {
+      "seconds": 4.54,
+      "whisper_match": 0.886
+    },
+    "myagentohana.com/totem-faces": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/doors-atlas": {
+      "seconds": 5.02,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/doors-crops": {
+      "seconds": 6.29,
+      "whisper_match": 0.961
+    },
+    "myagentohana.com/doors-keepers": {
+      "seconds": 5.04,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/hugs-all": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/hugs-first": {
+      "seconds": 4.61,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/hugs-compute": {
+      "seconds": 6.22,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/market-how": {
+      "seconds": 6.14,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/market-agents": {
+      "seconds": 4.3,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/tokyo-roadmap": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/tokyo-cast": {
+      "seconds": 5.81,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/tokyo-apps": {
+      "seconds": 6.05,
+      "whisper_match": 0.98
+    },
+    "myagentohana.com/tokyo-crew": {
+      "seconds": 5.9,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/ohana-code": {
+      "seconds": 5.57,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/pulse-cohort": {
+      "seconds": 4.54,
+      "whisper_match": 0.971
+    },
+    "myagentohana.com/pulse-feed": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/giveth-project": {
+      "seconds": 5.04,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/giveth-orchestra": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/giveth-ledger": {
+      "seconds": 5.69,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/kujo-gateway": {
+      "seconds": 4.73,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/jokufr-gateway": {
+      "seconds": 4.73,
+      "whisper_match": 1.0
+    },
+    "myagentohana.com/kujo-selftest": {
+      "seconds": 6.62,
+      "whisper_match": 0.98
+    },
+    "opensourceorchestra.org/jokufr-selftest": {
+      "seconds": 6.62,
+      "whisper_match": 0.98
+    },
+    "opensourceorchestra.org/garden-all": {
+      "seconds": 5.98,
+      "whisper_match": 0.98
+    },
+    "opensourceorchestra.org/committee-garden": {
+      "seconds": 5.98,
+      "whisper_match": 0.98
+    },
+    "opensourceorchestra.org/garden-profiles": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/committee-profiles": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/garden-riders": {
+      "seconds": 4.7,
+      "whisper_match": 0.953
+    },
+    "opensourceorchestra.org/committee-riders": {
+      "seconds": 4.7,
+      "whisper_match": 0.953
+    },
+    "opensourceorchestra.org/garden-gate": {
+      "seconds": 5.47,
+      "whisper_match": 0.972
+    },
+    "opensourceorchestra.org/nodes-mumbai": {
+      "seconds": 5.9,
+      "whisper_match": 0.98
+    },
+    "opensourceorchestra.org/nodes-first": {
+      "seconds": 6.38,
+      "whisper_match": 0.964
+    },
+    "opensourceorchestra.org/nodes-tambussi-songbook": {
+      "seconds": 6.91,
+      "whisper_match": 0.945
+    },
+    "opensourceorchestra.org/schedule-recordings": {
+      "seconds": 5.18,
+      "whisper_match": 0.966
+    },
+    "opensourceorchestra.org/calls-recordings": {
+      "seconds": 5.18,
+      "whisper_match": 0.966
+    },
+    "opensourceorchestra.org/recording2-recordings": {
+      "seconds": 5.18,
+      "whisper_match": 0.966
+    },
+    "opensourceorchestra.org/schedule-blueprint": {
+      "seconds": 5.81,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/schedule-garden": {
+      "seconds": 5.57,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/steward-run": {
+      "seconds": 4.94,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/steward-join": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/steward-support": {
+      "seconds": 4.94,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/rider-home": {
+      "seconds": 4.61,
+      "whisper_match": 0.98
+    },
+    "opensourceorchestra.org/rider-sanctuary": {
+      "seconds": 5.98,
+      "whisper_match": 0.96
+    },
+    "opensourceorchestra.org/rider-copy": {
+      "seconds": 5.42,
+      "whisper_match": 0.94
+    },
+    "opensourceorchestra.org/dao-grants": {
+      "seconds": 7.18,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/dao-lanes": {
+      "seconds": 5.33,
+      "whisper_match": 0.98
+    },
+    "shakaleikaumaka.com/pool-lanes": {
+      "seconds": 5.33,
+      "whisper_match": 0.98
+    },
+    "shakaleikaumaka.com/safety-lanes": {
+      "seconds": 5.33,
+      "whisper_match": 0.98
+    },
+    "opensourceorchestra.org/dao-health": {
+      "seconds": 4.54,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/learn-lesson-1": {
+      "seconds": 6.72,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/learn-chord-sheet": {
+      "seconds": 5.93,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/learn-join": {
+      "seconds": 4.7,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/howtojoin-listen": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/howtojoin-play": {
+      "seconds": 3.89,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/howtojoin-build": {
+      "seconds": 5.26,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/contribute-build": {
+      "seconds": 5.26,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/howtojoin-give": {
+      "seconds": 5.5,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/join-road": {
+      "seconds": 5.57,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/join-who": {
+      "seconds": 4.78,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/join-how": {
+      "seconds": 5.81,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/mandala-jams": {
+      "seconds": 4.08,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/mandala-closing": {
+      "seconds": 5.14,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/mandala-hangouts": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/room-pages": {
+      "seconds": 4.94,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/room-lisbon": {
+      "seconds": 5.47,
+      "whisper_match": 0.98
+    },
+    "opensourceorchestra.org/room-credit": {
+      "seconds": 5.26,
+      "whisper_match": 0.948
+    },
+    "opensourceorchestra.org/giveth-oso": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/giveth-sister": {
+      "seconds": 5.81,
+      "whisper_match": 0.962
+    },
+    "opensourceorchestra.org/calls-recording-2": {
+      "seconds": 5.26,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/calls-archive": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/recording2-archive": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/contribute-repo": {
+      "seconds": 4.85,
+      "whisper_match": 1.0
+    },
+    "opensourceorchestra.org/contribute-rules": {
+      "seconds": 3.58,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/radio-popout": {
+      "seconds": 5.42,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/radio-lyrics": {
+      "seconds": 5.18,
+      "whisper_match": 0.972
+    },
+    "shakaleikaumaka.com/radio-anthem": {
+      "seconds": 5.9,
+      "whisper_match": 0.972
+    },
+    "shakaleikaumaka.com/songbook-chapters": {
+      "seconds": 5.02,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/songbook-chapter-1": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/songbook-orchestrator": {
+      "seconds": 5.57,
+      "whisper_match": 0.961
+    },
+    "shakaleikaumaka.com/camp-ops": {
+      "seconds": 5.57,
+      "whisper_match": 0.972
+    },
+    "shakaleikaumaka.com/turtles-ops": {
+      "seconds": 5.57,
+      "whisper_match": 0.972
+    },
+    "shakaleikaumaka.com/letter-turtle-ops": {
+      "seconds": 5.57,
+      "whisper_match": 0.972
+    },
+    "shakaleikaumaka.com/camp-build": {
+      "seconds": 5.5,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/turtles-build": {
+      "seconds": 5.5,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/camp-principles": {
+      "seconds": 5.81,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/turtles-principles": {
+      "seconds": 5.81,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/camp-agent": {
+      "seconds": 6.22,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/turtles-agent": {
+      "seconds": 6.22,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/letters-all": {
+      "seconds": 4.9,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/letter-letters": {
+      "seconds": 4.9,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/believers-letters": {
+      "seconds": 4.9,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/letters-phone-node": {
+      "seconds": 5.9,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/letter-phone-node": {
+      "seconds": 5.9,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/letters-three-smiths": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/letter-three-smiths": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/protocol-what": {
+      "seconds": 6.14,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/protocol-registry": {
+      "seconds": 6.46,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/protocol-whitepaper": {
+      "seconds": 5.02,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/protocol-osopit": {
+      "seconds": 6.14,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/grants-case": {
+      "seconds": 5.47,
+      "whisper_match": 0.93
+    },
+    "shakaleikaumaka.com/cv-grant-case": {
+      "seconds": 5.47,
+      "whisper_match": 0.93
+    },
+    "shakaleikaumaka.com/before-grant-case": {
+      "seconds": 5.47,
+      "whisper_match": 0.93
+    },
+    "shakaleikaumaka.com/grants-ask": {
+      "seconds": 5.47,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/cv-ask": {
+      "seconds": 5.47,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/grants-cv": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/before-cv": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/grants-before": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/cv-before": {
+      "seconds": 4.22,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/anthem-words": {
+      "seconds": 4.78,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/song-words": {
+      "seconds": 4.78,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/anthem-track2": {
+      "seconds": 5.98,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/song-track2": {
+      "seconds": 5.98,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/pit-watch": {
+      "seconds": 5.28,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/edgetv-watch": {
+      "seconds": 5.28,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/pit-weekly": {
+      "seconds": 5.14,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/edgetv-weekly": {
+      "seconds": 5.14,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/pit-protocol": {
+      "seconds": 5.18,
+      "whisper_match": 0.965
+    },
+    "shakaleikaumaka.com/edgetv-protocol": {
+      "seconds": 5.18,
+      "whisper_match": 0.965
+    },
+    "shakaleikaumaka.com/stage-playbook": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/stage-agent": {
+      "seconds": 5.16,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/stage-launch": {
+      "seconds": 5.47,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/pen-philosophy": {
+      "seconds": 4.37,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/pen-walkthrough": {
+      "seconds": 4.56,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/pen-script": {
+      "seconds": 5.09,
+      "whisper_match": 0.98
+    },
+    "shakaleikaumaka.com/devcon-watch": {
+      "seconds": 4.44,
+      "whisper_match": 0.945
+    },
+    "shakaleikaumaka.com/devcon-history": {
+      "seconds": 5.5,
+      "whisper_match": 0.98
+    },
+    "shakaleikaumaka.com/devcon-book": {
+      "seconds": 5.38,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/dash-story": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/dash-music": {
+      "seconds": 5.66,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/dash-road": {
+      "seconds": 4.37,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/oso-invitation": {
+      "seconds": 5.18,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/oso-values": {
+      "seconds": 5.5,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/oso-mumbai": {
+      "seconds": 5.09,
+      "whisper_match": 0.98
+    },
+    "shakaleikaumaka.com/math-atom": {
+      "seconds": 5.57,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/math-unknowns": {
+      "seconds": 5.33,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/math-coda": {
+      "seconds": 4.7,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/giveth-prayer": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/giveth-seeds": {
+      "seconds": 4.94,
+      "whisper_match": 0.98
+    },
+    "shakaleikaumaka.com/giveth-how": {
+      "seconds": 5.09,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/producer-devcon8": {
+      "seconds": 5.5,
+      "whisper_match": 0.971
+    },
+    "shakaleikaumaka.com/producer-dao": {
+      "seconds": 4.61,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/producer-ohana": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/believers-receipts": {
+      "seconds": 6.29,
+      "whisper_match": 0.958
+    },
+    "shakaleikaumaka.com/believers-ledger": {
+      "seconds": 4.3,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/pool-wallet": {
+      "seconds": 4.7,
+      "whisper_match": 1.0
+    },
+    "shakaleikaumaka.com/safety-plain": {
+      "seconds": 6.26,
+      "whisper_match": 1.0
+    },
+    "zuchiangmai.app/legal-licenses": {
+      "seconds": 6.22,
+      "whisper_match": 1.0
+    },
+    "zuchiangmai.app/legal-source": {
+      "seconds": 5.74,
+      "whisper_match": 1.0
+    },
+    "zuchiangmai.app/legal-gpl": {
+      "seconds": 6.05,
+      "whisper_match": 0.98
+    }
+  },
+  "door_lines": {
+    "what": "THE CEREMONY ON EVERY DOOR — each door's own lines (frames v0.1.25 'every door', 6 Dec 2026; Shaka, 00:08 BKK: \"and full audio ceremonies and full frames with totum for all the doors\")",
+    "where": "media/ceremony/<host>/<id>.mp3 (a door's own line, or a sub-door's — see v0128; busker.mp3 is shared) — the words are the captions in frames/doors/<host>.json → ceremony.say (sub-doors: paths[…].ceremony.say), listed for the twin in media/ceremony/TODO-2026-12-06.tsv and the frames lane's report/ceremony-todo-v0128.tsv + ceremony-todo-subdoors-v0128.tsv",
+    "voice": "the same open voice twin as above (Qwen3-TTS-12Hz-0.6B-Base, Apache-2.0 weights, MIT C engine gabriele-mastrapasqua/qwen3-tts, CPU; zero-shot clone from the consented 6-second golden reference — or, for 9 lines whose first word it swallowed, the consented 30-second reference of the same recording) — never a closed voice service",
+    "said_as_written": "the voice says the caption's words; pronunciation help only (the ʻokina is not voiced, names written in capitals are said as names, P.I.T. as letters, numbers and x402 said aloud)",
+    "same_words_same_take": "a line that is the same on several doors is one take, copied to each door's path",
+    "honest_line": "not repeated in each door line: it is spoken in the shared welcome (welcome.mp3) every door's ceremony starts with, and every clip here is synthetic — made by the ʻohana in Shaka's voice, a machine voice, with his blessing",
+    "format": "mp3 mono 24 kHz 64 kbit/s, loudness −16 LUFS (150 ms lead-in, silence trimmed)",
+    "verified": "each take transcribed with faster-whisper small.en (medium.en as a second opinion when unsure) and matched word by word against its caption, its first and last word heard whole; a take that failed was re-voiced (another seed, a leading pause, or the 30-second reference) and never shipped: 186 lines → 309 door clips, match min 0.894, mean 0.99, 1480.1 s in all (6 Dec 2026)",
+    "license": "CC-BY-SA-4.0",
+    "v0128": {
+      "what": "frames v0.1.28 (7 Dec 2026): every sub-door's own lines (the FULL UNIQUE FRAME LAW, Shaka 6 Dec 2026 16:02Z: \"even sub doors have their own full frame\") + the 16 agent doors' ohana-bot line + 15 door lines added after the 6 Dec voicing",
+      "where": "media/ceremony/<host>/<id>.mp3 — a sub-door's words are frames/doors/<host>.json → paths[\"/<path>/\"].ceremony.say[<id>], merged under the door's host (core.js ceremonyOf: '<host>/<id>'), so a sub-door piece's clip sits beside the door's own lines",
+      "voice": "the same open voice twin (Qwen3-TTS-12Hz-0.6B-Base, Apache-2.0 weights, MIT C engine, CPU; the consented 6-second golden reference — or, for 13 line(s) whose first word it swallowed, the consented 30-second reference of the same recording) — never a closed voice service",
+      "said_as_written": "pronunciation help only: OHAN(ai) is said \"Ohana A I\" (both halves of the name heard), P.D.F., N.F.T., A/V, G.N.U. and G.P.L. as letters, numbers and years said aloud (Key-12, Node 001, A4, 2008, 2027), the ʻokina not voiced; the captions keep the exact words",
+      "verified": "each take transcribed with faster-whisper small.en (medium.en as a second opinion when unsure), matched word by word against its caption, its first and last word heard whole; a take that failed was re-voiced and never shipped: 142 lines → 187 clips (31 door + 156 sub-door), match min 0.886, mean 0.991, 1040.3 s in all (7 Dec 2026)",
+      "second_ear": "then BOTH small.en and medium.en listened to every placed take (142 lines): 7 flagged by one ear; 5 re-voiced until both heard every edge (opensourceorchestra.org/learn-lesson-1, shakaleikaumaka.com/radio-popout, shakaleikaumaka.com/grants-cv, shakaleikaumaka.com/math-coda, zuchiangmai.app/legal-licenses); kept as voiced, the doubt is the ear's spelling or language model, not the voice: shakaleikaumaka.com/pen-walkthrough, myagentohana.com/globy"
+    }
+  }
+}

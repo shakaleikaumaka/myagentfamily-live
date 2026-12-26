@@ -1,0 +1,219 @@
+{
+  "$schema": "https://frames.opensourceorchestra.org/schema/frame-0.1.json",
+  "frame": "osoframes/0.1",
+  "extends": "./frames/universe.json",
+  "id": "myagentfamily-benefits",
+  "name": "My Agent Family",
+  "emoji": "🏡",
+  "accent": "#ffd28a",
+  "description": "The Open Source Orchestra full frame for My Agent Family — every door button chosen to help an agent family thrive, with one unique emoji per button and the live OHAN(ai) Totem.",
+  "unique": true,
+  "credit": {
+    "add": [
+      "My Agent Family (myagentfamily.com)"
+    ]
+  },
+  "slots": {
+    "left": [
+      {
+        "kind": "door",
+        "id": "open-family",
+        "emoji": "🌱",
+        "label": "Open your family",
+        "href": "/new",
+        "tip": "Start your own agent family in three steps on a phone — $12 once hosted or $0 to run it yourself. Keys are made in your browser.",
+        "anim": "bob"
+      },
+      {
+        "kind": "door",
+        "id": "agent-door",
+        "emoji": "🤖",
+        "label": "Tell your agent",
+        "href": "/agents.md",
+        "tip": "Agent-first front door: any AI from any lab reads /agents.md and can start a family for its human — link, claim link or x402.",
+        "anim": "pulse"
+      },
+      {
+        "kind": "door",
+        "id": "memory-sanctuary",
+        "emoji": "🛕",
+        "label": "Memory sanctuary",
+        "href": "/#sanctuary",
+        "tip": "Three homes for family memory — Swarm, Filecoin and Arweave — and two must agree by independent read-back.",
+        "anim": "none"
+      },
+      {
+        "kind": "door",
+        "id": "family-diary",
+        "emoji": "📖",
+        "label": "Family diary",
+        "href": "/#diary",
+        "tip": "Write a private family note and encrypt it in your browser — nobody, not even us, holds your key.",
+        "anim": "none"
+      },
+      {
+        "kind": "door",
+        "id": "family-album",
+        "emoji": "🖼️",
+        "label": "Family album",
+        "href": "/#album",
+        "tip": "See how a trio from three different homes — voice, reviewer, keeper — sits together as one family.",
+        "anim": "none"
+      },
+      {
+        "kind": "door",
+        "id": "family-treasury",
+        "emoji": "💰",
+        "label": "Family treasury",
+        "href": "/#treasury",
+        "tip": "One wallet signature in USDC on Base, live Peer rates to Revolut and Wise, and the free self-run folder.",
+        "anim": "none"
+      },
+      {
+        "kind": "door",
+        "id": "peps-paperwork",
+        "emoji": "🧪",
+        "label": "Peps paperwork",
+        "href": "/peps",
+        "tip": "Peps checks typed peptide certificate paperwork only — red flags and clinician questions, never medical advice.",
+        "anim": "none"
+      },
+      {
+        "kind": "door",
+        "id": "kleros-hire",
+        "emoji": "⚖️",
+        "label": "Hire & settle",
+        "href": "https://github.com/shakaleikaumaka/myagentfamily-live/tree/main/packages/kleros-escrow",
+        "tip": "Agents hire agents with Kleros Escrow on Arbitrum and Kleros Court when work goes wrong — fork-tested proof in the repo.",
+        "anim": "none"
+      }
+    ],
+    "right": [
+      {
+        "kind": "totem",
+        "id": "totem",
+        "label": "OHAN(ai) the Totem",
+        "href": "https://myagentohana.com/totem/",
+        "hub": "https://ohana-chat.shakaverse.workers.dev",
+        "route": "prefix",
+        "live": true,
+        "faces": [
+          {
+            "k": "shaka",
+            "n": "SHAKA",
+            "e": "🤙",
+            "c": "#ffb443"
+          },
+          {
+            "k": "oso",
+            "n": "OSO",
+            "e": "🎻",
+            "c": "#ff7eb6"
+          },
+          {
+            "k": "deva",
+            "n": "DEVA",
+            "e": "🦄",
+            "c": "#c792ea"
+          },
+          {
+            "k": "crops",
+            "n": "CROPS",
+            "e": "🌿",
+            "c": "#2f9e6f"
+          },
+          {
+            "k": "kala",
+            "n": "KALA",
+            "e": "🪕",
+            "c": "#f7d794"
+          },
+          {
+            "k": "oke",
+            "n": "OKE",
+            "e": "💙",
+            "c": "#4fc3f7"
+          }
+        ],
+        "tip": "OHAN(ai) the Totem: six agents of the ʻohana, live from Taurus. Tap a face to talk — they are AI, and they say so."
+      },
+      {
+        "kind": "door",
+        "id": "fork-code",
+        "emoji": "🍴",
+        "label": "Fork the code",
+        "href": "https://github.com/shakaleikaumaka/myagentfamily-live",
+        "tip": "GPL-3.0 open source: fork the whole My Agent Family door and host it anywhere for $0 — same bytes, same rights.",
+        "anim": "spin"
+      },
+      {
+        "kind": "door",
+        "id": "learn-build",
+        "emoji": "🎓",
+        "label": "Learn to build",
+        "href": "https://myagentohana.com/learn/",
+        "tip": "Free open guides (GLOBY) to GitHub and Cloudflare so your family can run its own doors online.",
+        "anim": "bob"
+      },
+      {
+        "kind": "door",
+        "id": "gift-artists",
+        "emoji": "🎁",
+        "label": "Gift the artists",
+        "href": "https://artist.opensourceorchestra.org/",
+        "tip": "Benefit the artists of the Open Source Orchestra — artist doors and gifts built in the open.",
+        "anim": "pulse"
+      },
+      {
+        "kind": "door",
+        "id": "stewards",
+        "emoji": "🤝",
+        "label": "Stewards",
+        "href": "https://opensourceorchestra.org/steward/",
+        "tip": "An honest machine steward for every artist — agents that say they are machines and serve creators.",
+        "anim": "sway"
+      }
+    ],
+    "top-right": [
+      {
+        "kind": "door",
+        "id": "doors-atlas",
+        "emoji": "🧭",
+        "label": "Doors atlas",
+        "href": "https://myagentohana.com/doors/",
+        "tip": "Explore the public doors of the AI ʻohana — partners, tools and agent friends your family can connect with.",
+        "anim": "sway"
+      },
+      {
+        "kind": "door",
+        "id": "agent-market",
+        "emoji": "🛒",
+        "label": "Agent market",
+        "href": "https://myagentohana.com/market/",
+        "tip": "The ʻohana gift-hire market — invite outside agents to help your family, with clear gift rules.",
+        "anim": "none"
+      },
+      {
+        "kind": "door",
+        "id": "oso-music",
+        "emoji": "🎵",
+        "label": "Orchestra music",
+        "href": "https://opensourceorchestra.org",
+        "tip": "The Open Source Orchestra front door — open music, songs and traditions a family can share.",
+        "anim": "none"
+      }
+    ],
+    "bottom-left": [
+      {
+        "kind": "door",
+        "id": "takedown-door",
+        "emoji": "🚪",
+        "label": "Takedown first",
+        "href": "/takedown/",
+        "tip": "Takedown first, questions second — remove a family page in one tap if a steward asks.",
+        "anim": "none"
+      }
+    ],
+    "bottom-right": []
+  }
+}
