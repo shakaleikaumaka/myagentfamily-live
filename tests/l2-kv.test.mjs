@@ -11,6 +11,7 @@ import {
   deleteHold,
   createClaim,
   getClaim,
+  attachReceiptByTokenHash,
   consumeClaimAndBind,
   putNonceOnce,
   deleteNonceMarker,
@@ -473,6 +474,63 @@ test('tx-owner mapping, replay prevention across slugs and verifyFamilyConsisten
   assert.equal(await env.FAMILIES.get('tx-owner:' + tx.toLowerCase()), 'fam-a');
   const consB = await verifyFamilyConsistency(env, 'fam-b');
   assert.equal(consB.ok, false);
+});
+
+test('attachReceiptByTokenHash updates receipt + plan_kind only, keeps fields and remaining TTL, null on missing/expired', async () => {
+  const kv = makeFakeKV();
+  const env = makeEnv(kv);
+  const realNow = Date.now;
+  try {
+    const t0 = realNow();
+    Date.now = () => t0;
+    const c = await createClaim(env, {
+      slug: 'suby-fam',
+      draft: sampleDraft({ slug: 'suby-fam', values: 'private words' }),
+      madeBy: { agent: 'L12-agent' },
+      planKind: 'free-hosted',
+      has_values: true,
+      ttlSeconds: 3600
+    });
+    assert.equal(c.ok, true);
+
+    // Advance clock by 500 s -> remaining ~3100 s (clamped >= 60)
+    Date.now = () => t0 + 500_000;
+    const receipt = {
+      rail: 'suby',
+      ref: 'suby_ref_1234567890abcdef',
+      units: '12000000',
+      receipt_url: 'https://pay.suby.fi/receipt/abc123',
+      settled: new Date().toISOString()
+    };
+    const updated = await attachReceiptByTokenHash(env, c.tokenHash, receipt);
+    assert.ok(updated, 'returns updated claim');
+    assert.equal(updated.plan_kind, 'paid');
+    assert.deepEqual(updated.receipt, receipt);
+    assert.equal(updated.has_values, true);
+    assert.deepEqual(updated.made_by, { agent: 'L12-agent' });
+    assert.equal(updated.exp, c.exp, 'claim exp timestamp unchanged');
+    assert.equal(updated.draft.values, undefined, 'values still never in stored claim');
+
+    const lastPut = kv.puts.filter((p) => p.key === 'claim:' + c.tokenHash).pop();
+    assert.ok(lastPut.ttl >= 60, 'TTL >= 60');
+    assert.ok(Math.abs(lastPut.ttl - 3100) <= 2, 'TTL equals remaining lifetime (~3100 s), got ' + lastPut.ttl);
+
+    const readBack = await getClaim(env, c.token);
+    assert.equal(readBack.plan_kind, 'paid');
+    assert.deepEqual(readBack.receipt, receipt);
+
+    // Missing tokenHash -> null
+    assert.equal(await attachReceiptByTokenHash(env, '0'.repeat(64), receipt), null);
+    // Invalid receipt (null / array) -> null
+    assert.equal(await attachReceiptByTokenHash(env, c.tokenHash, null), null);
+    assert.equal(await attachReceiptByTokenHash(env, c.tokenHash, [1]), null);
+
+    // Expired claim -> null and not updated
+    Date.now = () => t0 + 3601 * 1000;
+    assert.equal(await attachReceiptByTokenHash(env, c.tokenHash, { ...receipt, ref: 'later' }), null);
+  } finally {
+    Date.now = realNow;
+  }
 });
 
 test('rateLimit fixed-window counts per bucket+hash and never puts raw IP in keys', async () => {

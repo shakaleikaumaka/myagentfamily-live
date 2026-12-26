@@ -267,6 +267,29 @@ export async function getClaim(env, token) {
   return rec;
 }
 
+// Called ONLY by trusted server-side code (L12 Suby verified HMAC webhook) — never directly from client JSON.
+export async function attachReceiptByTokenHash(env, tokenHash, receipt) {
+  const th = typeof tokenHash === 'string' ? tokenHash.trim().toLowerCase() : '';
+  if (!th || !receipt || typeof receipt !== 'object' || Array.isArray(receipt)) return null;
+  const key = 'claim:' + th;
+  const claim = await readJson(env, key);
+  if (!claim || !(Number(claim.exp) > Date.now())) {
+    if (claim) {
+      try { await env.FAMILIES.delete(key); } catch { /* best effort */ }
+    }
+    return null;
+  }
+  const cleanReceipt = cloneJson(omitValues(receipt));
+  const updated = {
+    ...claim,
+    receipt: cleanReceipt,
+    plan_kind: 'paid'
+  };
+  const ttl = Math.max(60, Math.ceil((claim.exp - Date.now()) / 1000));
+  await env.FAMILIES.put(key, JSON.stringify(updated), { expirationTtl: ttl });
+  return updated;
+}
+
 export async function consumeClaimAndBind(env, token, opts = {}) {
   const {
     owner_pub,
