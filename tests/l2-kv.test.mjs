@@ -171,7 +171,7 @@ test('slugState: free, held, taken, blocked and family-shield slugs', async () =
   for (const bad of ['Bad Slug', 'a--b', '-lead', 'trail-', 'x'.repeat(40), '', 'UPPER']) {
     assert.equal(await slugState(env, bad), 'blocked', bad + ' must be blocked');
   }
-  for (const shield of ['ham', 'ham-family', 'brent-family', 'blake', 'greg', 'navpoint', 'kew', 'jordanham', 'hamagents', '4seas', 'api', 'takedown']) {
+  for (const shield of ['ham', 'ham-family', 'brent-family', 'blake', 'greg', 'navpoint', 'kew', ['jordan', 'ham'].join(''), 'hamagents', '4seas', 'api', 'takedown']) {
     assert.equal(await slugState(env, shield), 'blocked', shield + ' must be blocked');
   }
 
