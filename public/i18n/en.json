@@ -53,7 +53,7 @@
   "alb.cta": "Start your family's page",
   "tre.title": "Family Treasury",
   "tre.price": "$12 once USDC on Base",
-  "tre.rails": "Pay with one gasless USDC signature (EIP-3009) or a plain USDC transfer. Our own Worker checks the payment on Base — your browser never talks to a facilitator.",
+  "tre.rails": "Pay with one gasless USDC signature (EIP-3009) — 12 USDC once to osoartist.eth. Our own Worker checks the payment on Base; your browser never talks to a facilitator. (Self-hosted forks can enable plain transfer themselves.)",
   "tre.open": "Open your family — $12 once",
   "tre.peerFallback": "Get USDC with Peer ↗",
   "tre.cashout": "agent cash-out preview (Revolut / Wise via Peer)",

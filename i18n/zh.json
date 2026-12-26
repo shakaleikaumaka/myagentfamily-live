@@ -53,7 +53,7 @@
   "alb.cta": "开启你家庭的页面",
   "tre.title": "家庭金库",
   "tre.price": "在 Base 上一次性支付 $12 USDC",
-  "tre.rails": "用一次免 Gas 的 USDC 签名（EIP-3009）支付，或用普通 USDC 转账。由我们自己的 Worker 在 Base 上核验付款——你的浏览器从不与 facilitator（结算中间方）直接通信。",
+  "tre.rails": "一次免 gas 的 USDC 签名（EIP-3009）——向 osoartist.eth 一次性支付 12 USDC。我们自己的 Worker 会在 Base 上核对付款，浏览器从不直接联系支付服务商。（自行部署的分支可以自行开启普通转账。）",
   "tre.open": "开启你的家庭 — 一次性 $12",
   "tre.peerFallback": "通过 Peer 获取 USDC ↗",
   "tre.cashout": "智能体提现预览（通过 Peer 兑换到 Revolut / Wise）",
