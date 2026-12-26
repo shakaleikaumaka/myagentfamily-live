@@ -215,5 +215,6 @@
       }
     ],
     "bottom-right": []
-  }
+  },
+  "band": "top"
 }
