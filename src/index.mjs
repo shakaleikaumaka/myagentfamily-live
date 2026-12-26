@@ -6,6 +6,7 @@ import { handlePeer } from './peer.mjs';
 import { handleSuby } from './suby.mjs';
 import { handleCoupons } from './coupons.mjs';
 import { handleCore } from './api-core.mjs';
+import { handleGallery } from './gallery.mjs';
 import { withMp4RangeSupport } from './media-range.mjs';
 
 const SECURITY_HEADERS = {
@@ -32,7 +33,7 @@ export default {
         url.hostname = 'myagentfamily.com';
         return withSecurity(Response.redirect(url.toString(), 301));
       }
-      for (const h of [handleSeal, handleSuby, handleAgentDoor, handlePeer, handleCoupons, handleCore]) {
+      for (const h of [handleGallery, handleSeal, handleSuby, handleAgentDoor, handlePeer, handleCoupons, handleCore]) {
         const res = await h(request, env, ctx, url);
         if (res) return withSecurity(res);
       }

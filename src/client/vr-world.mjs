@@ -36,6 +36,151 @@ const PLATES = [
   { slug: 'devcon8-sanctuary', title: 'Music sanctuary — lagoon night circle', section: 'journey' }
 ];
 
+// Live "Families born here" gallery — same-origin Worker JSON, DOM textContent only, local canvas textures only.
+const GALLERY_ENDPOINT = '/api/gallery/families';
+const GALLERY_MAX_FRAMES = 24;
+const GALLERY_POLL_MS = 45_000;
+const GALLERY_RESUME_MIN_MS = 30_000;
+const GALLERY_FETCH_TIMEOUT_MS = 8_000;
+
+const GALLERY_TEXT = {
+  heading: { en: 'Families born here', zh: '在这里诞生的家庭', th: 'ครอบครัวที่เกิดที่นี่' },
+  sub: {
+    en: 'Every family below chose to be born here. Appears in the 3D world gallery above too — new births appear within about a minute.',
+    zh: '以下每个家庭都选择在这里诞生，也会出现在上方的 3D 世界画廊中——新家庭约在 1 分钟内出现。',
+    th: 'ทุกครอบครัวด้านล่างเลือกที่จะเกิดที่นี่ และจะปรากฏในแกลเลอรีโลก 3 มิติด้านบนด้วย — ครอบครัวใหม่จะปรากฏภายในประมาณหนึ่งนาที'
+  },
+  loading: { en: 'Loading born families…', zh: '正在载入诞生的家庭…', th: 'กำลังโหลดครอบครัวที่เกิดที่นี่…' },
+  refresh: { en: 'Refresh gallery', zh: '刷新画廊', th: 'รีเฟรชแกลเลอรี' },
+  refreshing: { en: 'Refreshing…', zh: '正在刷新…', th: 'กำลังรีเฟรช…' },
+  bornBadge: { en: 'Born here', zh: '诞生于此', th: 'เกิดที่นี่' },
+  albumCaption: { en: 'family album', zh: '家庭相册', th: 'อัลบั้มครอบครัว' },
+  zeroText: {
+    en: 'The gallery is ready for its first family — yours could be the first.',
+    zh: '画廊已准备好迎接第一个家庭——也许就是您的家庭。',
+    th: 'แกลเลอรีพร้อมแล้วสำหรับครอบครัวแรก — อาจเป็นครอบครัวของคุณก็ได้'
+  },
+  degradedText: {
+    en: 'Gallery syncing — refresh in a moment',
+    zh: '画廊正在同步——请稍候再刷新',
+    th: 'แกลเลอรีกำลังซิงก์ — รีเฟรชอีกครั้งในอีกสักครู่'
+  },
+  offlineText: {
+    en: 'Gallery is resting for a moment — tap Refresh gallery to try again.',
+    zh: '画廊暂时休息中——请点击“刷新画廊”再试一次。',
+    th: 'แกลเลอรีพักผ่อนชั่วคราว — กดรีเฟรชแกลเลอรีเพื่อลองอีกครั้ง'
+  },
+  openFamily: { en: 'Open family page ↗', zh: '打开家庭页面 ↗', th: 'เปิดหน้าครอบครัว ↗' }
+};
+
+function galleryCountLabel(n, lang) {
+  const l = lang === 'zh' || lang === 'th' ? lang : 'en';
+  if (l === 'zh') return `${n} 个家庭在这里诞生`;
+  if (l === 'th') return `มีครอบครัวเกิดที่นี่แล้ว ${n} ครอบครัว`;
+  return n === 1 ? '1 family born here' : `${n} families born here`;
+}
+
+function agentCountLabel(n, lang) {
+  const l = lang === 'zh' || lang === 'th' ? lang : 'en';
+  if (l === 'zh') return `${n} 位智能体`;
+  if (l === 'th') return `${n} เอเจนต์`;
+  return n === 1 ? '1 agent' : `${n} agents`;
+}
+
+// House slug rule (mirrors shared.mjs SLUG_RE + kv.mjs guards) — never build an href from an unverified slug.
+function isGallerySlugSafe(s) {
+  return typeof s === 'string' && /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/.test(s) && s.length <= 32 && !s.includes('--');
+}
+
+function gallerySlugHash(text) {
+  const s = String(text || '');
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+// Outer crescent gallery slots (radius ~22.5 around origin, 15° apart, interleaved heights).
+// Verified from home camera (0, 2.7, 6.5): never occlude the 9 hero islands, cinema screen, rim or side screen,
+// and keep >= 5.8 world units centre-to-centre spacing between frames (frames are 3.24 units wide).
+const FAMILY_FRAME_SLOTS = [
+  [-2.94, 10.25, -22.31],
+  [2.94, 10.25, -22.31],
+  [-8.61, 10.5, -20.79],
+  [8.61, 10.5, -20.79],
+  [13.7, 4.5, -17.85],
+  [-13.7, 7.25, -17.85],
+  [-17.85, 7.25, -13.7],
+  [17.85, 7.25, -13.7],
+  [-20.79, 7.0, -8.61],
+  [20.79, 7.0, -8.61],
+  [22.31, 11.5, -2.94],
+  [-22.31, 11.75, -2.94],
+  [22.31, 10.0, 2.94],
+  [-22.31, 10.25, 2.94],
+  [-20.79, 6.0, 8.61],
+  [20.79, 6.5, 8.61],
+  [-17.85, 4.5, 13.7],
+  [17.85, 4.5, 13.7],
+  [-13.7, 12.25, 17.85],
+  [13.7, 13.25, 17.85],
+  [8.61, 4.5, 20.79],
+  [-8.61, 11.5, 20.79],
+  [-2.94, 8.5, 22.31],
+  [2.94, 8.5, 22.31]
+];
+
+const FAMILY_COVER_PALETTES = [
+  ['#0d4a56', '#1f7a74'],
+  ['#3d227e', '#7a4b94'],
+  ['#7a2e4d', '#c8462b'],
+  ['#144d46', '#8f641e'],
+  ['#1c2b5e', '#4b5ea8'],
+  ['#4a2c20', '#9c5626']
+];
+
+// Wraps family name onto <= maxLines lines of ~maxChars chars, ellipsis when longer.
+function wrapCoverTitle(text, maxChars = 18, maxLines = 2) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim() || 'Family';
+  const words = s.split(' ');
+  const lines = [];
+  let line = '';
+  let overflow = false;
+  for (const rawWord of words) {
+    let w = rawWord;
+    while (Array.from(w).length > maxChars) {
+      if (line) {
+        if (lines.length < maxLines) lines.push(line);
+        else overflow = true;
+        line = '';
+      }
+      if (lines.length < maxLines) lines.push(Array.from(w).slice(0, maxChars).join(''));
+      else overflow = true;
+      w = Array.from(w).slice(maxChars).join('');
+      if (overflow) break;
+    }
+    if (overflow) break;
+    const candidate = line ? line + ' ' + w : w;
+    if (Array.from(candidate).length <= maxChars) {
+      line = candidate;
+    } else {
+      if (line && lines.length < maxLines) lines.push(line);
+      line = w;
+      if (lines.length >= maxLines) { overflow = true; break; }
+    }
+  }
+  if (!overflow && line) {
+    if (lines.length < maxLines) lines.push(line);
+    else overflow = true;
+  }
+  if (overflow && lines.length) {
+    lines[lines.length - 1] = Array.from(lines[lines.length - 1]).slice(0, maxChars - 1).join('') + '…';
+  }
+  return lines.length ? lines : ['Family'];
+}
+
 function currentUiLang() {
   const l = String((typeof document !== 'undefined' && document.documentElement.lang) || 'en').toLowerCase();
   if (l.startsWith('zh')) return 'zh';
@@ -113,6 +258,31 @@ function initVrFairytale() {
   const jumpBtn = document.getElementById('vr-explore-jump');
   const plateCaption = document.getElementById('vr-plate-caption');
   const plateTitle = document.getElementById('vr-plate-title');
+  const plateCredit = plateCaption ? plateCaption.querySelector('.vr-plate-credit') : null;
+  const plateCreditDefault = plateCredit ? plateCredit.textContent : '';
+
+  // Persistent in-flow "Open family page ↗" link inside #vr-plate-caption — visible ONLY while a family frame is selected.
+  // (.vr-btn sets display:inline-flex, so also toggle style.display to respect hidden.)
+  const familyVisitLink = document.createElement('a');
+  familyVisitLink.className = 'vr-btn';
+  familyVisitLink.id = 'vr-family-visit';
+  familyVisitLink.target = '_blank';
+  familyVisitLink.rel = 'noopener';
+  familyVisitLink.hidden = true;
+  familyVisitLink.style.display = 'none';
+  if (plateCaption) {
+    if (jumpBtn && jumpBtn.parentNode === plateCaption) plateCaption.insertBefore(familyVisitLink, jumpBtn);
+    else plateCaption.appendChild(familyVisitLink);
+  }
+
+  function hideFamilyVisitLink() {
+    if (!familyVisitLink) return;
+    familyVisitLink.hidden = true;
+    familyVisitLink.style.display = 'none';
+    familyVisitLink.removeAttribute('href');
+  }
+
+  hideFamilyVisitLink();
 
   const state = {
     journeyCut: DEFAULT_CUT,
@@ -122,7 +292,8 @@ function initVrFairytale() {
     journeyUserPlayIntent: false,
     worldPaused: reducedMotion,
     userWorldPlayIntent: false,
-    tiltEnabled: false
+    tiltEnabled: false,
+    familyGalleryCount: 0
   };
 
   // 3D shared debug state (populated by WebGL init if available)
@@ -132,6 +303,7 @@ function initVrFairytale() {
   let yaw = 0, pitch = 0, targetYaw = 0, targetPitch = 0, targetFov = 55;
   let lanternX = 0, lanternY = 3, fov = 55;
   let getCinemaFrames = () => 0;
+  let getFamilyGalleryFrames = () => 0;
   let needsRender = true;
   let jumpSectionId = 'journey';
 
@@ -366,6 +538,8 @@ function initVrFairytale() {
     cinemaSrc: cinemaVideo ? (cinemaVideo.currentSrc || cinemaVideo.src) : '',
     fov,
     cinemaFramesDrawn: getCinemaFrames(),
+    familyGalleryCount: state.familyGalleryCount || 0,
+    familyGalleryFrames: getFamilyGalleryFrames(),
     fallback: document.body.classList.contains('vr-fallback')
   });
 
@@ -382,10 +556,15 @@ function initVrFairytale() {
   let lanternGroup = null, lanternLight = null;
   let stars = null, motes = null, moteBase = null, moteSpeed = null, motePhase = null;
   let islandGroups = [];
+  let familyFramePool = [];
+  let galleryFamilies = [];
+  let galleryDegraded = false;
   let ripples = [];
   let pickables = [];
   let resizeRenderer = () => {};
   let tickVideoTextures = () => {};
+  let syncFamilyGalleryFrames = () => {};
+  let disposeFamilyGalleryFrames = () => {};
 
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'default' });
@@ -697,6 +876,190 @@ function initVrFairytale() {
       islandGroups.push(g);
     });
 
+    // ── Live family album gallery: pool of up to 24 floating gilt frames on an outer crescent ring ──
+    // Each slot owns ONE 512x320 canvas + ONE CanvasTexture reused in place (zero texture churn on 45 s polls).
+    const famBackGeo = new THREE.PlaneGeometry(3.24, 2.115);
+    const famArtGeo = new THREE.PlaneGeometry(3.0, 1.875);
+    const famBackMat = new THREE.MeshBasicMaterial({ color: 0xf2b04e });
+    const famHaloMat = new THREE.SpriteMaterial({
+      map: glowTex, color: 0xffd28a, transparent: true, opacity: 0.34,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    let famFramesDisposed = false;
+
+    const roundRectPath = (ctx, x, y, w, h, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
+
+    const drawFamilyCover = (slot, fam, uiLang) => {
+      const ctx = slot.ctx;
+      if (!ctx) return;
+      const W = 512, H = 320;
+      try {
+        const seed = gallerySlugHash(fam.slug + '|' + fam.cover_plate);
+        const pal = FAMILY_COVER_PALETTES[seed % FAMILY_COVER_PALETTES.length];
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, pal[0]);
+        grad.addColorStop(1, pal[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft lantern bokeh (deterministic from slug hash — never touches network)
+        for (let b = 0; b < 6; b++) {
+          const r = 26 + ((seed >> (b * 3)) & 31);
+          const bx = 40 + (((seed >> (b * 4)) >>> 0) % 430);
+          const by = 34 + (((seed >> (b * 5 + 1)) >>> 0) % 250);
+          ctx.beginPath();
+          ctx.arc(bx, by, r, 0, Math.PI * 2);
+          ctx.fillStyle = b % 2 ? 'rgba(255, 217, 138, 0.10)' : 'rgba(127, 216, 196, 0.10)';
+          ctx.fill();
+        }
+
+        // Gilt inner border
+        ctx.strokeStyle = 'rgba(255, 225, 168, 0.74)';
+        ctx.lineWidth = 3;
+        roundRectPath(ctx, 13, 13, W - 26, H - 26, 22);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+        ctx.shadowBlur = 10;
+
+        // Agent emojis in a row (fillText never parses HTML)
+        const emojis = fam.agents.map((a) => a.emoji || '✨').slice(0, 5);
+        const row = emojis.length ? emojis : ['🏡'];
+        ctx.font = '56px "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif';
+        const step = row.length > 1 ? Math.min(82, 390 / row.length) : 0;
+        const startX = W / 2 - ((row.length - 1) * step) / 2;
+        for (let j = 0; j < row.length; j++) {
+          ctx.fillText(row[j], startX + j * step, 108);
+        }
+
+        // Family name wrapped cleanly + auto-fit width inside the frame margins
+        const lines = wrapCoverTitle(fam.name, 18, 2);
+        const ys = lines.length > 1 ? [200, 236] : [216];
+        ctx.fillStyle = '#FFF6E4';
+        for (let li = 0; li < lines.length; li++) {
+          let fs = lines.length > 1 ? 28 : 32;
+          do {
+            ctx.font = `700 ${fs}px system-ui, "PingFang SC", "Noto Sans Thai", sans-serif`;
+            if (ctx.measureText(lines[li]).width <= 452) break;
+            fs -= 2;
+          } while (fs >= 16);
+          ctx.fillText(lines[li], W / 2, ys[li] || 236);
+        }
+
+        // Honest small caption in current UI language
+        ctx.shadowBlur = 0;
+        ctx.font = '600 20px system-ui, "PingFang SC", "Noto Sans Thai", sans-serif';
+        ctx.fillStyle = 'rgba(255, 225, 168, 0.94)';
+        ctx.fillText(GALLERY_TEXT.albumCaption[uiLang] || GALLERY_TEXT.albumCaption.en, W / 2, 286);
+
+        slot.tex.needsUpdate = true;
+      } catch { /* canvas draw best-effort — keep existing texture */ }
+    };
+
+    const createFamilyFrameSlot = (index) => {
+      const pos = FAMILY_FRAME_SLOTS[index % FAMILY_FRAME_SLOTS.length];
+      const g = new THREE.Group();
+      g.position.set(pos[0], pos[1], pos[2]);
+      g.lookAt(0, pos[1], 6.5);
+      g.visible = false;
+
+      const halo = new THREE.Sprite(famHaloMat);
+      halo.scale.set(5.4, 4.2, 1);
+      halo.position.set(0, 0, -0.14);
+      g.add(halo);
+
+      const frameBack = new THREE.Mesh(famBackGeo, famBackMat);
+      frameBack.position.set(0, 0, -0.04);
+      g.add(frameBack);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 320;
+      const ctx = canvas.getContext('2d');
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.generateMipmaps = false;
+      tex.minFilter = THREE.LinearFilter;
+      const artMat = new THREE.MeshBasicMaterial({ map: tex, color: 0xffffff });
+      const art = new THREE.Mesh(famArtGeo, artMat);
+      g.add(art);
+
+      frameBack.userData = { kind: 'family', familySlug: '' };
+      art.userData = { kind: 'family', familySlug: '' };
+
+      scene.add(g);
+      pickables.push(art, frameBack);
+
+      const slot = { g, art, frameBack, canvas, ctx, tex, artMat, fingerprint: '', baseY: pos[1], phase: index * 0.7 };
+      familyFramePool.push(slot);
+      return slot;
+    };
+
+    syncFamilyGalleryFrames = () => {
+      if (famFramesDisposed || !scene) return;
+      const list = galleryFamilies.slice(0, GALLERY_MAX_FRAMES);
+      const uiLang = currentUiLang();
+      while (familyFramePool.length < list.length && familyFramePool.length < GALLERY_MAX_FRAMES) {
+        createFamilyFrameSlot(familyFramePool.length);
+      }
+      for (let i = 0; i < familyFramePool.length; i++) {
+        const slot = familyFramePool[i];
+        if (!slot || !slot.g) continue;
+        if (i >= list.length) {
+          slot.g.visible = false;
+          continue;
+        }
+        const fam = list[i];
+        const pos = FAMILY_FRAME_SLOTS[i % FAMILY_FRAME_SLOTS.length];
+        slot.baseY = pos[1];
+        slot.g.position.set(pos[0], pos[1], pos[2]);
+        slot.g.lookAt(0, pos[1], 6.5);
+        slot.frameBack.userData = { kind: 'family', familySlug: fam.slug };
+        slot.art.userData = { kind: 'family', familySlug: fam.slug };
+        const fp = [uiLang, fam.slug, fam.cover_plate, fam.name, fam.agents.map((a) => a.emoji + ':' + a.name).join(',')].join('|');
+        if (slot.fingerprint !== fp) {
+          drawFamilyCover(slot, fam, uiLang);
+          slot.fingerprint = fp;
+        }
+        slot.g.visible = true;
+      }
+      markNeedsRender();
+    };
+
+    getFamilyGalleryFrames = () => familyFramePool.reduce((n, s) => n + (s && s.g && s.g.visible ? 1 : 0), 0);
+
+    disposeFamilyGalleryFrames = () => {
+      if (famFramesDisposed) return;
+      famFramesDisposed = true;
+      for (const slot of familyFramePool) {
+        if (!slot) continue;
+        if (slot.g) {
+          slot.g.visible = false;
+          if (slot.g.parent) slot.g.parent.remove(slot.g);
+        }
+        if (slot.tex) slot.tex.dispose();
+        if (slot.artMat) slot.artMat.dispose();
+      }
+      familyFramePool = [];
+      for (let i = pickables.length - 1; i >= 0; i--) {
+        if (pickables[i] && pickables[i].userData && pickables[i].userData.kind === 'family') pickables.splice(i, 1);
+      }
+      famBackGeo.dispose();
+      famArtGeo.dispose();
+      famBackMat.dispose();
+      famHaloMat.dispose();
+      getFamilyGalleryFrames = () => 0;
+    };
+
     // Bright movable player lantern — shines around the fairy-tale world with cursor / touch
     lanternGroup = new THREE.Group();
     const orb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 16), new THREE.MeshBasicMaterial({ color: 0xfff0c2 }));
@@ -818,6 +1181,11 @@ function initVrFairytale() {
       for (const g of islandGroups) {
         g.position.y = g.userData.baseY + Math.sin(ambientT * 0.55 + g.userData.phase) * 0.34;
       }
+      if (!reducedMotion) {
+        for (const s of familyFramePool) {
+          if (s && s.g && s.g.visible) s.g.position.y = s.baseY + Math.sin(ambientT * 0.5 + s.phase) * 0.16;
+        }
+      }
       for (const ring of ripples) {
         const cycle = ((ambientT * 0.24 + ring.userData.phase) % 3) / 3;
         const s = 2 + cycle * 7;
@@ -904,6 +1272,36 @@ function initVrFairytale() {
   let dragStartTime = 0;
   const raycaster = THREE ? new THREE.Raycaster() : null;
 
+  function isObjectShownInScene(obj) {
+    let o = obj;
+    while (o) {
+      if (o.visible === false) return false;
+      o = o.parent;
+    }
+    return true;
+  }
+
+  function showFamilyCaption(fam) {
+    if (!fam || !plateCaption || !plateTitle) return false;
+    const lang = currentUiLang();
+    plateTitle.textContent = fam.name;
+    const emojis = fam.agents.map((a) => a.emoji).join(' ');
+    const names = fam.agents.map((a) => a.name).filter(Boolean).join(' · ');
+    const memberBits = [emojis, names].filter(Boolean).join('  ');
+    const countText = agentCountLabel(fam.agents.length, lang);
+    if (plateCredit) plateCredit.textContent = (memberBits ? memberBits + ' — ' : '') + countText;
+    if (familyVisitLink && isGallerySlugSafe(fam.slug)) {
+      familyVisitLink.href = '/f/' + fam.slug + '/';
+      familyVisitLink.textContent = GALLERY_TEXT.openFamily[lang] || GALLERY_TEXT.openFamily.en;
+      familyVisitLink.hidden = false;
+      familyVisitLink.style.display = 'inline-flex';
+    }
+    jumpSectionId = 'album';
+    plateCaption.hidden = false;
+    markNeedsRender();
+    return true;
+  }
+
   function pickAt(clientX, clientY) {
     if (!raycaster || !camera) return;
     const rect = canvas.getBoundingClientRect();
@@ -913,19 +1311,29 @@ function initVrFairytale() {
       -((clientY - rect.top) / rect.height) * 2 + 1
     );
     raycaster.setFromCamera(ndc, camera);
-    const hits = raycaster.intersectObjects(pickables, false);
-    if (!hits.length || !plateCaption || !plateTitle) return;
-    const ud = hits[0].object.userData || {};
+    const allHits = raycaster.intersectObjects(pickables, false);
+    const hit = (allHits || []).find((h) => h && h.object && isObjectShownInScene(h.object));
+    if (!hit || !plateCaption || !plateTitle) return;
+    const ud = hit.object.userData || {};
     if (ud.kind === 'plate' && PLATES[ud.plateIndex]) {
       const p = PLATES[ud.plateIndex];
+      hideFamilyVisitLink();
+      if (plateCredit) plateCredit.textContent = plateCreditDefault;
       plateTitle.textContent = p.title;
       jumpSectionId = p.section;
       plateCaption.hidden = false;
+    } else if (ud.kind === 'family') {
+      const fam = galleryFamilies.find((f) => f.slug === ud.familySlug);
+      if (fam) showFamilyCaption(fam);
     } else if (ud.kind === 'screen') {
+      hideFamilyVisitLink();
+      if (plateCredit) plateCredit.textContent = plateCreditDefault;
       plateTitle.textContent = 'The Magical Road to Devcon 8 — 1:11 journey film';
       jumpSectionId = 'journey';
       plateCaption.hidden = false;
     } else if (ud.kind === 'sideScreen') {
+      hideFamilyVisitLink();
+      if (plateCredit) plateCredit.textContent = plateCreditDefault;
       plateTitle.textContent = 'Music sanctuary mandala loop — silent hall companion';
       jumpSectionId = 'sanctuary';
       plateCaption.hidden = false;
@@ -1001,6 +1409,7 @@ function initVrFairytale() {
     targetFov = 60;
     activePointers.clear();
     if (plateCaption) plateCaption.hidden = true;
+    hideFamilyVisitLink();
     updateLanternTarget();
     resizeRenderer();
     startLoop();
@@ -1014,6 +1423,7 @@ function initVrFairytale() {
     canvas.classList.remove('in-explore');
     document.body.insertBefore(canvas, document.body.firstChild);
     if (overlay) overlay.hidden = true;
+    hideFamilyVisitLink();
     document.body.classList.remove('vr-modal-open');
     state.journeyInModalPaused = false;
     syncJourneyPlayback();
@@ -1048,13 +1458,283 @@ function initVrFairytale() {
       e.preventDefault();
       closeExplore(false);
     } else if (e.key === 'Tab' && overlay) {
-      const focusables = [closeBtn, !plateCaption || plateCaption.hidden ? null : jumpBtn].filter(Boolean);
+      const visitLink = familyVisitLink && !familyVisitLink.hidden ? familyVisitLink : null;
+      const focusables = [closeBtn, !plateCaption || plateCaption.hidden ? null : jumpBtn, !plateCaption || plateCaption.hidden ? null : visitLink].filter(Boolean);
       if (!focusables.length) return;
       const idx = focusables.indexOf(document.activeElement);
       if (e.shiftKey && (idx <= 0)) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
       else if (!e.shiftKey && (idx === -1 || idx === focusables.length - 1)) { e.preventDefault(); focusables[0].focus(); }
     }
   });
+
+  // ── Live "Families born here" DOM gallery + polling lifecycle (home `#album`) ──
+  // Security: every card is built with document.createElement + textContent only (zero HTML parsing of server data).
+  const bornGalleryTitle = document.getElementById('born-family-gallery-title');
+  const bornGallerySub = document.getElementById('born-family-gallery-sub');
+  const bornGrid = document.getElementById('born-family-grid');
+  const bornStatus = document.getElementById('born-family-status');
+  const bornRefreshBtn = document.getElementById('born-family-refresh');
+  const galleryPlateSlugs = new Set(PLATES.map((p) => p.slug));
+
+  let galleryHasLoaded = false;
+  let galleryFetchFailed = false;
+  let galleryFetchPromise = null;
+  let galleryAbortCtrl = null;
+  let galleryPollTimer = null;
+  let galleryLangObserver = null;
+  let galleryDestroyed = false;
+  let lastGalleryFetchAt = 0;
+
+  function isGalleryVisibleNow() {
+    const v = document.visibilityState || (document.hidden ? 'hidden' : 'visible');
+    return v === 'visible';
+  }
+
+  function sanitizeGalleryFamilies(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    const out = [];
+    const seen = new Set();
+    for (const item of rawList) {
+      if (!item || typeof item !== 'object' || !isGallerySlugSafe(item.slug) || seen.has(item.slug)) continue;
+      seen.add(item.slug);
+      const name = typeof item.name === 'string' && item.name.trim() ? item.name.slice(0, 80) : item.slug;
+      const agents = [];
+      if (Array.isArray(item.agents)) {
+        for (const a of item.agents) {
+          if (!a || typeof a !== 'object' || Array.isArray(a)) continue;
+          if (agents.length >= 5) break;
+          const rawEmoji = String(a.emoji || '✨').replace(/[<>\u0000-\u001f\u007f]/g, '').trim().slice(0, 8);
+          const safeEmoji = rawEmoji && /[\uD800-\uDBFF]$/.test(rawEmoji) ? rawEmoji.slice(0, -1) : rawEmoji;
+          agents.push({
+            name: typeof a.name === 'string' ? a.name.slice(0, 40) : '',
+            emoji: safeEmoji || '✨'
+          });
+        }
+      }
+      out.push({
+        slug: item.slug,
+        name,
+        agents,
+        cover_plate: galleryPlateSlugs.has(item.cover_plate) ? item.cover_plate : 'family-born'
+      });
+      if (out.length >= GALLERY_MAX_FRAMES) break;
+    }
+    return out;
+  }
+
+  function applyGalleryStaticLabels(lang = currentUiLang()) {
+    if (bornGalleryTitle) bornGalleryTitle.textContent = GALLERY_TEXT.heading[lang] || GALLERY_TEXT.heading.en;
+    if (bornGallerySub) bornGallerySub.textContent = GALLERY_TEXT.sub[lang] || GALLERY_TEXT.sub.en;
+    if (bornRefreshBtn && bornRefreshBtn.getAttribute('aria-busy') !== 'true') {
+      setButtonSpan(bornRefreshBtn, null, GALLERY_TEXT.refresh[lang] || GALLERY_TEXT.refresh.en);
+    }
+  }
+
+  function buildBornFamilyCard(fam, lang) {
+    const card = document.createElement('a');
+    card.className = 'trio-card born-family-card';
+    card.setAttribute('href', '/f/' + fam.slug + '/');
+
+    const artWrap = document.createElement('div');
+    artWrap.className = 'scene-art';
+    const img = document.createElement('img');
+    img.setAttribute('src', '/assets/mushaka-plates/' + fam.cover_plate + '.webp');
+    img.setAttribute('alt', '');
+    img.setAttribute('loading', 'lazy');
+    img.setAttribute('width', '160');
+    img.setAttribute('height', '90');
+    artWrap.appendChild(img);
+
+    const nameP = document.createElement('p');
+    nameP.className = 'born-family-name';
+    const strong = document.createElement('strong');
+    strong.textContent = fam.name;
+    nameP.appendChild(strong);
+
+    const avatars = document.createElement('div');
+    avatars.className = 'trio-avatar';
+    avatars.setAttribute('aria-hidden', 'true');
+    avatars.textContent = fam.agents.length ? fam.agents.map((a) => a.emoji).join(' ') : '🏡';
+
+    card.appendChild(artWrap);
+    card.appendChild(nameP);
+    card.appendChild(avatars);
+
+    if (fam.agents.length) {
+      const members = document.createElement('p');
+      members.className = 'muted-small';
+      members.textContent = fam.agents.map((a) => a.name).filter(Boolean).join(' · ');
+      card.appendChild(members);
+    }
+
+    const badgeLine = document.createElement('p');
+    badgeLine.className = 'muted-small';
+    const bornBadge = document.createElement('span');
+    bornBadge.className = 'home-badge';
+    bornBadge.textContent = GALLERY_TEXT.bornBadge[lang] || GALLERY_TEXT.bornBadge.en;
+    const countBadge = document.createElement('span');
+    countBadge.className = 'home-badge';
+    countBadge.textContent = agentCountLabel(fam.agents.length, lang);
+    badgeLine.appendChild(bornBadge);
+    badgeLine.appendChild(document.createTextNode(' '));
+    badgeLine.appendChild(countBadge);
+    card.appendChild(badgeLine);
+
+    return card;
+  }
+
+  function renderBornGallery() {
+    const lang = currentUiLang();
+    applyGalleryStaticLabels(lang);
+    state.familyGalleryCount = galleryFamilies.length;
+    if (!bornGrid || !bornStatus) return;
+
+    if (!galleryHasLoaded) {
+      bornStatus.textContent = GALLERY_TEXT.loading[lang] || GALLERY_TEXT.loading.en;
+    } else if (galleryDegraded) {
+      bornStatus.textContent = GALLERY_TEXT.degradedText[lang] || GALLERY_TEXT.degradedText.en;
+    } else if (galleryFetchFailed && galleryFamilies.length === 0) {
+      bornStatus.textContent = GALLERY_TEXT.offlineText[lang] || GALLERY_TEXT.offlineText.en;
+    } else if (galleryFamilies.length === 0) {
+      bornStatus.textContent = GALLERY_TEXT.zeroText[lang] || GALLERY_TEXT.zeroText.en;
+    } else {
+      bornStatus.textContent = galleryCountLabel(galleryFamilies.length, lang);
+    }
+
+    const frag = document.createDocumentFragment();
+    for (const fam of galleryFamilies) {
+      if (!isGallerySlugSafe(fam.slug)) continue;
+      frag.appendChild(buildBornFamilyCard(fam, lang));
+    }
+    bornGrid.textContent = '';
+    bornGrid.appendChild(frag);
+  }
+
+  function fetchBornGallery({ force = false } = {}) {
+    if (galleryDestroyed) return Promise.resolve();
+    if (galleryFetchPromise && !force) return galleryFetchPromise;
+    if (force && galleryAbortCtrl) {
+      try { galleryAbortCtrl.abort(); } catch { /* ignore */ }
+    }
+    const ctrl = new AbortController();
+    galleryAbortCtrl = ctrl;
+    const timer = setTimeout(() => {
+      try { ctrl.abort(); } catch { /* ignore */ }
+    }, GALLERY_FETCH_TIMEOUT_MS);
+    // cache: 'no-cache' revalidates with our Worker on page load/refresh (server 15 s isolate cache still shields KV).
+    const opts = { credentials: 'omit', signal: ctrl.signal, cache: 'no-cache', headers: { accept: 'application/json' } };
+
+    const p = fetch(GALLERY_ENDPOINT, opts)
+      .then((res) => {
+        lastGalleryFetchAt = Date.now();
+        if (!res || !res.ok) throw new Error('gallery_http');
+        return res.json();
+      })
+      .then((data) => {
+        if (!data || data.ok !== true || !Array.isArray(data.families)) throw new Error('gallery_shape');
+        if (galleryDestroyed || ctrl.signal.aborted) return;
+        galleryFamilies = sanitizeGalleryFamilies(data.families);
+        galleryDegraded = data.degraded === true;
+        galleryFetchFailed = false;
+        galleryHasLoaded = true;
+        renderBornGallery();
+        syncFamilyGalleryFrames();
+      })
+      .catch(() => {
+        if (galleryDestroyed) return;
+        galleryFetchFailed = !galleryHasLoaded || galleryFamilies.length === 0;
+        galleryHasLoaded = true;
+        renderBornGallery();
+      })
+      .finally(() => {
+        clearTimeout(timer);
+        if (galleryAbortCtrl === ctrl) galleryAbortCtrl = null;
+        if (galleryFetchPromise === p) galleryFetchPromise = null;
+      });
+    galleryFetchPromise = p;
+    return p;
+  }
+
+  function stopGalleryPolling() {
+    if (galleryPollTimer !== null) {
+      clearInterval(galleryPollTimer);
+      galleryPollTimer = null;
+    }
+  }
+
+  function startGalleryPolling() {
+    if (galleryDestroyed || galleryPollTimer !== null || !isGalleryVisibleNow()) return;
+    galleryPollTimer = setInterval(() => {
+      if (galleryDestroyed || !isGalleryVisibleNow()) {
+        stopGalleryPolling();
+        return;
+      }
+      if (mode !== 'page' && mode !== 'explore') return;
+      fetchBornGallery();
+    }, GALLERY_POLL_MS);
+  }
+
+  function onGalleryVisibilityChange() {
+    if (galleryDestroyed) return;
+    if (!isGalleryVisibleNow()) {
+      stopGalleryPolling();
+      return;
+    }
+    startGalleryPolling();
+    if (Date.now() - lastGalleryFetchAt > GALLERY_RESUME_MIN_MS) fetchBornGallery();
+  }
+
+  if (bornRefreshBtn) {
+    bornRefreshBtn.addEventListener('click', () => {
+      bornRefreshBtn.setAttribute('aria-busy', 'true');
+      setButtonSpan(bornRefreshBtn, null, GALLERY_TEXT.refreshing[currentUiLang()] || GALLERY_TEXT.refreshing.en);
+      Promise.resolve(fetchBornGallery({ force: true })).finally(() => {
+        bornRefreshBtn.removeAttribute('aria-busy');
+        applyGalleryStaticLabels();
+      });
+    });
+  }
+
+  document.addEventListener('visibilitychange', onGalleryVisibilityChange);
+
+  if (typeof MutationObserver === 'function' && document.documentElement) {
+    try {
+      galleryLangObserver = new MutationObserver(() => {
+        if (galleryDestroyed) return;
+        renderBornGallery();
+        syncFamilyGalleryFrames();
+        if (familyVisitLink && !familyVisitLink.hidden) {
+          const lang = currentUiLang();
+          familyVisitLink.textContent = GALLERY_TEXT.openFamily[lang] || GALLERY_TEXT.openFamily.en;
+        }
+      });
+      galleryLangObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    } catch { galleryLangObserver = null; }
+  }
+
+  window.addEventListener('pagehide', (ev) => {
+    stopGalleryPolling();
+    if (galleryAbortCtrl) {
+      try { galleryAbortCtrl.abort(); } catch { /* ignore */ }
+      galleryAbortCtrl = null;
+    }
+    if (ev && ev.persisted) return;
+    galleryDestroyed = true;
+    if (galleryLangObserver) {
+      try { galleryLangObserver.disconnect(); } catch { /* ignore */ }
+      galleryLangObserver = null;
+    }
+    disposeFamilyGalleryFrames();
+  });
+  window.addEventListener('pageshow', (ev) => {
+    if (galleryDestroyed || !ev || !ev.persisted) return;
+    startGalleryPolling();
+    if (Date.now() - lastGalleryFetchAt > GALLERY_RESUME_MIN_MS) fetchBornGallery();
+  });
+
+  renderBornGallery();
+  startGalleryPolling();
+  fetchBornGallery();
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
