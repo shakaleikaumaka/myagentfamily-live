@@ -144,7 +144,7 @@ function renderPreview(preview) {
 
   if (madeBy && madeBy.agent) {
     const extra = [madeBy.model, madeBy.lab].filter(Boolean).join(' · ');
-    add(card1, 'p', 'small muted', 'made by ' + madeBy.agent + ' (a machine)' + (extra ? ' · ' + extra : ''));
+    add(card1, 'p', 'small muted', 'made by ' + madeBy.agent +  (/machine/i.test(String(agentLabel || '')) ? '' : ' (a machine)') + (extra ? ' · ' + extra : ''));
   }
 
   if (planKind === 'paid') {
@@ -206,13 +206,13 @@ function renderPreview(preview) {
         origin: location.origin
       });
       status.textContent = 'Signing your claim with your new owner key…';
-      const sigObj = await kit.signClaim(session, preview.draft.slug, token);
+      const sigObj = await kit.signClaim(session, preview.draft.slug, rawToken);
       status.textContent = 'Binding your owner key to your family…';
       const res = await fetch('/api/v1/claim', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          token,
+          token: rawToken,
           owner_pub: art.owner_pub || sigObj.owner_pub,
           recovery_kid: art.recovery_kid,
           capsule_sha256: art.capsule_sha256,
