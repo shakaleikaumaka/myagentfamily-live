@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { generateKeyPairSync, sign as nodeSign, webcrypto } from 'node:crypto';
-import { formatOwnerPub, sha256Hex, packCapsuleFiles, unpackCapsuleFiles, bytesToBase64Url } from '../src/shared.mjs';
+import { formatOwnerPub, sha256Hex, packCapsuleFiles, unpackCapsuleFiles } from '../src/shared.mjs';
 
 if (!globalThis.crypto?.subtle) globalThis.crypto = webcrypto;
 
@@ -385,4 +385,91 @@ test('Worker seal: SSRF retrieval_url NEVER fetched (http, loopback, RFC1918, li
     assert.equal(r.data.verdict, 'none verified');
   });
   assert.equal(onlyCalls.length, 0, 'pieceCid without retrieval_url triggers zero HTTP fetches');
+});
+
+// ---------------------------------------------------------------------------
+// Kit consent gates + capsule pack roundtrip (Priority 2 — real kit v1.0.0 functions)
+// ---------------------------------------------------------------------------
+test('Kit consent gates: signConsent/checkConsent and signFilecoinConsent/checkFilecoinConsent accept real ownerKeys and refuse wrong agent / flipped private choice', async () => {
+  const { signConsent, checkConsent, consentCanonical, signFilecoinConsent, checkFilecoinConsent, ownerKeysFrom } = await import('ohana-sanctuary/reserve');
+  const cc = await import('ohana-sanctuary/capsule-core');
+  const { parseEd25519Pub, verifyEd25519Hex, bytesToHex } = await import('../src/shared.mjs');
+
+  const ed = cc.generateOwnerKeys();
+  const x = cc.generateX25519();
+  const ownerKeys = ownerKeysFrom({ publicKey: ed.publicKey, secretKey: ed.secretKey, recovery: { publicKey: x.publicKey, secretKey: x.secretKey } });
+  const otherKeys = ownerKeysFrom({ ...cc.generateOwnerKeys(), passphrase: 'test-only-passphrase-not-secret' });
+
+  assert.equal(typeof ownerKeys.publicKey, 'string');
+  assert.equal(ownerKeys.publicKey.length, 43); // b64u of 32-byte Ed25519 pub
+
+  const agentRef = 'triangle-house-tester';
+  const sw = signConsent({ agentRef, artistChoice: 'public', noTakedownAck: true, ownerKeys });
+  const swOk = checkConsent({ record: sw, ownerPub: ownerKeys.publicKey, agentRef, artistChoice: 'public' });
+  assert.equal(swOk.ok, true, JSON.stringify(swOk));
+  // Cross-check: kit's consent signature also verifies under Worker shared.mjs verifyEd25519Hex over formatOwnerPub(raw32)
+  const raw32 = Buffer.from(ownerKeys.publicKey, 'base64url');
+  const ownerPubEdPrefix = formatOwnerPub(raw32);
+  assert.equal(parseEd25519Pub(ownerPubEdPrefix).length, 32);
+  const sigHex = bytesToHex(Buffer.from(sw.sig, 'base64url'));
+  assert.equal(await verifyEd25519Hex(ownerPubEdPrefix, consentCanonical(sw), sigHex), true);
+
+  assert.equal(checkConsent({ record: sw, ownerPub: ownerKeys.publicKey, agentRef: 'other-agent', artistChoice: 'public' }).ok, false);
+  assert.equal(checkConsent({ record: sw, ownerPub: ownerKeys.publicKey, agentRef, artistChoice: 'private' }).ok, false);
+  assert.equal(checkConsent({ record: sw, ownerPub: otherKeys.publicKey, agentRef, artistChoice: 'public' }).reason, 'consent_not_by_owner');
+  const swNoAck = signConsent({ agentRef, artistChoice: 'public', ownerKeys });
+  assert.equal(checkConsent({ record: swNoAck, ownerPub: ownerKeys.publicKey, agentRef, artistChoice: 'public' }).reason, 'no_takedown_ack');
+
+  const fc = signFilecoinConsent({ agentRef, chain: 'calibration', ownerKeys });
+  const fcOk = checkFilecoinConsent({ record: fc, ownerPub: ownerKeys.publicKey, agentRef, choice: 'ciphertext-copy', chain: 'calibration' });
+  assert.equal(fcOk.ok, true, JSON.stringify(fcOk));
+  assert.equal(checkFilecoinConsent({ record: fc, ownerPub: ownerKeys.publicKey, agentRef: 'wrong-agent', choice: 'ciphertext-copy', chain: 'calibration' }).reason, 'consent_for_another_agent');
+  assert.equal(checkFilecoinConsent({ record: fc, ownerPub: ownerKeys.publicKey, agentRef, choice: 'private', chain: 'calibration' }).reason, 'choice_not_ciphertext_copy');
+  assert.equal(checkFilecoinConsent({ record: fc, ownerPub: ownerKeys.publicKey, agentRef, choice: 'ciphertext-copy', chain: 'mainnet' }).reason, 'consent_for_another_chain');
+  assert.equal(checkFilecoinConsent({ record: fc, ownerPub: otherKeys.publicKey, agentRef, choice: 'ciphertext-copy', chain: 'calibration' }).ok, false);
+});
+
+test('Capsule roundtrip: capsule-web createCapsule makes real ciphertext objects; OCP1 pack → unpack → restore(hydrate:full) is byte-identical and pack < 100 KiB', async () => {
+  const cw = await import('ohana-sanctuary/capsule-web');
+  const owner = await cw.generateOwnerKeys();
+  const rec = cw.newRecoveryKey();
+  const testerWords = 'Open Source Orchestra & My Agent Family — TRIANGLE PROOF #1 tester words. No personal data. Sealed in-window at ETH Chiang Mai 26 Dec 2026.';
+  const plaintext = new TextEncoder().encode(testerWords);
+  const cap = await cw.createCapsule({
+    files: new Map([['notes/tester.txt', plaintext]]),
+    owner,
+    refKey: cw.randomBytes(32),
+    requireRecovery: true,
+    agent: { slug: 'house', name: 'House Tester', born: '2026-12-26', lineage: ['house'] },
+    policy: { allow: ['**'] },
+    recipients: [{ type: 'raw', kid: rec.kid, key: rec.key }],
+  });
+  assert.equal(cap.files instanceof Map, true);
+  assert.ok(cap.files.size >= 4, 'capsule has header, sig, manifest and chunk ciphertext objects');
+
+  // Ciphertext only: plaintext tester words must not appear in any sealed file
+  for (const [, bytes] of cap.files) {
+    const hay = Buffer.from(bytes);
+    assert.equal(hay.includes(Buffer.from('TRIANGLE PROOF #1 tester words')), false, 'no plaintext words in sealed capsule files');
+  }
+
+  const entries = [...cap.files.entries()].map(([p, b]) => [p, b instanceof Uint8Array ? b : new Uint8Array(b)]);
+  const pack = packCapsuleFiles(entries);
+  assert.ok(pack.length < 100_000, 'pack ' + pack.length + ' < 100,000 bytes (Turbo free item cap 107,520)');
+  assert.equal(await sha256Hex(pack), await sha256Hex(pack));
+
+  const unpacked = unpackCapsuleFiles(pack);
+  assert.equal(unpacked.size, cap.files.size);
+  const restored = await cw.restoreCapsule({
+    files: unpacked,
+    hydrate: 'full',
+    recipient: { type: 'raw', kid: rec.kid, key: rec.key },
+    expectedOwnerPub: owner.publicKey,
+  });
+  assert.equal(restored.ok, true, JSON.stringify(restored.report?.failures || []));
+  assert.deepEqual(Buffer.from(restored.files.get('notes/tester.txt')), Buffer.from(plaintext));
+  // Wrong recovery key cannot open
+  const rec2 = cw.newRecoveryKey();
+  const bad = await cw.restoreCapsule({ files: unpacked, hydrate: 'full', recipient: { type: 'raw', kid: rec2.kid, key: rec2.key }, expectedOwnerPub: owner.publicKey });
+  assert.equal(bad.ok, false);
 });
