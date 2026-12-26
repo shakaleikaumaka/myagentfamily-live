@@ -7,10 +7,8 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 
 // Stable public asset paths — replacing the mp4 file on disk updates both the journey stage and the 3D cinema.
-const CUTS = Object.freeze({
-  kenburns: '/assets/visual/journey-1m11s-kenburns.mp4',
-  live: '/assets/visual/journey-1m11s-live-animated.mp4'
-});
+// Single journey cut only — branded hero cut (Shaka order 27 Dec 2026 05:07 BKK: no photo-still cut, no switcher).
+const JOURNEY_HERO_SRC = '/assets/visual/journey-1m11s-live-animated.mp4';
 const BRANDED_POSTER = '/assets/visual/journey-1m11s-branded-poster.jpg';
 const DEFAULT_CUT = 'live';
 
@@ -102,7 +100,6 @@ function initVrFairytale() {
   const cinemaVideo = document.getElementById('vr-cinema-video');
   const sideVideo = document.getElementById('vr-side-video');
   const journeyPauseBtn = document.getElementById('journey-pause-btn');
-  const cutButtons = [...document.querySelectorAll('#journey [data-cut]')];
   const downloadLink = journeySection ? journeySection.querySelector('a.journey-download') : null;
 
   const tiltBtn = document.getElementById('vr-tilt-btn');
@@ -140,7 +137,7 @@ function initVrFairytale() {
 
   function markNeedsRender() { needsRender = true; }
 
-  // ── Journey mid-section playback, cut switcher & gentle 3D tilt ──
+  // ── Journey mid-section playback (single branded hero cut) & gentle 3D tilt ──
   function shouldJourneyPlay() {
     return !state.journeyPausedByUser &&
       state.journeyInView &&
@@ -161,30 +158,15 @@ function initVrFairytale() {
     updateJourneyPauseLabel();
   }
 
-  function setCut(cut) {
-    const key = (cut === 'live' || cut === 'liveanimated') ? 'live' : 'kenburns';
-    const src = CUTS[key];
-    state.journeyCut = key;
-    for (const btn of cutButtons) {
-      const btnCut = btn.getAttribute('data-cut') === 'live' ? 'live' : 'kenburns';
-      const on = btnCut === key;
-      btn.classList.toggle('on', on);
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  function syncHeroCutSources() {
+    state.journeyCut = DEFAULT_CUT;
+    if (downloadLink) downloadLink.setAttribute('href', JOURNEY_HERO_SRC);
+    if (journeyVideo && journeyVideo.getAttribute('src') !== JOURNEY_HERO_SRC) {
+      try { journeyVideo.src = JOURNEY_HERO_SRC; } catch { /* ignore */ }
     }
-    if (downloadLink) downloadLink.setAttribute('href', src);
-
-    if (journeyVideo && journeyVideo.getAttribute('src') !== src) {
-      // Set src directly — native resource selection runs without a manual load() race (WebKit-safe).
-      try { journeyVideo.src = src; } catch { /* ignore */ }
+    if (cinemaVideo && cinemaVideo.getAttribute('src') !== JOURNEY_HERO_SRC) {
+      try { cinemaVideo.src = JOURNEY_HERO_SRC; } catch { /* ignore */ }
     }
-    syncJourneyPlayback();
-
-    // Keep the 3D cinema screen playing the same cut
-    if (cinemaVideo && cinemaVideo.getAttribute('src') !== src) {
-      try { cinemaVideo.src = src; } catch { /* ignore */ }
-    }
-    if (cinemaVideo && !state.worldPaused) safePlay(cinemaVideo);
-    markNeedsRender();
   }
 
   if (journeyVideo) {
@@ -207,9 +189,7 @@ function initVrFairytale() {
   }
   updateJourneyPauseLabel();
 
-  for (const btn of cutButtons) {
-    btn.addEventListener('click', () => setCut(btn.getAttribute('data-cut')));
-  }
+  syncHeroCutSources();
   if (journeyPauseBtn) {
     journeyPauseBtn.addEventListener('click', () => {
       if (shouldJourneyPlay()) {

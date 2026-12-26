@@ -76,7 +76,8 @@ test('journey.* and vrui.* keys present, translated and non-empty in all 3 dicti
   assert.ok(zh['journey.title'].includes('ʻohana') === false && zh['journey.credit'].includes('ʻohana'), 'ʻohana kept verbatim where present');
 
   const newKeys = Object.keys(en).filter((k) => k.startsWith('journey.') || k.startsWith('vrui.') || k === 'home.fairy');
-  assert.ok(newKeys.length >= 20, `substantial new fairy/journey dictionary (${newKeys.length} keys)`);
+  assert.ok(newKeys.length >= 19, `substantial journey dictionary (${newKeys.length} keys)`);
+  assert.ok(!('journey.cutClean' in en) && !('journey.cutLive' in en), 'cut switcher labels removed from dictionary');
   const joinedNew = newKeys.map((k) => `${en[k]}\n${zh[k]}\n${th[k]}`).join('\n');
   for (const bad of FORBIDDEN_PATTERNS) {
     assert.ok(!joinedNew.toLowerCase().includes(bad.toLowerCase()), `new i18n free of forbidden token ${bad}`);
@@ -92,7 +93,7 @@ test('journey.* and vrui.* keys present, translated and non-empty in all 3 dicti
   }
 });
 
-test('journey mid-section markup: between #how and #year, default clean cut shared with VR cinema, credits & controls', () => {
+test('journey mid-section markup: between #how and #year, single branded hero cut shared with VR cinema, credits & controls', () => {
   const iHow = indexHtml.indexOf('id="how"');
   const iJourney = indexHtml.indexOf('id="journey"');
   const iYear = indexHtml.indexOf('id="year"');
@@ -112,7 +113,9 @@ test('journey mid-section markup: between #how and #year, default clean cut shar
   for (const id of ['vr-tilt-btn', 'vr-enter-btn', 'vr-pause-btn', 'journey-pause-btn', 'maf-vr-bg', 'vr-explore-overlay', 'vr-explore-close']) {
     assert.ok(indexHtml.includes(`id="${id}"`), `#${id} present in index.html`);
   }
-  assert.ok(indexHtml.includes('data-cut="kenburns"') && indexHtml.includes('data-cut="live"'), 'both cut switcher buttons present');
+  assert.ok(!indexHtml.includes('data-cut=') && !indexHtml.includes('journey.cutClean') && !indexHtml.includes('journey.cutLive'), 'photo-still cut switcher removed — single branded hero 1:11 cut only');
+  const vrSrc = readFileSync(path.join(ROOT, 'src/client/vr-world.mjs'), 'utf8');
+  assert.ok(!vrSrc.includes('journey-1m11s-kenburns.mp4') && !vrSrc.includes('setCut('), 'vr-world source has zero photo-still cut references');
   assert.ok(indexHtml.includes('href="/assets/visual/journey-1m11s-live-animated.mp4" download'), 'download film link present');
 
   const verbatimCredit = 'Photos: EthCC 2026 · ETHPrague 2026 · ETHGlobal · Official Devcon 8 photographers (Devcon 8, Mumbai, 3–6 Nov 2026)';
