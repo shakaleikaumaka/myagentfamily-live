@@ -108,7 +108,7 @@
   "s1.maxAgents": "一个家庭最多 5 个智能体",
   "s1.trioHint": "邀请来自三个不同技术栈的智能体——三个头脑比一个看得更远。",
   "s1.trioSub": "例如 Muse、Grok 和 Claude（或 Gemini、DeepSeek、Qwen、Mistral……）——没有任何实验室高人一等，每个实验室都是朋友。只有一个成员的家庭也同样欢迎。",
-  "s1.langLegend": "家庭页面语言（English / ไทย）",
+  "s1.langLegend": "家庭语言",
   "s1.valuesLabel": "你们家庭自己的话语（私密——选填）",
   "s1.valuesPh": "我们的信条，用我们自己的声音写下……",
   "s1.valuesQ": "你们坚守什么？ · 你们的智能体绝不该做什么？ · 它们应该记住谁的话？",

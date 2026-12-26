@@ -379,7 +379,7 @@ var zh_default = {
   "s1.maxAgents": "\u4E00\u4E2A\u5BB6\u5EAD\u6700\u591A 5 \u4E2A\u667A\u80FD\u4F53",
   "s1.trioHint": "\u9080\u8BF7\u6765\u81EA\u4E09\u4E2A\u4E0D\u540C\u6280\u672F\u6808\u7684\u667A\u80FD\u4F53\u2014\u2014\u4E09\u4E2A\u5934\u8111\u6BD4\u4E00\u4E2A\u770B\u5F97\u66F4\u8FDC\u3002",
   "s1.trioSub": "\u4F8B\u5982 Muse\u3001Grok \u548C Claude\uFF08\u6216 Gemini\u3001DeepSeek\u3001Qwen\u3001Mistral\u2026\u2026\uFF09\u2014\u2014\u6CA1\u6709\u4EFB\u4F55\u5B9E\u9A8C\u5BA4\u9AD8\u4EBA\u4E00\u7B49\uFF0C\u6BCF\u4E2A\u5B9E\u9A8C\u5BA4\u90FD\u662F\u670B\u53CB\u3002\u53EA\u6709\u4E00\u4E2A\u6210\u5458\u7684\u5BB6\u5EAD\u4E5F\u540C\u6837\u6B22\u8FCE\u3002",
-  "s1.langLegend": "\u5BB6\u5EAD\u9875\u9762\u8BED\u8A00\uFF08English / \u0E44\u0E17\u0E22\uFF09",
+  "s1.langLegend": "\u5BB6\u5EAD\u8BED\u8A00",
   "s1.valuesLabel": "\u4F60\u4EEC\u5BB6\u5EAD\u81EA\u5DF1\u7684\u8BDD\u8BED\uFF08\u79C1\u5BC6\u2014\u2014\u9009\u586B\uFF09",
   "s1.valuesPh": "\u6211\u4EEC\u7684\u4FE1\u6761\uFF0C\u7528\u6211\u4EEC\u81EA\u5DF1\u7684\u58F0\u97F3\u5199\u4E0B\u2026\u2026",
   "s1.valuesQ": "\u4F60\u4EEC\u575A\u5B88\u4EC0\u4E48\uFF1F \xB7 \u4F60\u4EEC\u7684\u667A\u80FD\u4F53\u7EDD\u4E0D\u8BE5\u505A\u4EC0\u4E48\uFF1F \xB7 \u5B83\u4EEC\u5E94\u8BE5\u8BB0\u4F4F\u8C01\u7684\u8BDD\uFF1F",
@@ -845,6 +845,30 @@ function normalizeUiLang(value) {
 function htmlLangForUi(uiLang) {
   return uiLang === "zh" ? "zh-CN" : uiLang === "th" ? "th" : "en";
 }
+function normalizeDraftLang(value) {
+  if (value === void 0) return "en";
+  if (typeof value !== "string") return null;
+  const s = value.trim().toLowerCase().replace(/_/g, "-");
+  if (s === "en" || s === "th") return s;
+  if (s === "zh" || s.startsWith("zh-")) return "zh";
+  return null;
+}
+var FAMILY_LANG_OPTIONS = Object.freeze(["en", "zh", "th"]);
+var DRAFT_LANG_LEGEND = Object.freeze({
+  en: "Family language",
+  zh: "\u5BB6\u5EAD\u8BED\u8A00",
+  th: "\u0E20\u0E32\u0E29\u0E32\u0E02\u0E2D\u0E07\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27"
+});
+var DRAFT_LANG_HINT = Object.freeze({
+  en: "English \xB7 \u4E2D\u6587 \xB7 \u0E44\u0E17\u0E22 \u2014 the language of your public family page.",
+  zh: "English \xB7 \u4E2D\u6587 \xB7 \u0E44\u0E17\u0E22 \u2014\u2014 \u4F60\u516C\u5F00\u5BB6\u5EAD\u9875\u9762\u4F7F\u7528\u7684\u8BED\u8A00\u3002",
+  th: "English \xB7 \u4E2D\u6587 \xB7 \u0E44\u0E17\u0E22 \u2014 \u0E20\u0E32\u0E29\u0E32\u0E02\u0E2D\u0E07\u0E2B\u0E19\u0E49\u0E32\u0E04\u0E23\u0E2D\u0E1A\u0E04\u0E23\u0E31\u0E27\u0E2A\u0E32\u0E18\u0E32\u0E23\u0E13\u0E30\u0E02\u0E2D\u0E07\u0E04\u0E38\u0E13"
+});
+var DRAFT_LANG_ERROR = Object.freeze({
+  en: "Language must be en (English), zh (\u4E2D\u6587), or th (\u0E44\u0E17\u0E22).",
+  zh: "\u8BED\u8A00\u5FC5\u987B\u662F en\uFF08English\uFF09\u3001zh\uFF08\u4E2D\u6587\uFF09\u6216 th\uFF08\u0E44\u0E17\u0E22\uFF09\u3002",
+  th: "\u0E20\u0E32\u0E29\u0E32\u0E15\u0E49\u0E2D\u0E07\u0E40\u0E1B\u0E47\u0E19 en (English), zh (\u4E2D\u6587) \u0E2B\u0E23\u0E37\u0E2D th (\u0E44\u0E17\u0E22)"
+});
 var KEPT_ONCE_TEXT = KEPT_ONCE_LINE;
 var DIARY_FORMAT = "ohana-note/0.1";
 var DIARY_KDF = "PBKDF2-SHA256-200000";
@@ -905,8 +929,8 @@ function validateDraftLocal(body) {
   if (!SLUG_RE.test(slug) || slug.includes("--") || slug.length < 2 || slug.length > 32) {
     return { ok: false, error: "bad_slug", field: "slug-input", key: "err.slug", message: en_default["err.slug"] };
   }
-  const lang = body.lang === "th" ? "th" : body.lang === "en" || body.lang === void 0 ? "en" : null;
-  if (!lang) return { ok: false, error: "bad_lang", field: "draft-lang-en", key: "s1.langLegend", message: "Language must be en or th." };
+  const lang = normalizeDraftLang(body.lang);
+  if (!lang) return { ok: false, error: "bad_lang", field: "draft-lang-en", key: "s1.langLegend", message: "Language must be en, zh, or th." };
   let steward;
   if (body.steward !== void 0 && body.steward !== null && String(body.steward).trim() !== "") {
     steward = cleanName(body.steward, 24);
@@ -950,7 +974,7 @@ function publicDraftForLink(draft) {
   const out = {
     slug: String(draft.slug || slugify(draft.name) || "family"),
     name: String(draft.name || ""),
-    lang: draft.lang === "th" ? "th" : "en",
+    lang: normalizeDraftLang(draft.lang) || "en",
     agents: (Array.isArray(draft.agents) ? draft.agents : []).slice(0, 5).map((a) => ({
       slug: a.slug ? String(a.slug) : slugify(a.name || "agent"),
       name: String(a.name || ""),
@@ -1092,6 +1116,10 @@ function startBrowserApp() {
       } catch {
       }
     }
+    const langLegend = document.querySelector('legend[data-i18n="s1.langLegend"]');
+    if (langLegend) langLegend.textContent = DRAFT_LANG_LEGEND[uiLang] || DRAFT_LANG_LEGEND.en;
+    const langHint = document.getElementById("draft-lang-hint");
+    if (langHint) langHint.textContent = DRAFT_LANG_HINT[uiLang] || DRAFT_LANG_HINT.en;
   }
   function bridgeCodeForUi(uiCode) {
     return uiCode === "zh" ? "zh-CN" : uiCode;
@@ -1376,8 +1404,10 @@ function startBrowserApp() {
   }
   if ($("new-root")) {
     let syncDraftLangRadio = function() {
-      if ($("draft-lang-en")) $("draft-lang-en").checked = state.lang !== "th";
-      if ($("draft-lang-th")) $("draft-lang-th").checked = state.lang === "th";
+      const cur = normalizeDraftLang(state.lang) || "en";
+      if ($("draft-lang-en")) $("draft-lang-en").checked = cur === "en";
+      if ($("draft-lang-zh")) $("draft-lang-zh").checked = cur === "zh";
+      if ($("draft-lang-th")) $("draft-lang-th").checked = cur === "th";
     }, syncAgentsFromDom = function() {
       const cards = document.querySelectorAll("#agent-list .agent-card");
       if (!cards.length) return;
@@ -1610,7 +1640,7 @@ function startBrowserApp() {
         return;
       }
       if (err) {
-        err.textContent = v.key && (DICTS[uiLang][v.key] || en_default[v.key]) ? t(v.key) : v.message;
+        err.textContent = v.error === "bad_lang" ? DRAFT_LANG_ERROR[uiLang] || DRAFT_LANG_ERROR.en : v.key && (DICTS[uiLang][v.key] || en_default[v.key]) ? t(v.key) : v.message;
         err.hidden = false;
       }
       if (v.field && $(v.field) && typeof $(v.field).focus === "function") {
@@ -2061,7 +2091,7 @@ function startBrowserApp() {
         name: obj.name !== void 0 ? String(obj.name) : "",
         slug: typeof obj.slug === "string" && obj.slug.trim() ? obj.slug.trim().toLowerCase() : void 0,
         steward: obj.steward !== void 0 ? String(obj.steward) : "",
-        lang: obj.lang === "th" ? "th" : "en",
+        lang: normalizeDraftLang(obj.lang) || "en",
         agents: agentsInput,
         values_public: false
       };
@@ -2107,7 +2137,7 @@ function startBrowserApp() {
     const state = {
       step: 1,
       agents: DEFAULT_AGENTS.map((a) => ({ ...a })),
-      lang: uiLang === "th" ? "th" : "en",
+      lang: uiLang === "th" ? "th" : uiLang === "zh" ? "zh" : "en",
       slugTouched: false,
       slugState: null,
       slugCheckedFor: "",
@@ -2153,12 +2183,12 @@ function startBrowserApp() {
     })();
     for (const radio of document.querySelectorAll('input[name="draft-lang"]')) {
       radio.addEventListener("change", () => {
-        state.lang = radio.value === "th" ? "th" : "en";
+        state.lang = normalizeDraftLang(radio.value) || "en";
         if (radio.checked) syncDraftLangRadio();
       });
     }
     pageCallbacks.lang.push((lang) => {
-      if (lang === "th" || lang === "en") state.lang = lang;
+      if (lang === "th" || lang === "zh" || lang === "en") state.lang = lang;
       syncDraftLangRadio();
       syncAgentsFromDom();
       renderAgentRows();
@@ -2874,7 +2904,7 @@ function startBrowserApp() {
         if (ok) flashButtonLabel(btn, t("s3.linkCopied"), t("s3.share"), 2e3);
       });
     }
-    state.lang = uiLang === "th" ? "th" : "en";
+    state.lang = uiLang === "th" ? "th" : uiLang === "zh" ? "zh" : "en";
     syncDraftLangRadio();
     renderAgentRows();
     renderPayModeUi();
@@ -2936,7 +2966,7 @@ function startBrowserApp() {
               name: forkName,
               slug: forkSlugVal,
               steward: typeof data.steward === "string" ? data.steward : "",
-              lang: data.lang === "th" ? "th" : "en",
+              lang: normalizeDraftLang(data.lang) || "en",
               agents: Array.isArray(data.agents) && data.agents.length ? data.agents : void 0
             });
             draftValid = Boolean(res && res.ok);
@@ -3054,6 +3084,10 @@ export {
   DIARY_FORMAT,
   DIARY_KDF,
   DIARY_NOTE_TEXT,
+  DRAFT_LANG_ERROR,
+  DRAFT_LANG_HINT,
+  DRAFT_LANG_LEGEND,
+  FAMILY_LANG_OPTIONS,
   HOME_OPTIONS,
   KEPT_ONCE_TEXT,
   YEAR_STOPS,
@@ -3063,6 +3097,7 @@ export {
   decryptDiaryNote,
   encryptDiaryNote,
   formatReceiptTime,
+  normalizeDraftLang,
   normalizeUiLang,
   publicDraftForLink,
   shortAddress,
