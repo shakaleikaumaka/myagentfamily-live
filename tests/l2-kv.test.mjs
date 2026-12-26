@@ -360,14 +360,20 @@ test('claim flow: happy path, single-use, stored receipt only, idempotency and h
   assert.equal(fam.draft_created_at, pubClaim.created_at);
   assert.ok(!Number.isNaN(Date.parse(fam.born)));
   assert.equal('values' in fam, false);
-  assert.equal(await getClaim(env, c.token), null, 'claim token deleted after consume');
+  const consumedRec = await getClaim(env, c.token);
+  assert.equal(consumedRec.consumed_owner_pub, owner.owner_pub, 'PA-07 consumed marker kept on claim until exp');
   assert.equal(await getHold(env, 'kai-family'), null);
   assert.equal(await verifyFamilyConsistency(env, 'kai-family').then((x) => x.ok), true);
 
-  // Replay consumed token -> claim_invalid
+  // PA-07 exact same-key retry is idempotent and returns original family; another key is refused claim_already_used
   const rReplay = await consumeClaimAndBind(env, c.token, { owner_pub: owner.owner_pub, signature: goodSig });
-  assert.equal(rReplay.ok, false);
-  assert.equal(rReplay.error, 'claim_invalid');
+  assert.equal(rReplay.ok, true, 'same-key retry returns existing family');
+  assert.equal(rReplay.family.owner_pub, owner.owner_pub);
+  const attackerSig = await attacker.sign(claimMessage('kai-family', c.tokenHash, attacker.owner_pub));
+  const rThief = await consumeClaimAndBind(env, c.token, { owner_pub: attacker.owner_pub, signature: attackerSig });
+  assert.equal(rThief.ok, false);
+  assert.equal(rThief.error, 'claim_already_used');
+  assert.equal((await getFamily(env, 'kai-family')).owner_pub, owner.owner_pub, 'owner never overwritten by second key');
 });
 
 test('claim idempotency for same owner when family already exists, and refusal for different owner', async () => {

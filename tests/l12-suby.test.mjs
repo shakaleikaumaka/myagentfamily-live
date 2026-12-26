@@ -41,6 +41,7 @@ export async function deleteHold(env, slug) { return st().deleteHold(env, slug);
 export async function createClaim(env, opts) { return st().createClaim(env, opts); }
 export async function putNonceOnce(env, keyHex, tag) { return st().putNonceOnce(env, keyHex, tag); }
 export async function attachReceiptByTokenHash(env, tokenHash, receipt) { return st().attachReceiptByTokenHash(env, tokenHash, receipt); }
+export async function rateLimit(env, bucketName, keyHashHex, limit, windowSeconds) { return st().rateLimit(env, bucketName, keyHashHex, limit, windowSeconds); }
 `;
 
 const MOCK_API_CORE_SOURCE = `// SPDX-License-Identifier: GPL-3.0-or-later
@@ -59,7 +60,7 @@ export function getPaymentConfig(env) {
     asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
     network_v1: 'base',
     network_caip2: 'eip155:8453',
-    paused: false
+    paused: Boolean(env && env.FAMILY_PAUSED && env.FAMILY_PAUSED !== '0' && env.FAMILY_PAUSED !== 'false')
   };
 }
 export async function handleCore() { return null; }
@@ -85,6 +86,19 @@ function makeKvState() {
     putHoldResult: null,
     createClaimImpl: null,
     attachImpl: null,
+    rlMap: new Map(),
+    rateLimitCalls: [],
+
+    async rateLimit(env, bucketName, keyHashHex, limit, windowSeconds) {
+      s.rateLimitCalls.push({ bucketName, keyHashHex, limit, windowSeconds });
+      const k = bucketName + ':' + keyHashHex;
+      const now = Date.now();
+      let e = s.rlMap.get(k);
+      if (!e || now >= e.resetAt) { e = { count: 0, resetAt: now + windowSeconds * 1000 }; s.rlMap.set(k, e); }
+      if (e.count >= limit) return false;
+      e.count += 1;
+      return true;
+    },
 
     kvBinding: {
       async get(key, type) {
@@ -560,16 +574,16 @@ test('checkout: server pins 1200/USD against malicious client prices, strips val
   const storedClaim = JSON.parse(await env.FAMILIES.get('claim:' + th));
   assert.equal(storedClaim.receipt, null);
   assert.equal(storedClaim.plan_kind, 'paid');
-  assert.equal(storedClaim.has_values, true);
+  assert.equal(storedClaim.has_values, false, 'Suby never carries values — buyer writes words on claim page');
   assert.ok(!('values' in storedClaim.draft));
   assert.equal(currentKv.createClaimCalls[0].receipt, null);
   assert.equal(currentKv.createClaimCalls[0].planKind, 'paid');
   assert.equal(currentKv.createClaimCalls[0].replaceHold, true);
-  assert.equal(currentKv.createClaimCalls[0].ttlSeconds, 86400);
+  assert.equal(currentKv.createClaimCalls[0].ttlSeconds, 1800, 'PA-06: claim TTL matches 30-min hold TTL');
   assert.deepEqual(currentKv.createClaimCalls[0].madeBy, { agent: 'web-checkout' });
   assert.ok(!('values' in currentKv.createClaimCalls[0].draft), 'values stripped from createClaim draft');
   assert.equal(currentKv.createClaimCalls[0].slug, data.slug);
-  assert.equal(currentKv.createClaimCalls[0].has_values, true);
+  assert.equal(currentKv.createClaimCalls[0].has_values, false);
   assert.deepEqual(currentKv.putHoldCalls[0], { slug: data.slug, holdObj: { kind: 'suby-hold', draftHash: expectedHash }, ttlSeconds: 1800 });
   assert.ok(typeof sessRec.created_at === 'string' && !Number.isNaN(Date.parse(sessRec.created_at)));
   assert.ok(typeof sessRec.exp === 'number' && Math.abs(sessRec.exp - (Date.now() + 86400000)) < 60000);
@@ -640,8 +654,8 @@ test('checkout: upstream non-2xx, network error and non-JSON delete hold, never 
   assert.equal(JSON.parse(text).error, 'suby_upstream');
   assert.ok(!text.includes(leak));
   assert.equal(await currentKv.kvBinding.get('hold:fail-upstream-3'), null);
-  assert.equal(currentKv.entries.size > 0, true); // nonce/holds cleaned — no suby:session keys stored
   for (const k of currentKv.entries.keys()) assert.ok(!k.startsWith('suby:session:'), k);
+  for (const k of currentKv.entries.keys()) assert.ok(!k.startsWith('claim:'), 'PA-06 orphan claim deleted: ' + k);
 });
 
 // ---------------------------------------------------------------------------
@@ -664,6 +678,7 @@ test('checkout: refuses non-Suby checkout URLs (http, evil host, lookalike host)
     assert.ok(!('checkout_url' in d), badUrl);
     assert.ok(!text.includes(badUrl), 'bad url string never echoed: ' + badUrl);
     assert.equal(await currentKv.kvBinding.get('hold:' + slug), null, 'hold deleted for ' + badUrl);
+    for (const k of currentKv.entries.keys()) assert.ok(!k.startsWith('claim:'), 'orphan claim deleted for bad url');
     for (const k of currentKv.entries.keys()) assert.ok(!k.startsWith('suby:session:'), 'no session KV on bad URL');
   }
 });

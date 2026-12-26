@@ -446,7 +446,13 @@ export async function main({
       allSecrets.push(...signer.secrets);
       const sidesForSeal = {};
       if (sidesOut.swarm?.reference) sidesForSeal.swarm = { reference: sidesOut.swarm.reference };
-      if (sidesOut.filecoin?.pieceCid) sidesForSeal.filecoin = { pieceCid: sidesOut.filecoin.pieceCid };
+      if (sidesOut.filecoin?.pieceCid || sidesOut.filecoin?.retrieval_url) {
+        sidesForSeal.filecoin = {
+          pieceCid: sidesOut.filecoin.pieceCid || null,
+          retrieval_url: sidesOut.filecoin.retrieval_url || null,
+          byte_length: sidesOut.filecoin.byte_length ?? null,
+        };
+      }
       if (sidesOut.arweave?.tx_id) sidesForSeal.arweave = { tx_id: sidesOut.arweave.tx_id };
       const msg = sealMessage(opts.familySlug, capsuleSha256, sidesForSeal);
       const signature = nodeSign(null, Buffer.from(msg, 'utf8'), signer.privateKey).toString('hex');

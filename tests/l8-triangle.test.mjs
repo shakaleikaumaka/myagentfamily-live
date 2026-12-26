@@ -903,3 +903,99 @@ test('triangle-proof: tester capsule roundtrip, verdict rules, secret scrub guar
     assert.equal(rAr.summary.consent_proofs.arweave, null);
   } finally { rmSync(tmpV, { recursive: true, force: true }); }
 });
+
+test('PA-13: Filecoin streaming read-back without Content-Length cancels reader early past 1 MiB cap (never buffers whole stream, never verified)', async (t) => {
+  const sb = makeSealSandbox();
+  t.after(() => sb.cleanup());
+  const { handleSeal, sealMessage } = await sb.mod;
+  const owner = makeEdOwner();
+  const capSha = 'ab'.repeat(32);
+  const retUrl = 'https://provider-stream.calibnet.example/piece/huge';
+  const sides = { filecoin: { pieceCid: 'bafy-stream-label', retrieval_url: retUrl } };
+  callSeal.env = makeKvEnv({ testfam: { slug: 'testfam', status: 'born', owner_pub: owner.ownerPub } });
+
+  let chunksPulled = 0;
+  let cancelCalled = false;
+  const chunk = new Uint8Array(256 * 1024).fill(7); // 256 KiB per chunk: 4 chunks = 1 MiB, 5th breaches cap
+  const stream = new ReadableStream({
+    pull(controller) {
+      chunksPulled += 1;
+      controller.enqueue(chunk);
+    },
+    cancel() {
+      cancelCalled = true;
+    }
+  }, { highWaterMark: 0 });
+
+  await withFetch(async (url) => {
+    assert.equal(String(url), retUrl);
+    return new Response(stream, { status: 200 }); // NO content-length header
+  }, async () => {
+    const sig = owner.signHex(sealMessage('testfam', capSha, sides));
+    const r = await callSeal(handleSeal, { method: 'POST', body: { capsule_sha256: capSha, owner_pub: owner.ownerPub, signature: sig, sides } });
+    assert.equal(r.status, 200);
+    assert.equal(r.res.headers.get('cache-control'), 'no-store', 'PA-18: seal JSON responses carry cache-control no-store');
+    assert.equal(r.data.seal.sides.filecoin.status, 'mismatch', 'oversized stream must be refused as mismatch, never verified');
+    assert.notEqual(r.data.verdict, 'three agree');
+    assert.equal(cancelCalled, true, 'stream reader.cancel() called on cap breach');
+    assert.ok(chunksPulled < 10, 'stopped pulling early (pulled ' + chunksPulled + ' chunks, not 41+)');
+  });
+});
+
+test('PA-14: Node crypto cross-signer sealMessage with filecoin retrieval_url/byte_length verified by Worker; relay tamper refused before fetch', async (t) => {
+  const sb = makeSealSandbox();
+  t.after(() => sb.cleanup());
+  const { handleSeal, sealMessage } = await sb.mod;
+  const owner = makeEdOwner(); // Node generateKeyPairSync + nodeSign -> WebCrypto verifyEd25519Hex inside handleSeal
+  const payload = new TextEncoder().encode('cross-signer-filecoin-capsule-bytes');
+  const capSha = await sha256Hex(payload);
+  const retUrl = 'https://pieces.crosssign.example/pack';
+  callSeal.env = makeKvEnv({ testfam: { slug: 'testfam', status: 'born', owner_pub: owner.ownerPub } });
+
+  const signedSides = { filecoin: { pieceCid: 'bafy-label-1', retrieval_url: retUrl, byte_length: payload.length } };
+  // Omitted vs explicit null optional fields normalize identically
+  assert.equal(
+    sealMessage('testfam', capSha, { filecoin: { pieceCid: 'bafy-label-1', retrieval_url: retUrl, byte_length: payload.length } }),
+    sealMessage('testfam', capSha, signedSides)
+  );
+  const minimal = { filecoin: { pieceCid: 'bafy-only' } };
+  const withNulls = { filecoin: { pieceCid: 'bafy-only', retrieval_url: null, byte_length: undefined, size: null } };
+  assert.equal(sealMessage('testfam', capSha, minimal), sealMessage('testfam', capSha, withNulls));
+
+  const fetched = [];
+  await withFetch(async (url) => {
+    fetched.push(String(url));
+    return bytesRes(payload);
+  }, async () => {
+    const sig = owner.signHex(sealMessage('testfam', capSha, signedSides));
+    const r = await callSeal(handleSeal, { method: 'POST', body: { capsule_sha256: capSha, owner_pub: owner.ownerPub, signature: sig, sides: signedSides } });
+    assert.equal(r.status, 200);
+    assert.equal(r.data.verdict, 'one verified');
+    assert.equal(r.data.seal.sides.filecoin.status, 'verified');
+    assert.match(r.data.seal.sides.filecoin.note, /owner-supplied label/);
+    assert.match(r.data.seal.sides.filecoin.note, /sha256/);
+    assert.deepEqual(fetched, [retUrl]);
+  });
+
+  // Relay swaps retrieval_url to an attacker mirror — signature must fail BEFORE any fetch to mirror
+  const mirrorCalls = [];
+  await withFetch(async (url) => { mirrorCalls.push(String(url)); return bytesRes(payload); }, async () => {
+    const honestSides = { filecoin: { pieceCid: 'bafy-label-1', retrieval_url: retUrl, byte_length: payload.length } };
+    const sig = owner.signHex(sealMessage('testfam', capSha, honestSides));
+    const swapped = { filecoin: { pieceCid: 'bafy-label-1', retrieval_url: 'https://attacker-mirror.example/same-pack', byte_length: payload.length } };
+    const r1 = await callSeal(handleSeal, { method: 'POST', body: { capsule_sha256: capSha, owner_pub: owner.ownerPub, signature: sig, sides: swapped } });
+    assert.equal(r1.status, 400);
+    assert.equal(r1.data.error, 'bad_signature');
+    assert.equal(r1.res.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(mirrorCalls, [], 'attacker mirror never fetched');
+  });
+
+  // Relay changes byte_length -> signature mismatch
+  const tamperLenSides = { filecoin: { pieceCid: 'bafy-label-1', retrieval_url: retUrl, byte_length: payload.length + 1 } };
+  const sigOrig = owner.signHex(sealMessage('testfam', capSha, signedSides));
+  await withFetch(async () => { throw new Error('must not fetch on bad signature'); }, async () => {
+    const r2 = await callSeal(handleSeal, { method: 'POST', body: { capsule_sha256: capSha, owner_pub: owner.ownerPub, signature: sigOrig, sides: tamperLenSides } });
+    assert.equal(r2.status, 400);
+    assert.equal(r2.data.error, 'bad_signature');
+  });
+});

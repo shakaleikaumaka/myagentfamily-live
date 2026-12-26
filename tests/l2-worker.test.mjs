@@ -501,7 +501,7 @@ test('/api/birth insufficient funds, verify failure, settle_unknown hold retenti
 });
 
 test('/api/birth plain-transfer rail: happy path, reverted tx refused, same txHash cannot birth two families', async () => {
-  const env = makeEnv();
+  const env = makeEnv({ ENABLE_PLAIN_TRANSFER: '1' });
   const owner = await makeOwner();
   const tx1 = '0x' + '11'.repeat(32);
   const tx2 = '0x' + '22'.repeat(32);
@@ -620,8 +620,23 @@ test('Claim preview + claim bind end-to-end: stored receipt only, values private
   assert.equal(JSON.stringify(rOk.data.family).includes(secretValues), false);
   assert.equal(JSON.stringify(rOk.data.family).includes('injected values'), false);
 
-  // Token now consumed -> GET 404
-  assert.equal((await jsonCore(env, '/api/v1/claim/' + c1.token)).status, 404);
+  // Token consumed: preview still serves non-secret record; different key with valid sig gets 409, same key idempotent 200
+  const prevAfter = await jsonCore(env, '/api/v1/claim/' + c1.token);
+  assert.equal(prevAfter.status, 200);
+  assert.equal(prevAfter.data.draft.values, undefined);
+  const thiefSig = await attacker.sign(claimMessage('agent-made', th, attacker.owner_pub));
+  const thiefRes = await jsonCore(env, '/api/v1/claim', {
+    method: 'POST',
+    body: JSON.stringify({ token: c1.token, owner_pub: attacker.owner_pub, signature: thiefSig })
+  });
+  assert.equal(thiefRes.status, 409);
+  assert.equal(thiefRes.data.error, 'claim_already_used');
+  const retryRes = await jsonCore(env, '/api/v1/claim', {
+    method: 'POST',
+    body: JSON.stringify({ token: c1.token, owner_pub: owner.owner_pub, signature: goodSig })
+  });
+  assert.equal(retryRes.status, 200);
+  assert.equal(retryRes.data.family.owner_pub, owner.owner_pub);
 
   // Page shows made_by + data-made-by and values lock note, never values
   const html = await (await core(env, '/f/agent-made/')).text();
@@ -999,8 +1014,14 @@ test('Takedown: zero-JS form, escaping, 410 HTML + no-store immediately, JSON tw
     });
     assert.equal(badTd.status, 400);
 
-    // Never-born family HTML -> 410, JSON -> 404
-    assert.equal((await core(env, '/f/never-been-here/')).status, 410);
+    // Never-born family HTML -> friendly 404 (not 410 takedown), JSON -> 404
+    const neverRes = await core(env, '/f/never-been-here/');
+    assert.equal(neverRes.status, 404);
+    assert.equal(neverRes.headers.get('cache-control'), 'no-store');
+    const neverHtml = await neverRes.text();
+    assert.ok(neverHtml.includes('This family address is not open yet. If an agent set up a family here, open the claim link it gave you so its keys can be made in a browser — or start your own family below.'));
+    assert.ok(neverHtml.includes('href="/new"') && neverHtml.includes('href="/"') && neverHtml.includes(CREDIT_LINE));
+    assert.ok(!/<script\b/i.test(neverHtml) && !neverHtml.includes('taken down or'));
     assert.equal((await core(env, '/f/never-been-here/family.json')).status, 404);
 
     // Blocks never expire with time

@@ -68,7 +68,8 @@ const DEFAULT_PLAN = Object.freeze({
   asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
   price_units: '12000000',
   network_v1: 'base',
-  paused: false
+  paused: false,
+  plain_enabled: false
 });
 
 // ---------------------------------------------------------------------------
@@ -991,6 +992,7 @@ function startBrowserApp() {
         } else {
           next.price_units = String(Math.round(next.price_usd * 1e6));
         }
+        next.plain_enabled = data.plain_enabled === true;
         planCfg = next;
         renderPayModeUi();
         renderWalletButtons();
@@ -1006,12 +1008,57 @@ function startBrowserApp() {
     }
 
     function renderPayModeUi() {
+      const plainOn = Boolean(planCfg && planCfg.plain_enabled === true);
+      if (!plainOn && state.payMode === 'plain') state.payMode = 'eip3009';
       const modeBtn = $('mode-toggle');
       if (modeBtn) {
+        modeBtn.hidden = !plainOn;
         modeBtn.setAttribute('aria-pressed', state.payMode === 'plain' ? 'true' : 'false');
         modeBtn.textContent = t('s2.plain');
       }
-      const text = state.payMode === 'plain'
+      for (const id of ['eip681-link', 'copy-pay-details-btn', 'mm-link', 'trust-link', 'check-tx-btn']) {
+        const el = $(id);
+        if (el) el.hidden = !plainOn;
+      }
+      const txInput = $('tx-hash-input');
+      if (txInput) {
+        const fieldWrap = txInput.closest('.field');
+        if (fieldWrap) fieldWrap.hidden = !plainOn;
+      }
+      document.querySelectorAll('.hand-note').forEach((el) => { el.hidden = !plainOn; });
+      const cbNote = document.querySelector('#no-wallet-block [data-i18n="s2.cbNote"], #no-wallet-block .muted-small');
+      if (cbNote) cbNote.hidden = !plainOn;
+      for (const anchorId of ['mm-link', 'copy-pay-details-btn']) {
+        const anchor = $(anchorId);
+        const col = anchor && anchor.parentElement;
+        if (col && col.classList && col.classList.contains('btn-col')) col.hidden = !plainOn;
+      }
+
+      // Honest no-wallet panel and rail description — never leave plain-transfer instructions when rail is off.
+      const noWalletBlock = $('no-wallet-block');
+      if (noWalletBlock) {
+        const h = noWalletBlock.querySelector('h3');
+        const sub = noWalletBlock.querySelector('p');
+        if (!plainOn) {
+          if (h) { h.removeAttribute('data-i18n'); h.textContent = 'No wallet detected in this browser'; }
+          if (sub) { sub.removeAttribute('data-i18n'); sub.textContent = 'Open this page in your wallet app (MetaMask, Coinbase…) to pay by wallet signature — or run free ($0) below.'; }
+        } else {
+          if (h) { h.setAttribute('data-i18n', 's2.noWallet'); h.textContent = t('s2.noWallet'); }
+          if (sub) { sub.setAttribute('data-i18n', 's2.noWalletSub'); sub.textContent = t('s2.noWalletSub'); }
+        }
+      }
+      const optDesc = document.querySelector('[data-rail-card="crypto"] .rail-desc');
+      if (optDesc) {
+        if (!plainOn) {
+          optDesc.removeAttribute('data-i18n');
+          optDesc.textContent = 'MetaMask, Coinbase Wallet or any detected wallet — gasless USDC wallet signature (EIP-3009) on Base.';
+        } else {
+          optDesc.setAttribute('data-i18n', 'rail.opt1Desc');
+          optDesc.textContent = t('rail.opt1Desc');
+        }
+      }
+
+      const text = state.payMode === 'plain' && plainOn
         ? t('s2.presignPlain', preSignValues())
         : t('s2.presignEip', preSignValues());
       if ($('presign-text')) $('presign-text').textContent = text;
@@ -1023,6 +1070,7 @@ function startBrowserApp() {
     const modeToggle = $('mode-toggle');
     if (modeToggle) {
       modeToggle.addEventListener('click', () => {
+        if (!planCfg || planCfg.plain_enabled !== true) return;
         state.payMode = state.payMode === 'eip3009' ? 'plain' : 'eip3009';
         renderPayModeUi();
         renderWalletButtons();
@@ -1104,6 +1152,11 @@ function startBrowserApp() {
           'href',
           `ethereum:${planCfg.asset}@${planCfg.chain_id}/transfer?address=${planCfg.pay_to}&uint256=${planCfg.price_units}`
         );
+      }
+      const plainOn = Boolean(planCfg && planCfg.plain_enabled === true);
+      for (const id of ['mm-link', 'trust-link', 'eip681-link']) {
+        const n = $(id);
+        if (n) n.hidden = !plainOn;
       }
     }
 
@@ -1329,7 +1382,7 @@ function startBrowserApp() {
     // ---- Multi-rail selector ----
     function subyIsReady() {
       const c = state.subyConfig;
-      return Boolean(c && (typeof c.paylink_url === 'string' && c.paylink_url.startsWith('https://') || c.checkout_enabled === true));
+      return Boolean(c && c.checkout_enabled === true);
     }
 
     function renderRailSelector() {
@@ -1405,16 +1458,15 @@ function startBrowserApp() {
       }
 
       const c = state.subyConfig || {};
-      const paylinkUrl = typeof c.paylink_url === 'string' && c.paylink_url.startsWith('https://') ? c.paylink_url : null;
       const paylinkBtn = $('suby-paylink-btn');
       const checkoutBtn = $('suby-checkout-btn');
       if (paylinkBtn) {
-        paylinkBtn.hidden = !ready || !paylinkUrl;
-        if (paylinkUrl) paylinkBtn.setAttribute('href', paylinkUrl);
+        paylinkBtn.hidden = true; // bare paylink has no status_key/claim linkage — never surface as family payment
+        paylinkBtn.removeAttribute('href');
         paylinkBtn.textContent = t('rail.subyPaylink');
       }
       if (checkoutBtn) {
-        checkoutBtn.hidden = !ready || Boolean(paylinkUrl) || !c.checkout_enabled;
+        checkoutBtn.hidden = !ready || !c.checkout_enabled;
         checkoutBtn.textContent = t('rail.subyCheckout');
       }
       if (state.selectedRail === 'suby' && !ready) state.selectedRail = 'crypto';
@@ -1474,7 +1526,7 @@ function startBrowserApp() {
         }, 20000);
         if (ok && data && data.ok && typeof data.checkout_url === 'string' && data.checkout_url.startsWith('https://')) {
           rememberSubyRef({ slug: data.slug || v.draft.slug, status_key: data.status_key || '' });
-          const msg = t('s2.subyOpening');
+          const msg = t('s2.subyOpening') + " After payment you will write your family's private words on the claim page — words typed earlier are never sent to our server or carried over.";
           setSubyStatus(msg, false);
           if ($('suby-return-banner')) {
             $('suby-return-banner').textContent = msg;
