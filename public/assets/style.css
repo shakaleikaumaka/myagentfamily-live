@@ -624,7 +624,7 @@ input[type="file"]::file-selector-button {
 }
 .emoji-name-grid {
   display: grid;
-  grid-template-columns: 4.6rem minmax(0, 1fr);
+  grid-template-columns: 4rem minmax(0, 1fr);
   gap: .55rem;
 }
 .agent-card .field { margin-bottom: .55rem; }
