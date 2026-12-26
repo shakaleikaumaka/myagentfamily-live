@@ -216,5 +216,6 @@
   "tre.subyWordConnecting": "connecting",
   "tre.railFreeTitle": "$0 free fork (Commons)",
   "tre.tempoNext": "Tempo: NEXT — coming soon (not connected)",
-  "next.kleros": "NEXT: agent-to-agent hiring settled by Kleros Court"
+  "next.kleros": "NEXT: agent-to-agent hiring settled by Kleros Court",
+  "footer.thaiAiNote": "Thai wording reviewed by AI; native corrections welcome"
 }

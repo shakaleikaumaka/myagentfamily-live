@@ -204,7 +204,10 @@ function isSafeSubyReceiptUrl(u) {
   }
 }
 
-function receiptBlockHtml(family) {
+const KEPT_ONCE_TH = 'เปิดครอบครัวของคุณ · หน้าเว็บจะถูกดูแลไว้ตราบเท่าที่ยังดูแลกันอยู่ — หากมีการเปลี่ยนแปลงใด ๆ เราจะบอกคุณก่อนทุกครั้ง และโฟลเดอร์ของคุณยังเป็นของคุณอยู่ดี';
+
+function receiptBlockHtml(family, lang = 'en') {
+  const keptLine = lang === 'th' ? KEPT_ONCE_TH : KEPT_ONCE_LINE;
   const r = family.receipt;
   if (r && typeof r === 'object' && (family.plan_kind === 'paid' || r.rail === 'suby')) {
     const rawNum = Number(r.units) / 1e6;
@@ -225,7 +228,7 @@ function receiptBlockHtml(family) {
 ${refShort ? `<p>Reference: <code>${escapeHtml(refShort)}</code></p>` : ''}
 ${subyLink}
 ${settledStr ? `<p class="muted">settled: ${escapeHtml(settledStr)}</p>` : ''}
-<p class="kept-line">${KEPT_ONCE_LINE}</p>
+<p class="kept-line">${keptLine}</p>
 </div>`;
     }
 
@@ -246,7 +249,7 @@ ${settledStr ? `<p class="muted">settled: ${escapeHtml(settledStr)}</p>` : ''}
 <p class="muted">pay_to: <code>${escapeHtml(shortHex(payToStr, 10, 6))}</code> · ${escapeHtml(netLabel)}</p>
 ${txLine}
 ${settledStr ? `<p class="muted">settled: ${escapeHtml(settledStr)}</p>` : ''}
-<p class="kept-line">${KEPT_ONCE_LINE}</p>
+<p class="kept-line">${keptLine}</p>
 </div>`;
   }
   return `<div class="card receipt" data-plan-kind="free-hosted">
@@ -286,7 +289,7 @@ export function renderFamilyPage(family) {
     : '';
   const chairsHtml =
     agents.length < 3
-      ? `<p class="quiet-note">Two more chairs at your table.${lang === 'th' ? ' อีกสองเก้าอี้รออยู่ที่โต๊ะของคุณ' : ''}</p>`
+      ? `<p class="quiet-note">${lang === 'th' ? 'อีกสองเก้าอี้รออยู่ที่โต๊ะของคุณ' : 'Two more chairs at your table.'}</p>`
       : '';
 
   const bornIso = String(f.born || '');
@@ -312,7 +315,7 @@ ${agentCards}
 <p class="machine-line">${MACHINE_LINE}</p>
 ${valuesHtml}
 ${chairsHtml}
-${receiptBlockHtml(f)}
+${receiptBlockHtml(f, f.lang || "en")}
 <div class="card">
 ${ownerHtml}
 ${capsuleHtml}
