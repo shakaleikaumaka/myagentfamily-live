@@ -29,16 +29,31 @@ export async function check2PinRefusals({
       add(c.id, null, 'Remote-safe mode only runs pre-settle pin refusals (wrong-chain/wrong-asset domain signatures tested in --local-harness)');
       continue;
     }
-    let body = c.body;
+    // Isolate EVERY pin case on its own fresh free slug with its own matching bind nonce —
+    // prevents cross-case hold interference and Cloudflare KV hold cache propagation delays.
+    const caseDraft = makeTestDraft({ slug: makeTestSlug('qatest-pin') }).pubDraft;
+    const caseBind = await computeOwnerBind(caseDraft, owner.owner_pub);
+    canaries.slugs.push(caseDraft.slug);
+    canaries.hex.push(caseBind);
+    let body = { ...c.body, draft: caseDraft };
+    if (c.remoteSafe) {
+      const auth = { ...body.authorization };
+      if (c.id === 'pin_nonce') {
+        auth.nonce = ('0x' + 'ab'.repeat(32)) === ('0x' + caseBind) ? ('0x' + 'cd'.repeat(32)) : ('0x' + 'ab'.repeat(32));
+      } else {
+        auth.nonce = '0x' + caseBind;
+      }
+      body = { ...body, authorization: auth };
+    }
     if (c.wrongDomain) {
       // Signed with a real secp256k1 key, but over the WRONG EIP-712 domain (chainId or verifyingContract).
       if (!payerKey) {
         payerKey = generatePrivateKey();
       }
       const addr = privateKeyToAccount(payerKey).address;
-      const auth = makeAuthorization({ from: addr, to: payTo, value: priceUnits, nonce: '0x' + bindHex });
+      const auth = makeAuthorization({ from: addr, to: payTo, value: priceUnits, nonce: '0x' + caseBind });
       const sig = await signEip3009(payerKey, auth, { chainId: c.wrongDomain.chainId, asset: c.wrongDomain.asset, name: 'USD Coin', version: '2' });
-      body = { rail: 'x402-eip3009', draft: pubDraft, owner_pub: owner.owner_pub, eip3009_signature: sig, authorization: auth };
+      body = { rail: 'x402-eip3009', draft: caseDraft, owner_pub: owner.owner_pub, eip3009_signature: sig, authorization: auth };
     }
     const vBefore = mock ? mock.stats.verifyCount : 0;
     const sBefore = mock ? mock.stats.settleCount : 0;
