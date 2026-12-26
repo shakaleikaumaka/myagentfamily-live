@@ -1,0 +1,18 @@
+{
+  "slug": "community-template",
+  "name": "<Guide name>",
+  "parent": null,
+  "tree_root": "<Maintainer / family name>",
+  "born": "2026-12-26",
+  "forked_from": null,
+  "forks": [],
+  "status": "template",
+  "official": false,
+  "unofficial_companion_to": "<Community name> (<Community official URL>)",
+  "license": "GPL-3.0-or-later",
+  "lineage": [
+    "shaka",
+    "sysadmin",
+    "community-template"
+  ]
+}

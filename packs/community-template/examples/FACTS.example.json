@@ -1,0 +1,25 @@
+{
+  "format": "community-facts/0.1",
+  "community": "EXAMPLE ONLY — reserved documentation domains (IANA), not a community. Replace every row with facts from YOUR community's own official pages.",
+  "official_url": "https://example.org/",
+  "facts": [
+    {
+      "fact": "The example.org domain is for use in documentation examples without needing permission.",
+      "source_url": "https://example.org/",
+      "read_date": "2026-12-26",
+      "quote_or_basis": "\"This domain is for use in documentation examples without needing permission.\""
+    },
+    {
+      "fact": "Domains such as example.com and example.org are maintained for documentation purposes.",
+      "source_url": "https://www.iana.org/help/example-domains",
+      "read_date": "2026-12-26",
+      "quote_or_basis": "\"A number of domains such as example.com and example.org are maintained for documentation purposes.\""
+    },
+    {
+      "fact": "The example domains are not available for registration or transfer.",
+      "source_url": "https://www.iana.org/help/example-domains",
+      "read_date": "2026-12-26",
+      "quote_or_basis": "\"They are not available for registration or transfer.\""
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+community-template — an unofficial community-guide template (pack ohana-agent-pack/0.1).
+
+Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)
+
+A machine that says so: every agent woken from this pack is an AI agent (a machine), not a person, and says so.
+Unofficial: not affiliated with or endorsed by any community unless that community says so in its own words.
+
+This pack: code/config (agent.yaml, fork.json, door-kit.json, FACTS.schema.json, verify.mjs) GPL-3.0-or-later ·
+SOUL.md, BOOT.md, PACK.md, NOTICE.md, MEMORY.seed, README.md and other creative text CC BY-SA 4.0.
+Forks: keep this NOTICE, keep both licences, keep the words "unofficial companion", keep source URL + read date on
+every fact, never invent floors/hours/room names/prices/capacity/people, no daily whereabouts, takedown first,
+offer never compete — add your name next to ours, never instead. See NOTICE.md for the full notice.

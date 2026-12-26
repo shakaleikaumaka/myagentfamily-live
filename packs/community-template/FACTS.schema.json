@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$comment": "SPDX-License-Identifier: GPL-3.0-or-later · Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)",
+  "title": "Community guide source-backed facts (community-facts/0.1)",
+  "description": "Facts about ONE community, each supported by a short quote or precise basis from a page the community itself publishes, with exact source_url and read_date.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "community",
+    "facts"
+  ],
+  "properties": {
+    "format": {
+      "const": "community-facts/0.1",
+      "description": "Format identifier — keep this exact string."
+    },
+    "community": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The community's name (replace <Community name> with its real name)."
+    },
+    "official_url": {
+      "type": "string",
+      "pattern": "^https?://[^\\s]+$",
+      "description": "The community's main official public URL."
+    },
+    "facts": {
+      "type": "array",
+      "minItems": 0,
+      "description": "Zero or more source-backed facts. A guide needs at least 3 verified starter facts before waking on a public door; each fact item carries { fact, source_url, read_date, quote_or_basis }.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact",
+          "source_url",
+          "read_date",
+          "quote_or_basis"
+        ],
+        "properties": {
+          "fact": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One plain-language statement the guide may say, never broader than quote_or_basis supports."
+          },
+          "source_url": {
+            "type": "string",
+            "pattern": "^https?://[^\\s]+$",
+            "description": "Exact public URL on the community's own official website or channel where the fact appears."
+          },
+          "read_date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Calendar date YYYY-MM-DD when you actually read the page."
+          },
+          "quote_or_basis": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Short verbatim quote from that page (preferred), or exact section/paragraph basis naming where on the page it is stated."
+          }
+        }
+      }
+    }
+  }
+}
