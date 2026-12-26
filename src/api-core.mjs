@@ -37,6 +37,7 @@ import {
   renderTakedownDonePage,
   buildOhanaJson
 } from './family-page.mjs';
+import { handleGiftCouponBirth } from './coupons.mjs';
 
 export function getPaymentConfig(env) {
   return payConfigFromPay(env);
@@ -225,9 +226,9 @@ async function handleBirth(request, env) {
   }
 
   const rail = body.rail;
-  if (rail !== 'x402-eip3009' && rail !== 'plain-transfer') {
+  if (rail !== 'x402-eip3009' && rail !== 'plain-transfer' && rail !== 'gift-coupon') {
     safeLog('birth', false, 'bad_rail');
-    return jsonRes({ ok: false, error: 'bad_rail', message: 'Choose x402-eip3009 or plain-transfer as the payment rail.' }, 400);
+    return jsonRes({ ok: false, error: 'bad_rail', message: 'Choose x402-eip3009, plain-transfer or gift-coupon as the rail.' }, 400);
   }
   if (rail === 'plain-transfer' && env.ENABLE_PLAIN_TRANSFER !== '1') {
     safeLog('birth', false, 'plain_rail_disabled');
@@ -251,6 +252,23 @@ async function handleBirth(request, env) {
   if (xp) {
     safeLog('birth', false, xp.error);
     return jsonRes({ ok: false, error: xp.error, message: xp.message, retryable: true }, 402);
+  }
+
+  if (rail === 'gift-coupon') {
+    // Gift coupon rail: only gift_code (string <= 80 chars) is read — payment fields are never used.
+    // Note: body.gift_code on x402-eip3009 / plain-transfer rails is NEVER read (ignored above and below).
+    const out = await handleGiftCouponBirth(env, request, {
+      pubDraft,
+      hasValues,
+      ownerPub,
+      capsuleSha,
+      doorSha,
+      recoveryKid,
+      cfg,
+      giftCodeRaw: body.gift_code
+    });
+    safeLog('birth', Boolean(out && out.body && out.body.ok), (out && out.logCode) || (out && out.body && out.body.error) || 'error');
+    return jsonRes(out.body, out.status);
   }
 
   // Slug reservation BEFORE settle so two buyers can never settle the same slug.
@@ -503,7 +521,7 @@ async function handleFamilyPath(env, method, rawSlug, rest, isBareSlugPath, sear
   if (isJsonFamily) {
     const pub = { ...fam };
     delete pub.values;
-    return jsonRes({ ...pub, family_url: '/f/' + rawSlug + '/' }, 200);
+    return jsonRes({ ...pub, receipt_tx: pub.receipt && pub.receipt.tx ? pub.receipt.tx : null, family_url: '/f/' + rawSlug + '/' }, 200);
   }
   return jsonRes(buildOhanaJson(fam), 200);
 }

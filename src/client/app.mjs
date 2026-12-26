@@ -675,6 +675,14 @@ function startBrowserApp() {
       subyStatusKey: ''
     };
 
+    const giftState = {
+      linkMode: false,
+      checkedKey: null,
+      checkSeq: 0,
+      homeParent: null,
+      homeNext: null
+    };
+
     let planCfg = { ...DEFAULT_PLAN };
     const walletMap = new Map();
     let slugTimer = null;
@@ -718,6 +726,7 @@ function startBrowserApp() {
       renderWalletButtons();
       renderSubyCard();
       renderRailSelector();
+      renderGiftLangState();
       if (state.step === 3 && state.lastResult) renderStep3Texts();
     });
 
@@ -1067,6 +1076,7 @@ function startBrowserApp() {
         }
         loadPlanAndSuby();
       }
+      placeGiftPanel();
       window.scrollTo(0, 0);
     }
 
@@ -1473,6 +1483,230 @@ function startBrowserApp() {
       if (b) b.addEventListener('click', onRunFree);
     }
 
+    // ---- $12 family gift coupon (runs ONLY inside /new #new-root with #gift-panel present) ----
+    if ($('gift-code-input') && $('gift-panel')) {
+      giftState.homeParent = $('gift-panel').parentNode;
+      giftState.homeNext = $('gift-panel').nextSibling;
+    }
+
+    function normalizeGiftKey(raw) {
+      return String(raw || '').trim().toUpperCase().replace(/[\s-]+/g, '');
+    }
+
+    // Gift-link landing (/new?gift=...) shows the gift card above Step 1 so it is immediately visible
+    // while naming; on Step 2 it sits in its normal in-flow slot below rails-heading. Never floating.
+    function placeGiftPanel() {
+      const panel = $('gift-panel');
+      if (!panel || !giftState.homeParent) return;
+      if (state.step !== 2 && giftState.linkMode && !panel.hidden) {
+        const s1 = $('step-1');
+        if (s1 && s1.parentNode && (panel.parentNode !== s1.parentNode || panel.nextSibling !== s1)) {
+          s1.parentNode.insertBefore(panel, s1);
+        }
+      } else {
+        const parent = giftState.homeParent;
+        const ref = giftState.homeNext && giftState.homeNext.parentNode === parent ? giftState.homeNext : null;
+        const inRightSpot = panel.parentNode === parent && (ref ? panel.nextSibling === ref : panel === parent.lastElementChild);
+        if (!inRightSpot) parent.insertBefore(panel, ref);
+      }
+    }
+
+    function setGiftStatusText(msg, isError = false) {
+      setStatus($('gift-status'), msg, isError);
+    }
+
+    function showGiftError(msg) {
+      const box = $('gift-error');
+      const txt = $('gift-error-text');
+      if (txt) txt.textContent = msg || '';
+      if (box) box.hidden = !msg;
+    }
+
+    function syncGiftOpenBtn() {
+      const btn = $('gift-open-btn');
+      if (!btn) return;
+      const cur = $('gift-code-input') ? normalizeGiftKey($('gift-code-input').value) : '';
+      btn.disabled = Boolean(state.busy) || !giftState.checkedKey || giftState.checkedKey !== cur;
+    }
+
+    function setGiftButtonsDisabled(disabled) {
+      for (const id of ['gift-check-btn', 'show-gift-btn']) {
+        const b = $(id);
+        if (b) b.disabled = disabled;
+      }
+      syncGiftOpenBtn();
+    }
+
+    function renderGiftLangState() {
+      if (!$('gift-panel') || !$('gift-code-input')) return;
+      syncGiftOpenBtn();
+      if (giftState.checkedKey && normalizeGiftKey($('gift-code-input').value) === giftState.checkedKey) {
+        setGiftStatusText(t('gift.applied'), false);
+      }
+    }
+
+    async function checkGiftCode({ allowWhileBusy = false } = {}) {
+      if (!$('gift-code-input') || !$('gift-panel')) return { valid: false };
+      if (state.busy && !allowWhileBusy) return { valid: false, busy: true };
+      const input = $('gift-code-input');
+      const raw = input.value || '';
+      if (!raw.trim()) {
+        giftState.checkedKey = null;
+        syncGiftOpenBtn();
+        setGiftStatusText(t('gift.empty'), true);
+        showGiftError(t('gift.empty'));
+        return { valid: false, empty: true };
+      }
+      const mySeq = ++giftState.checkSeq;
+      setGiftStatusText(t('gift.checking'), false);
+      showGiftError('');
+      if ($('gift-check-btn')) $('gift-check-btn').disabled = true;
+      try {
+        const { ok, data } = await fetchJson('/api/coupons/check', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ code: raw.slice(0, 80) })
+        }, 12000);
+        if (mySeq !== giftState.checkSeq) return { valid: false, stale: true };
+        if (ok && data && data.valid === true) {
+          giftState.checkedKey = normalizeGiftKey(raw);
+          setGiftStatusText(t('gift.applied'), false);
+          showGiftError('');
+          return { valid: true };
+        }
+        giftState.checkedKey = null;
+        if (ok && data && data.valid === false) {
+          setGiftStatusText(t('gift.invalid'), true);
+          showGiftError(t('gift.invalid'));
+          return { valid: false, invalid: true };
+        }
+        setGiftStatusText(t('gift.checkUnavailable'), true);
+        showGiftError(t('gift.checkUnavailable'));
+        return { valid: false, unavailable: true };
+      } catch {
+        if (mySeq !== giftState.checkSeq) return { valid: false, stale: true };
+        giftState.checkedKey = null;
+        setGiftStatusText(t('gift.checkUnavailable'), true);
+        showGiftError(t('gift.checkUnavailable'));
+        return { valid: false, unavailable: true };
+      } finally {
+        if (mySeq === giftState.checkSeq) {
+          if ($('gift-check-btn')) $('gift-check-btn').disabled = state.busy;
+          syncGiftOpenBtn();
+        }
+      }
+    }
+
+    async function onOpenGift() {
+      if (state.busy) return;
+      state.busy = true; // synchronous double-tap lock before first await — shared with wallet & free flows
+      setPayButtonsDisabled(true);
+      setFreeButtonsDisabled(true);
+      setGiftButtonsDisabled(true);
+      showGiftError('');
+      try {
+        // 1. Confirm code validity via server BEFORE building/sealing any artifacts.
+        const codeRes = await checkGiftCode({ allowWhileBusy: true });
+        if (!codeRes || !codeRes.valid) return;
+
+        // 2. Validate local draft before building keys/capsule.
+        const v = buildDraftFromInputs({ includeValues: true });
+        if (!v.ok) {
+          const msg = v.key ? t(v.key) : v.message;
+          showStep1Error(v);
+          setGiftStatusText(msg, true);
+          showGiftError(msg);
+          return;
+        }
+        showStep1Error(null);
+        if (state.slugCheckedFor === v.draft.slug && ['taken', 'held', 'blocked'].includes(state.slugState)) {
+          const msg = t('err.slugTakenLong');
+          setGiftStatusText(msg, true);
+          showGiftError(msg);
+          return;
+        }
+
+        // 3. Build real browser keys + sealed capsule + zip locally, then redeem gift coupon on server.
+        setGiftStatusText(t('gift.building'), false);
+        const kit = await loadKit();
+        if (typeof kit.giftBirth !== 'function') throw new Error('gift kit unavailable');
+        if (!state.session) state.session = await kit.createOwnerSession();
+        const rawCode = $('gift-code-input') ? $('gift-code-input').value : '';
+        const res = await kit.giftBirth({
+          session: state.session,
+          draft: draftWithValues(v.draft),
+          giftCode: rawCode,
+          origin: window.location.origin,
+          onStatus: (msg) => {
+            if (typeof msg === 'string' && msg) setGiftStatusText(cleanStatusText(msg, t('gift.opening')), false);
+          }
+        });
+        if (res && res.ok) {
+          giftState.checkedKey = null;
+          syncGiftOpenBtn();
+          showStep3({
+            ...res,
+            name: v.draft.name,
+            slug: res.slug || v.draft.slug,
+            recovery_text: res.recovery_text || state.session.recovery_text,
+            recovery_kid: res.recovery_kid || state.session.recovery_kid,
+            family_url: res.family_url || (res.slug ? `/f/${res.slug}/` : null),
+            receipt: res.receipt || null,
+            mode: 'gift-coupon'
+          }, state.session);
+        } else {
+          const msg = cleanStatusText(res && res.message, t('gift.birthFailed'));
+          setGiftStatusText(msg, true);
+          showGiftError(msg);
+          if (res && res.error === 'gift_code_unavailable') giftState.checkedKey = null;
+          // slug_taken / slug_blocked keep checkedKey so a fresh web name works immediately;
+          // $0 self-run card and $12 options are never hidden or disabled after this attempt.
+        }
+      } catch {
+        setGiftStatusText(t('gift.networkError'), true);
+        showGiftError(t('gift.networkError'));
+      } finally {
+        state.busy = false;
+        setPayButtonsDisabled(false);
+        setFreeButtonsDisabled(false);
+        setGiftButtonsDisabled(false);
+        syncGiftOpenBtn();
+      }
+    }
+
+    if ($('show-gift-btn') && $('gift-panel')) {
+      $('show-gift-btn').addEventListener('click', () => {
+        const panel = $('gift-panel');
+        panel.hidden = !panel.hidden;
+        $('show-gift-btn').setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+        placeGiftPanel();
+      });
+    }
+    if ($('gift-check-btn')) {
+      $('gift-check-btn').addEventListener('click', () => { checkGiftCode().catch(() => {}); });
+    }
+    if ($('gift-open-btn')) {
+      $('gift-open-btn').addEventListener('click', () => { onOpenGift().catch(() => {}); });
+    }
+    if ($('gift-code-input')) {
+      $('gift-code-input').addEventListener('input', () => {
+        giftState.checkSeq += 1; // ignore any in-flight check response for older text
+        const cur = normalizeGiftKey($('gift-code-input').value);
+        if (giftState.checkedKey && giftState.checkedKey !== cur) {
+          giftState.checkedKey = null;
+          setGiftStatusText(cur ? t('gift.recheck') : '', false);
+          showGiftError('');
+        }
+        syncGiftOpenBtn();
+      });
+      $('gift-code-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          checkGiftCode().catch(() => {});
+        }
+      });
+    }
+
     // ---- Multi-rail selector ----
     function subyIsReady() {
       const c = state.subyConfig;
@@ -1801,6 +2035,12 @@ function startBrowserApp() {
     }
 
     // ---- Step 3 ----
+    function isGiftStep3Result(result) {
+      if (!result) return false;
+      const r = result.receipt;
+      return result.mode === 'gift-coupon' || Boolean(r && (r.kind === 'family-gift-coupon' || r.rail === 'gift-coupon'));
+    }
+
     function showStep3(result, session) {
       state.lastResult = result;
       state.session = session || state.session;
@@ -1811,6 +2051,7 @@ function startBrowserApp() {
       if ($('recovery-code')) $('recovery-code').textContent = result.recovery_text || '';
       if ($('share-family-btn')) $('share-family-btn').textContent = t('s3.share');
 
+      const giftMode = isGiftStep3Result(result);
       const hasPage = Boolean(result.family_url);
       if ($('s3-page-block')) $('s3-page-block').hidden = !hasPage;
       if ($('family-page-link') && hasPage) {
@@ -1822,14 +2063,16 @@ function startBrowserApp() {
       const r = result.receipt || null;
       if ($('receipt-card')) $('receipt-card').hidden = !r;
       if (r) {
-        const unitsNum = r.units != null && Number.isFinite(Number(r.units)) ? Number(r.units) / 1e6 : Number(planCfg.price_usd);
-        const priceStr = Number.isInteger(unitsNum) ? String(unitsNum) : unitsNum.toFixed(2);
-        const payLabel = r.pay_to && String(r.pay_to).toLowerCase() !== String(planCfg.pay_to).toLowerCase()
-          ? shortAddress(r.pay_to)
-          : (planCfg.pay_to_label || 'osoartist.eth');
-        const netLabel = r.network === 'base-sepolia' ? 'Base Sepolia' : (r.network === 'base' || !r.network ? 'Base' : String(r.network));
-        if ($('receipt-line')) $('receipt-line').textContent = `${priceStr} USDC → ${payLabel} · ${netLabel}`;
-        const tx = r.tx || result.txHash || '';
+        if (!giftMode) {
+          const unitsNum = r.units != null && Number.isFinite(Number(r.units)) ? Number(r.units) / 1e6 : Number(planCfg.price_usd);
+          const priceStr = Number.isInteger(unitsNum) ? String(unitsNum) : unitsNum.toFixed(2);
+          const payLabel = r.pay_to && String(r.pay_to).toLowerCase() !== String(planCfg.pay_to).toLowerCase()
+            ? shortAddress(r.pay_to)
+            : (planCfg.pay_to_label || 'osoartist.eth');
+          const netLabel = r.network === 'base-sepolia' ? 'Base Sepolia' : (r.network === 'base' || !r.network ? 'Base' : String(r.network));
+          if ($('receipt-line')) $('receipt-line').textContent = `${priceStr} USDC → ${payLabel} · ${netLabel}`;
+        }
+        const tx = giftMode ? '' : (r.tx || result.txHash || '');
         if ($('receipt-tx-link') && tx) {
           const base = (r.network === 'base-sepolia' || planCfg.chain_id === 84532) ? 'https://sepolia.basescan.org/tx/' : 'https://basescan.org/tx/';
           $('receipt-tx-link').setAttribute('href', `${base}${tx}`);
@@ -1837,9 +2080,10 @@ function startBrowserApp() {
           $('receipt-tx-link').hidden = false;
         } else if ($('receipt-tx-link')) {
           $('receipt-tx-link').hidden = true;
+          if (giftMode) $('receipt-tx-link').removeAttribute('href');
         }
-        if ($('copy-tx-btn')) $('copy-tx-btn').hidden = !tx;
-        if ($('receipt-time')) $('receipt-time').textContent = formatReceiptTime(r.settled || result.settled || new Date().toISOString(), uiLang);
+        if ($('copy-tx-btn')) $('copy-tx-btn').hidden = giftMode || !tx;
+        if (!giftMode && $('receipt-time')) $('receipt-time').textContent = formatReceiptTime(r.settled || result.settled || new Date().toISOString(), uiLang);
         if ($('receipt-kept')) $('receipt-kept').textContent = KEPT_ONCE_LINE;
       }
       if ($('s3-self-block')) $('s3-self-block').hidden = hasPage;
@@ -1850,14 +2094,34 @@ function startBrowserApp() {
     function renderStep3Texts() {
       const result = state.lastResult;
       if (!result) return;
+      const giftMode = isGiftStep3Result(result);
       if ($('s3-heading')) $('s3-heading').textContent = `${t('s3.title', { name: state.lastFamilyName })} 🌺`;
-      if ($('s3-subline')) $('s3-subline').textContent = result.family_url ? t('s3.hostedSub') : t('s3.selfSub');
+      if ($('s3-subline')) $('s3-subline').textContent = giftMode ? t('gift.subline') : (result.family_url ? t('s3.hostedSub') : t('s3.selfSub'));
       if ($('family-page-link') && result.family_url) {
         const absUrl = new URL(result.family_url, window.location.origin).href;
         $('family-page-link').textContent = t('s3.pageLink', { url: absUrl });
       }
-      if (result.receipt && $('receipt-time')) {
-        $('receipt-time').textContent = formatReceiptTime(result.receipt.settled || result.settled || new Date().toISOString(), uiLang);
+      if ($('receipt-card')) $('receipt-card').setAttribute('data-plan-kind', giftMode ? 'gift-coupon' : (result.receipt ? 'paid' : ''));
+      const cashoutBox = document.querySelector('#receipt-card .receipt-cashout');
+      if (giftMode) {
+        // Honest gift step-3 card: gift receipt wording, never USDC/on-chain paid line, no tx or cash-out links.
+        if ($('receipt-heading')) $('receipt-heading').textContent = t('gift.receiptTitle');
+        if ($('receipt-line')) $('receipt-line').textContent = t('gift.receiptLine');
+        if ($('receipt-detail')) { $('receipt-detail').textContent = t('gift.receiptDetail'); $('receipt-detail').hidden = false; }
+        if ($('receipt-tx-link')) { $('receipt-tx-link').hidden = true; $('receipt-tx-link').removeAttribute('href'); }
+        if ($('copy-tx-btn')) $('copy-tx-btn').hidden = true;
+        if ($('receipt-time')) {
+          const at = result.receipt && result.receipt.redeemed_at;
+          $('receipt-time').textContent = at ? formatReceiptTime(at, uiLang) : '';
+        }
+        if (cashoutBox) cashoutBox.hidden = true;
+      } else {
+        if ($('receipt-heading')) $('receipt-heading').textContent = t('s3.receipt');
+        if ($('receipt-detail')) { $('receipt-detail').textContent = ''; $('receipt-detail').hidden = true; }
+        if (cashoutBox) cashoutBox.hidden = false;
+        if (result.receipt && $('receipt-time')) {
+          $('receipt-time').textContent = formatReceiptTime(result.receipt.settled || result.settled || new Date().toISOString(), uiLang);
+        }
       }
     }
 
@@ -2036,6 +2300,23 @@ function startBrowserApp() {
     const forkSlug = (bootParams.get('fork') || '').trim();
     const payWanted = bootParams.get('pay') === '1' || window.location.hash === '#pay';
     const subyReturn = bootParams.get('suby') === 'return';
+
+    // Gift link /new?gift=...: read code into JS state, prefill + auto-check once, then clean ?gift= from
+    // address bar (preserving other query params like lang and #d= fragment) so screenshots don't expose it.
+    const giftParam = bootParams.get('gift');
+    if (typeof giftParam === 'string' && giftParam.length > 0 && $('gift-panel') && $('gift-code-input')) {
+      giftState.linkMode = true;
+      $('gift-code-input').value = giftParam.slice(0, 40);
+      $('gift-panel').hidden = false;
+      if ($('show-gift-btn')) $('show-gift-btn').setAttribute('aria-expanded', 'true');
+      placeGiftPanel();
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.delete('gift');
+        window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch { /* history unavailable — code stays only in memory */ }
+      checkGiftCode().catch(() => {});
+    }
 
     (async () => {
       let draftValid = false;

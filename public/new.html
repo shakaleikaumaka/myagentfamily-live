@@ -113,6 +113,29 @@
       <p id="suby-return-banner" class="suby-return-banner" aria-live="polite" hidden></p>
 
       <h2 id="rails-heading" class="subhead" data-i18n="rail.groupLabel">Choose how to pay — one option</h2>
+
+      <div class="gift-toggle-row">
+        <button type="button" class="btn btn-quiet gift-show-btn" id="show-gift-btn" aria-expanded="false" aria-controls="gift-panel" data-i18n="gift.show">🎁 Have a $12 family gift code?</button>
+      </div>
+
+      <section id="gift-panel" class="card gift-card" aria-labelledby="gift-title" hidden>
+        <h2 class="subhead" id="gift-title" data-i18n="gift.title">Open with a $12 family gift coupon</h2>
+        <p id="gift-body" data-i18n="gift.body">A gift covers the $12 opening fee. You still make your own keys and recovery file right here in your browser — no wallet needed.</p>
+        <div class="field gift-code-field">
+          <label for="gift-code-input" data-i18n="gift.codeLabel">Your gift code</label>
+          <input type="text" id="gift-code-input" class="gift-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" data-i18n-placeholder="gift.codePh" placeholder="FAM-XXXX-XXXX-XXXX-XXXX">
+        </div>
+        <div class="btn-row gift-btn-row">
+          <button type="button" class="btn btn-alt" id="gift-check-btn" data-i18n="gift.check">Check code</button>
+          <button type="button" class="btn" id="gift-open-btn" data-i18n="gift.open" disabled>Open my family with gift — $0</button>
+        </div>
+        <p id="gift-status" class="status-line" role="status" aria-live="polite"></p>
+        <div id="gift-error" class="error-line" role="alert" hidden>
+          <span id="gift-error-text"></span>
+          <p class="muted-small gift-error-alt" data-i18n="gift.otherOptions">You can still pay $12 above or run it free ($0) below — those never need a gift code.</p>
+        </div>
+      </section>
+
       <div class="rail-stack" id="rail-selector" role="radiogroup" aria-labelledby="rails-heading">
 
         <!-- Option 1 · Crypto wallet / agent wallet -->
@@ -287,9 +310,10 @@
         <p><a id="family-page-link" class="btn btn-alt" href="/">🏡 Your page</a></p>
       </div>
 
-      <div class="card receipt-card" id="receipt-card" hidden>
-        <h2 data-i18n="s3.receipt">Receipt</h2>
+      <div class="card receipt-card" id="receipt-card" data-plan-kind="" hidden>
+        <h2 id="receipt-heading" data-i18n="s3.receipt">Receipt</h2>
         <p id="receipt-line" class="receipt-line"></p>
+        <p id="receipt-detail" class="muted-small" hidden></p>
         <p class="receipt-meta"><a id="receipt-tx-link" href="https://basescan.org" target="_blank" rel="noopener noreferrer"></a> <button type="button" class="btn btn-quiet btn-mini" id="copy-tx-btn" data-i18n="s3.copyTx">Copy full hash</button></p>
         <p id="receipt-time" class="muted-small"></p>
         <p id="receipt-kept" class="kept-line">opens your family; its page is kept as long as it is kept — if that ever changes we tell you first, and your folder is always yours.</p>

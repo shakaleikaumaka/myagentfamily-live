@@ -4,6 +4,7 @@ import { handleSeal } from './seal-route.mjs';
 import { handleAgentDoor } from './agent-door.mjs';
 import { handlePeer } from './peer.mjs';
 import { handleSuby } from './suby.mjs';
+import { handleCoupons } from './coupons.mjs';
 import { handleCore } from './api-core.mjs';
 import { withMp4RangeSupport } from './media-range.mjs';
 
@@ -31,7 +32,7 @@ export default {
         url.hostname = 'myagentfamily.com';
         return withSecurity(Response.redirect(url.toString(), 301));
       }
-      for (const h of [handleSeal, handleSuby, handleAgentDoor, handlePeer, handleCore]) {
+      for (const h of [handleSeal, handleSuby, handleAgentDoor, handlePeer, handleCoupons, handleCore]) {
         const res = await h(request, env, ctx, url);
         if (res) return withSecurity(res);
       }

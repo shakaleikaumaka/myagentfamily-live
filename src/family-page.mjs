@@ -209,6 +209,32 @@ const KEPT_ONCE_TH = 'เปิดครอบครัวของคุณ · 
 function receiptBlockHtml(family, lang = 'en') {
   const keptLine = lang === 'th' ? KEPT_ONCE_TH : KEPT_ONCE_LINE;
   const r = family.receipt;
+  if (family.plan_kind === 'gift-coupon') {
+    // Honest gift coupon card: hosting fee gifted, $0 at checkout, NO tx hash and NO explorer link ever.
+    const copy = lang === 'th'
+      ? {
+          title: '🎁 คูปองของขวัญครอบครัว',
+          line: 'เปิดครอบครัวด้วยคูปองของขวัญครอบครัวมูลค่า $12 — ค่าเปิดตัวเป็นของขวัญ ชำระ $0 ตอนเปิด',
+          detail: 'ค่าดูแลเป็นของขวัญ (มูลค่า $12) — ไม่มีการใช้กระเป๋าเงิน และไม่มีการโอน USDC'
+        }
+      : lang === 'zh'
+        ? {
+            title: '🎁 家庭礼物券',
+            line: '使用 $12 家庭礼物券开启 — 托管费已作为礼物赠送，结账时支付 $0。',
+            detail: '托管费作为礼物赠送（价值 $12）—— 无需钱包，没有发生任何 USDC 转账。'
+          }
+        : {
+            title: '🎁 Gift Coupon',
+            line: 'Opened with a $12 family gift coupon — hosting fee gifted, $0 paid at checkout.',
+            detail: 'Hosting fee gifted ($12 value) — no wallet needed and no USDC transfer was made.'
+          };
+    return `<div class="card receipt" data-plan-kind="gift-coupon" data-rail="gift-coupon">
+<h2>${escapeHtml(copy.title)}</h2>
+<p><strong>${escapeHtml(copy.line)}</strong></p>
+<p class="muted">${escapeHtml(copy.detail)}</p>
+<p class="kept-line">${keptLine}</p>
+</div>`;
+  }
   if (r && typeof r === 'object' && (family.plan_kind === 'paid' || r.rail === 'suby')) {
     const rawNum = Number(r.units) / 1e6;
     const amountText = Number.isFinite(rawNum) ? String(Number(rawNum.toFixed(6))) : '12';
@@ -301,6 +327,7 @@ export function renderFamilyPage(family) {
   const ownerHtml = f.owner_pub
     ? `<p>🔏 Owner key: <code>${escapeHtml(shortOwnerPub(f.owner_pub))}</code></p>`
     : `<p>🔏 Owner key: bound when its steward claims the keys</p>`;
+  const whatWeKeepReceiptLabel = f.plan_kind === 'gift-coupon' ? 'the gift coupon receipt' : 'the payment receipt';
 
   const body = `
 <h1>🌺 ${escapeHtml(String(f.name || slug))}</h1>
@@ -319,7 +346,7 @@ ${receiptBlockHtml(f, f.lang || "en")}
 <div class="card">
 ${ownerHtml}
 ${capsuleHtml}
-<p class="muted">What we keep: your family's name, its agents' names, your public key and the payment receipt. What we can't see: your keys and your agents' memory.</p>
+<p class="muted">What we keep: your family's name, its agents' names, your public key and ${whatWeKeepReceiptLabel}. What we can't see: your keys and your agents' memory.</p>
 </div>
 ${sealBlockHtml(f)}
 ${mirrorsBlockHtml(f)}
