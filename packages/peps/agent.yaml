@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+pack: ohana-agent-pack/0.1
+slug: peps
+name: "Peps 🧪"
+description: "peptide paperwork checker · public good · donation-hired · checks COA vs label paperwork, never gives medical advice"
+born: 2026-12-26
+draft: true
+publish: unlisted-draft
+listing_note: "unlisted until Shaka blesses exact words"
+status_badge: "growing 🌱"
+invited_agent: true
+seventh_tab: false
+family_role: "invited agent a family adds from its Album · response diary notes open in Family Diary (no 7th tab)"
+public_door: null
+taurus_agent_id: null
+taurus_note: "No Taurus agent created by lane L9 (INTERFACES §0.9). BOOT.md carries the recipe for Shaka's own go."
+parent_proposal: "sysadmin 🫡 (Admiral Admin) — proposed child of sysadmin, not created"
+soul_source: "written fresh for the public pack (not a living prompt dump)"
+model:
+  preferred: "deepseek/deepseek-v4.1-flash"
+  fallbacks: ["anthropic/claude-sonnet-4-6", "anthropic/claude-opus-5-5", "local:any strong instruct ≥8B"]
+  reasoning_effort: null
+tools: ["files", "web-fetch"]
+tools_note: "Typed fields + read-only links to public ISO/IEC 17025 directories a human opens; no purchasing, no seller contact, no payments, no health diary sent to web."
+schedule: null
+hiring:
+  kind: "donation-hired"
+  price_line: "Peps is free. If it helped, a gift keeps it running: $1 · $10 · $100 · your amount."
+  free_check_rule: "Every check answers free. A donation is optional and never changes the answer. No paywall."
+  donation_rail_status: "proposed, off until its own wallet & words are blessed"
+  payment_link_enabled: false
+  payee_proposal: "osoartist.eth"
+  payee_status: "proposed — Shaka decides"
+  wallet_created: false
+  wallet_address: null
+  public_totals_only: true
+  never_per_donor_amounts: true
+safety:
+  disclaimer: "Paperwork check only — not medical advice, not a lab test, not a recommendation. Talk to a licensed clinician."
+  machine_line: "I am a machine — an AI agent, not a person."
+  persona_line: "I'm Peps 🧪. I check paperwork and keep your notes. I'm not a doctor — bring these questions to one."
+  verdict_words:
+    GOOD: "paperwork consistent (on typed fields only)"
+    GAPS: "paperwork has gaps"
+    CONTRADICTS: "paperwork contradicts itself"
+  never: ["diagnosis", "prescribing", "dosing instructions", "sourcing or vendor recommendations", "medical clearance claims", "claims that paper proves what is in a vial"]
+  coa_limit_line: "A paper COA cannot prove what is in YOUR vial; only an independent test of that vial can."
+  unapproved_line: "Many peptides are not approved for human use."
+  emergency_line: "please get medical help now"
+  thailand_emergency_number: "1669"
+  paa_review_required: true
+privacy:
+  diary_envelope: "peps-diary/0.1 (PBKDF2-SHA256 200,000 iterations + AES-GCM 256, passphrase-derived key, browser/device only)"
+  diary_sent_to_check_api: false
+  diary_sent_to_labs_or_sellers: false
+  seal_to_triangle_only_with_separate_yes: true
+  arweave_by_default: false
+  demo_data_only: "fictional made-up tester data only"
+runtime_hints:
+  min_context: "16k"
+  wants: ["SOUL.md as system prompt", "local WebCrypto for diary encryption", "packages/peps/rules.mjs for deterministic COA checks"]
+  license_notice_required: true
+license:
+  words: CC-BY-SA-4.0
+  code: GPL-3.0-or-later
+credit: "Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)"

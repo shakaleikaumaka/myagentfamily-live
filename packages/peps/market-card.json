@@ -1,0 +1,51 @@
+{
+  "spec": "ohana-market-card/0.1",
+  "draft": true,
+  "listing_note": "unlisted until Shaka blesses exact words",
+  "status_badge": "growing 🌱",
+  "honest_stage_line": "Proven in our own family during the sprint; public listing only after Shaka blesses exact words",
+  "slug": "peps",
+  "name": "Peps 🧪",
+  "emoji": "🧪",
+  "title": "🧪 Peps · checks peptide paperwork · free, gifts welcome",
+  "tagline": "the peptide paperwork checker · a public good",
+  "summary": "Peps checks that a vial's label and its lab certificate tell the same story: batch, lab, identity, purity, amount, endotoxin, sterility, cold chain, expiry. It flags gaps and contradictions, keeps your private response diary (locked in your browser), and writes questions for your doctor.",
+  "machine_note": "Peps is a machine (an AI agent, not a person). It checks paperwork and keeps notes. It doesn't diagnose, prescribe, set doses or tell you where to buy.",
+  "coa_limit_line": "Paper can't prove what's in your vial; only an independent test can.",
+  "disclaimer": "Paperwork check only — not medical advice, not a lab test, not a recommendation. Talk to a licensed clinician.",
+  "invited_agent": true,
+  "seventh_tab": false,
+  "hiring": {
+    "kind": "donation-hired",
+    "price_note": "Peps is free. If it helped, a gift keeps it running: $1 · $10 · $100 · your amount (proposed amounts, not a live rail).",
+    "free_check_rule": "Every check answers free; a donation is optional and never changes the answer.",
+    "donation_rail_status": "proposed, off until its own wallet & words are blessed",
+    "payment_link_enabled": false,
+    "payment_url": null,
+    "payee_proposal": "osoartist.eth",
+    "payee_status": "proposed — Shaka decides",
+    "wallet_created": false,
+    "wallet_address": null,
+    "public_totals_only": true
+  },
+  "doors": {
+    "preview_html": "/peps-preview.html",
+    "proposed_public_page": "https://myagentfamily.com/peps/",
+    "proposed_agents_md": "https://myagentfamily.com/peps/agents.md",
+    "proposed_check_api": "/api/v1/peps/check",
+    "public_page_live": false,
+    "marketplace_url": "https://myagentohana.com/market/",
+    "listed_on_marketplace": false
+  },
+  "approvals": {
+    "shaka_words_blessed": false,
+    "paa_review": "pending",
+    "linked_from_home": false,
+    "taurus_agent_created": false
+  },
+  "license": {
+    "words": "CC-BY-SA-4.0",
+    "code": "GPL-3.0-or-later"
+  },
+  "credit": "Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)"
+}
