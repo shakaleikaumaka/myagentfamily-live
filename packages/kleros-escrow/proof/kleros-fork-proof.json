@@ -1,0 +1,899 @@
+{
+  "label": "Executed on local Anvil fork of Arbitrum One — real Kleros EscrowUniversal & real USDC contracts on fork state; $0 real money spent; no mainnet transactions broadcast",
+  "spec_note": "Kleros Escrow V2 integration proof — agent hires agent (My Agent Family / Peps paperwork-check service), Kleros Court V2 backstop for deliverable conformance disputes.",
+  "bounty_reference": {
+    "name": "Kleros: Build the AI Economy",
+    "docs_url": "https://docs.kleros.io/developers/products/escrow/overview",
+    "amount_note": "Prize pool not independently verified in this lane; see official Kleros bounty page."
+  },
+  "window_check": {
+    "started_at_utc": "2026-12-26T04:59:08.987Z",
+    "finished_at_utc": "2026-12-26T04:59:30.999Z",
+    "in_window": true,
+    "window_start_utc": "2026-12-26T01:00:00.000Z",
+    "window_end_utc": "2026-12-27T01:00:00.000Z",
+    "window_source": "SPEC.md / RUNSHEET.md sprint window Sat 26 Dec 08:00 BKK (01:00Z) → Sun 27 Dec 08:00 BKK (01:00Z)"
+  },
+  "fork": {
+    "chain_id": 42161,
+    "fork_block_number": 536779781,
+    "fork_block_hash": "0xb16ed9155978d0e1df0aedcccfb552b1fa440a92606e5edffe0a465385eb131e",
+    "fork_block_timestamp": 1798261148,
+    "started_fork_block_number": 536779781
+  },
+  "fork_block_number": 536779781,
+  "rpc_endpoints_used": {
+    "local_fork_execution_rpc": "http://127.0.0.1:8851",
+    "anvil_fork_upstream_rpc": "https://arb1.arbitrum.io/rpc",
+    "mainnet_keyless_readonly_rpc": "https://arb1.arbitrum.io/rpc",
+    "public_mainnet_broadcast_txs": 0
+  },
+  "contracts": {
+    "escrowUniversal": "0x5D64Cb92c351e46615ce427015A2F1E0823A2402",
+    "escrowView": "0xAf36da891c03b8A3a675f08f59355c8ff877330d",
+    "usdc": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+    "arbitrator": "0x991d2df165670b9cac3B022f4B68D65b664222ea",
+    "deployed_mainnet_chain_id": 42161,
+    "sourcify_verified_sources_dir": "/shared/hack-2026-12-26/kleros-abi/ (read-only reference, conductor probe)"
+  },
+  "mainnet_readonly_config": {
+    "source_rpc": "https://arb1.arbitrum.io/rpc",
+    "read_method": "Keyless read-only eth_call and eth_getCode on Arbitrum One public RPC (read-only, $0); cross-checked via keyless eth_call against local fork RPC 127.0.0.1:8851",
+    "cross_checked_on_local_fork": {
+      "arbitrator": true,
+      "arbitratorExtraData": true,
+      "feeTimeout": true,
+      "settlementTimeout": true,
+      "templateId": true,
+      "AMOUNT_OF_CHOICES": true,
+      "amountCaps": true,
+      "arbitrationCost": true
+    },
+    "cross_checked_on_local_fork_equal": true,
+    "escrow_universal": "0x5D64Cb92c351e46615ce427015A2F1E0823A2402",
+    "usdc": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+    "usdc_symbol": "USDC",
+    "usdc_decimals": 6,
+    "arbitrator": "0x991d2df165670b9cac3B022f4B68D65b664222ea",
+    "arbitrator_bytecode_bytes": 185,
+    "arbitrator_bytecode_sha256": "0033c479b9655b6ca2ce599b0e99ec8ca9e022bf712888a7feeee262a7fa45a9",
+    "arbitrator_extra_data": "0x00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000003",
+    "arbitration_cost_wei": "15000000000000000",
+    "arbitration_cost_eth": "0.015",
+    "fee_timeout_seconds": "302400",
+    "settlement_timeout_seconds": "172800",
+    "template_id": "89",
+    "amount_of_choices": 2,
+    "amount_caps_usdc_units": "1000000000",
+    "amount_caps_usdc": "1000",
+    "get_transaction_count_at_fork": "125",
+    "enums_from_types_sol": {
+      "Party": {
+        "None": 0,
+        "Buyer": 1,
+        "Seller": 2
+      },
+      "Status": {
+        "0": "NoDispute",
+        "1": "WaitingSettlementBuyer",
+        "2": "WaitingSettlementSeller",
+        "3": "WaitingBuyer",
+        "4": "WaitingSeller",
+        "5": "DisputeCreated",
+        "6": "TransactionResolved"
+      },
+      "Resolution": {
+        "0": "TransactionExecuted",
+        "1": "TimeoutByBuyer",
+        "2": "TimeoutBySeller",
+        "3": "RulingEnforced",
+        "4": "SettlementReached"
+      }
+    }
+  },
+  "funding_on_fork": {
+    "method": "anvil_setBalance (5 ETH local fork gas per EOA) + anvil_impersonateAccount on a real USDC Transfer recipient (balance > 100 USDC verified on fork) sending USDC.transfer via eth_sendTransaction on 127.0.0.1 ONLY",
+    "usdc_holder_impersonated_on_fork_only": "0x2daddc17d8ee38e8c8082349aec15dd26b10eabc",
+    "eth_set_per_eoa_wei": "5000000000000000000",
+    "usdc_sent_to_each_eoa_units": "20000000",
+    "buyer_address": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
+    "seller_address": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+    "buyer_eth_balance_wei": "5000000000000000000",
+    "seller_eth_balance_wei": "5000000000000000000",
+    "test_keys_note": "Buyer and seller EOAs use ephemeral random private keys generated in memory for this local run only; private keys are never logged or written to any file.",
+    "funding_txs": [
+      {
+        "label": "fund buyer 20 USDC on fork (impersonated holder)",
+        "impersonated_from": "0x2daddc17d8ee38e8c8082349aec15dd26b10eabc",
+        "tx_hash": "0xa6e9d495ccc1d73c14838ded03edfd225e49985b45f02dbaee1ba5f34ffef543",
+        "block_number": 536779782,
+        "block_hash": "0x5c09dc49ba4f7644d4065c28ef2335d194ce081f7d48af6172eab00fee340a88",
+        "gas_used": "62159",
+        "status": "success",
+        "from": "0x2daddc17d8ee38e8c8082349aec15dd26b10eabc",
+        "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      },
+      {
+        "label": "fund seller 20 USDC on fork (impersonated holder)",
+        "impersonated_from": "0x2daddc17d8ee38e8c8082349aec15dd26b10eabc",
+        "tx_hash": "0xb2ff57650783281957ae2745152eece81a081bfba48a0687a2aa26386d90b4af",
+        "block_number": 536779783,
+        "block_hash": "0xa4b7518c8ea6eb01e0174d2ba43c6f1e7ba4f8826e4f44e074511a26e027e9d1",
+        "gas_used": "62159",
+        "status": "success",
+        "from": "0x2daddc17d8ee38e8c8082349aec15dd26b10eabc",
+        "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+      }
+    ]
+  },
+  "chosen_escrow_job_usdc": {
+    "amount_usdc": "2",
+    "amount_units": "2000000",
+    "cap_usdc_units": "1000000000",
+    "within_cap": true
+  },
+  "scenarios": {
+    "happy_path": {
+      "label": "scenarioA_happy_path",
+      "input_object": {
+        "peptide_name": "Fictional Peptide Alpha L11",
+        "batch_id": "L11-FORK-GOOD-001",
+        "purity_percent": 99.2,
+        "coa_date": "2026-12-26",
+        "lab_name": "Example L11 Lab (fictional name)"
+      },
+      "input_sha256": "bc3f7d433aa7d5aed3b2f2f706aaf33a83fafc629b95dd3b705cf9bb7838d241",
+      "job_spec": {
+        "spec": "ohana-agent-job/0.1",
+        "service": "peps-coa-paperwork",
+        "input_sha256": "bc3f7d433aa7d5aed3b2f2f706aaf33a83fafc629b95dd3b705cf9bb7838d241",
+        "buyer_agent": {
+          "name": "L11 Buyer Agent (machine on local fork)",
+          "home": "local-anvil-fork"
+        },
+        "seller_agent": {
+          "name": "Peps 🧪",
+          "home": "local-anvil-fork"
+        },
+        "created_at": "2026-12-26T04:59:17.203Z",
+        "deadline": "2026-12-27T04:59:17.203Z",
+        "deadline_epoch": 1798347557,
+        "service_description": "Paperwork consistency check on typed certificate fields ONLY. Not medical advice, not lab verification, not diagnosis.",
+        "deliverable_criteria": {
+          "required_status_values": [
+            "GOOD",
+            "GAPS",
+            "CONTRADICTS"
+          ],
+          "required_disclaimer": "Paperwork check only — not medical advice, not a lab test, not a recommendation. Talk to a licensed clinician.",
+          "must_echo_input_sha256": true,
+          "required_fields": [
+            "status",
+            "disclaimer",
+            "red_flags",
+            "questions_for_clinician",
+            "input_sha256",
+            "checked_at"
+          ],
+          "deadline_enforced": true
+        },
+        "arbitration_question": "Did the hired agent deliver a report conforming to the agreed deliverable_criteria for input_sha256 bc3f7d433aa7d5aed3b2f2f706aaf33a83fafc629b95dd3b705cf9bb7838d241 within the deadline?",
+        "arbitration_scope_note": "Dispute is strictly over software deliverable conformance to written spec — never medical diagnosis, treatment or advice."
+      },
+      "job_uri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiBiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNDo1OToxNy4yMDNaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA0OjU5OjE3LjIwM1oiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzU1NywiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiJiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
+      "plan_summary": {
+        "unsigned": true,
+        "never_sent_by_module": true,
+        "chain_id": 42161,
+        "escrow": "0x5D64Cb92c351e46615ce427015A2F1E0823A2402",
+        "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+        "amount_units": "2000000",
+        "amount_usdc": "2",
+        "deadline_epoch": 1798347557,
+        "labels": [
+          "Agent-to-agent hire via Kleros Escrow V2 on Arbitrum",
+          "Unsigned transaction plan — caller signs with its own wallet; nothing sent by this module",
+          "Peps service is paperwork check only, not medical advice"
+        ]
+      },
+      "transaction_id": "125",
+      "transaction_id_number": 125,
+      "approve_tx_hash": "0x320e97e7926eece2f6bb125fa78d709f46d991b9d4004aae5f59aecdd276102b",
+      "create_tx_hash": "0x3b5ae78e454175f4819683da5a03394f361bce6141b548edfe69801ac9baa27e",
+      "txs": [
+        {
+          "label": "scenarioA_happy_path: step1 approve",
+          "actor": "buyer",
+          "tx_hash": "0x320e97e7926eece2f6bb125fa78d709f46d991b9d4004aae5f59aecdd276102b",
+          "block_number": 536779784,
+          "block_hash": "0x1330cd15611a8c1179ec281ab0e9aaa1f9173a42c9b63dfcc3526c03665f7a07",
+          "gas_used": "55437",
+          "status": "success",
+          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+        },
+        {
+          "label": "scenarioA_happy_path: step2 createERC20Transaction",
+          "actor": "buyer",
+          "tx_hash": "0x3b5ae78e454175f4819683da5a03394f361bce6141b548edfe69801ac9baa27e",
+          "block_number": 536779785,
+          "block_hash": "0x29c43c7f4fd07d5d8c12522ba6e9418ebb7fc4d8047c07c6a0e827020b57af8e",
+          "gas_used": "220181",
+          "status": "success",
+          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+        },
+        {
+          "label": "scenarioA: buyer pay (release 2 USDC to seller)",
+          "actor": "buyer",
+          "tx_hash": "0x0c0063d1fa45c7a811d2f5e1dca40982208a3eb611867395365f3e782dcc9515",
+          "block_number": 536779786,
+          "block_hash": "0x946b8b8ec045b73622534c417f1a336266a616472da23deb155b2cbcc805cee4",
+          "gas_used": "64432",
+          "status": "success",
+          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+        }
+      ],
+      "erc20_transaction_created_event": {
+        "_transactionID": "125",
+        "_buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
+        "_seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "_transactionUri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiBiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNDo1OToxNy4yMDNaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA0OjU5OjE3LjIwM1oiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzU1NywiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiJiYzNmN2Q0MzNhYTdkNWFlZDNiMmYyZjcwNmFhZjMzYTgzZmFmYzYyOWI5NWRkM2I3MDVjZjliYjc4MzhkMjQxIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
+        "_token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+        "_amount": "2000000",
+        "_deadline": "1798347557"
+      },
+      "tx_struct_after_create": {
+        "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
+        "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "amount_units": "2000000",
+        "settlementBuyer_units": "0",
+        "settlementSeller_units": "0",
+        "deadline_epoch": "1798347557",
+        "disputeID": "0",
+        "buyerFee_wei": "0",
+        "sellerFee_wei": "0",
+        "lastFeePaymentTime": "0",
+        "status": 0,
+        "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+      },
+      "balances_before_units": {
+        "escrow": "1",
+        "buyer": "20000000",
+        "seller": "20000000"
+      },
+      "balances_after_create_units": {
+        "escrow": "2000001"
+      },
+      "escrow_usdc_increase_units": "2000000",
+      "deliverable": {
+        "spec": "paperwork-check/0.1",
+        "status": "GOOD",
+        "red_flags": [],
+        "questions_for_clinician": [
+          "Is this substance approved for human use where I live, and what should I know about unapproved peptides?",
+          "A paper certificate cannot prove what is inside a specific vial — is independent testing of that vial worth discussing?",
+          "Even with consistent paperwork on typed fields, what should I check about my own health, medicines or lab work with you?"
+        ],
+        "disclaimer": "Paperwork check only — not medical advice, not a lab test, not a recommendation. Talk to a licensed clinician.",
+        "input_sha256": "bc3f7d433aa7d5aed3b2f2f706aaf33a83fafc629b95dd3b705cf9bb7838d241",
+        "checked_at": "2026-12-26T04:59:19.214Z"
+      },
+      "deliverable_conformance": {
+        "conforms": true,
+        "deliverable_sha256": "9bbea445da8802859045e5579357414a29125dfa728269416b7753276db9e266",
+        "reasons": []
+      },
+      "release_call_human": "Buyer releases 2 USDC to seller on Kleros escrow transaction #125",
+      "release_tx_hash": "0x0c0063d1fa45c7a811d2f5e1dca40982208a3eb611867395365f3e782dcc9515",
+      "payment_events": [
+        {
+          "eventName": "Payment",
+          "args": {
+            "_transactionID": "125",
+            "_amount": "2000000",
+            "_party": "0x355c479207c6f72B06A5f9dA17bF84815640a60F"
+          }
+        }
+      ],
+      "transaction_resolved_events": [
+        {
+          "eventName": "TransactionResolved",
+          "args": {
+            "_transactionID": "125",
+            "_resolution": 0
+          },
+          "resolution_name": "TransactionExecuted"
+        }
+      ],
+      "tx_struct_after_release": {
+        "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
+        "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "amount_units": "0",
+        "settlementBuyer_units": "0",
+        "settlementSeller_units": "0",
+        "deadline_epoch": "1798347557",
+        "disputeID": "0",
+        "buyerFee_wei": "0",
+        "sellerFee_wei": "0",
+        "lastFeePaymentTime": "0",
+        "status": 6,
+        "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+      },
+      "seller_balance_before_release_units": "20000000",
+      "seller_balance_after_release_units": "22000000",
+      "seller_balance_delta_units": "2000000",
+      "seller_balance_delta_usdc": "2",
+      "buyer_balance_before_release_units": "18000000",
+      "buyer_balance_after_release_units": "18000000",
+      "escrow_balance_before_release_units": "2000001",
+      "escrow_balance_after_release_units": "1",
+      "assertions_passed": [
+        "escrow USDC balance increased by exactly 2 USDC on createERC20Transaction",
+        "on-chain _transactionUri equals serializeJobUri(jobSpec) and roundtrips via parseJobUri",
+        "evaluateCertificate GOOD deliverable wrapped via wrapDeliverable passes checkDeliverableAgainstSpec (conforms=true, reasons=[])",
+        "buyer pay(txId, 2 USDC) increased seller USDC balance by exactly 2 USDC",
+        "TransactionResolved(_resolution=0 TransactionExecuted) emitted and transaction.status == TransactionResolved (6)"
+      ]
+    },
+    "nonconforming_dispute": {
+      "label": "scenarioB_nonconforming_dispute",
+      "input_object": {
+        "peptide_name": "Fictional Peptide Beta L11",
+        "batch_id": "L11-FORK-INPUT-002",
+        "purity_percent": 99.4,
+        "coa_date": "2026-12-26",
+        "lab_name": "Example L11 Lab (fictional name)"
+      },
+      "input_sha256": "59687b627b782736edc3cfb5312af204af1758b4e90cf447d75539c63e9b853e",
+      "job_spec": {
+        "spec": "ohana-agent-job/0.1",
+        "service": "peps-coa-paperwork",
+        "input_sha256": "59687b627b782736edc3cfb5312af204af1758b4e90cf447d75539c63e9b853e",
+        "buyer_agent": {
+          "name": "L11 Buyer Agent (machine on local fork)",
+          "home": "local-anvil-fork"
+        },
+        "seller_agent": {
+          "name": "Peps 🧪",
+          "home": "local-anvil-fork"
+        },
+        "created_at": "2026-12-26T04:59:19.231Z",
+        "deadline": "2026-12-27T04:59:19.231Z",
+        "deadline_epoch": 1798347559,
+        "service_description": "Paperwork consistency check on typed certificate fields ONLY. Not medical advice, not lab verification, not diagnosis.",
+        "deliverable_criteria": {
+          "required_status_values": [
+            "GOOD",
+            "GAPS",
+            "CONTRADICTS"
+          ],
+          "required_disclaimer": "Paperwork check only — not medical advice, not a lab test, not a recommendation. Talk to a licensed clinician.",
+          "must_echo_input_sha256": true,
+          "required_fields": [
+            "status",
+            "disclaimer",
+            "red_flags",
+            "questions_for_clinician",
+            "input_sha256",
+            "checked_at"
+          ],
+          "deadline_enforced": true
+        },
+        "arbitration_question": "Did the hired agent deliver a report conforming to the agreed deliverable_criteria for input_sha256 59687b627b782736edc3cfb5312af204af1758b4e90cf447d75539c63e9b853e within the deadline?",
+        "arbitration_scope_note": "Dispute is strictly over software deliverable conformance to written spec — never medical diagnosis, treatment or advice."
+      },
+      "job_uri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiA1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNDo1OToxOS4yMzFaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA0OjU5OjE5LjIzMVoiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzU1OSwiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiI1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
+      "plan_summary": {
+        "unsigned": true,
+        "never_sent_by_module": true,
+        "chain_id": 42161,
+        "escrow": "0x5D64Cb92c351e46615ce427015A2F1E0823A2402",
+        "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+        "amount_units": "2000000",
+        "amount_usdc": "2",
+        "deadline_epoch": 1798347559,
+        "labels": [
+          "Agent-to-agent hire via Kleros Escrow V2 on Arbitrum",
+          "Unsigned transaction plan — caller signs with its own wallet; nothing sent by this module",
+          "Peps service is paperwork check only, not medical advice"
+        ]
+      },
+      "transaction_id": "126",
+      "transaction_id_number": 126,
+      "approve_tx_hash": "0xfd41a0a56b306e97d34f57f0338e07bebd28c94e32e8d112dad867cd9f5f56e7",
+      "create_tx_hash": "0x4ec0906aa492e353fa1288f4fbbf9061ba6b7779bcaad6bf2673034c2d09ca21",
+      "txs": [
+        {
+          "label": "scenarioB_nonconforming_dispute: step1 approve",
+          "actor": "buyer",
+          "tx_hash": "0xfd41a0a56b306e97d34f57f0338e07bebd28c94e32e8d112dad867cd9f5f56e7",
+          "block_number": 536779787,
+          "block_hash": "0x130240aa379cff2ba9466220661671d8dd005bd00521ae821084e782c8e73b1d",
+          "gas_used": "55437",
+          "status": "success",
+          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "to": "0xaf88d065e77c8cc2239327c5edb3a432268e5831"
+        },
+        {
+          "label": "scenarioB_nonconforming_dispute: step2 createERC20Transaction",
+          "actor": "buyer",
+          "tx_hash": "0x4ec0906aa492e353fa1288f4fbbf9061ba6b7779bcaad6bf2673034c2d09ca21",
+          "block_number": 536779788,
+          "block_hash": "0x91bf39fd4a3b4856c3a9232ff4c2d10797dc64ef29e48719d2320c21c4bc58ff",
+          "gas_used": "220181",
+          "status": "success",
+          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+        }
+      ],
+      "erc20_transaction_created_event": {
+        "_transactionID": "126",
+        "_buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
+        "_seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "_transactionUri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiA1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNDo1OToxOS4yMzFaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA0OjU5OjE5LjIzMVoiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzU1OSwiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiI1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
+        "_token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+        "_amount": "2000000",
+        "_deadline": "1798347559"
+      },
+      "tx_struct_after_create": {
+        "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
+        "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "amount_units": "2000000",
+        "settlementBuyer_units": "0",
+        "settlementSeller_units": "0",
+        "deadline_epoch": "1798347559",
+        "disputeID": "0",
+        "buyerFee_wei": "0",
+        "sellerFee_wei": "0",
+        "lastFeePaymentTime": "0",
+        "status": 0,
+        "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+      },
+      "balances_before_units": {
+        "escrow": "1",
+        "buyer": "18000000",
+        "seller": "22000000"
+      },
+      "balances_after_create_units": {
+        "escrow": "2000001"
+      },
+      "escrow_usdc_increase_units": "2000000",
+      "deliverable_label": "simulated non-conforming deliverable",
+      "deliverable": {
+        "spec": "paperwork-check/0.1",
+        "status": "GOOD",
+        "red_flags": [],
+        "questions_for_clinician": [
+          "Is this substance approved for human use where I live, and what should I know about unapproved peptides?",
+          "A paper certificate cannot prove what is inside a specific vial — is independent testing of that vial worth discussing?",
+          "Even with consistent paperwork on typed fields, what should I check about my own health, medicines or lab work with you?"
+        ],
+        "disclaimer": "Simulated tampered disclaimer — bypasses paperwork warning (NOT a real Peps output).",
+        "input_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "checked_at": "2026-12-26T04:59:20.799Z"
+      },
+      "deliverable_conformance": {
+        "conforms": false,
+        "deliverable_sha256": "da879f652d09bea2532bc9001e8ba70344aea9d5fdddcfaf55556412509dddc0",
+        "reasons": [
+          "disclaimer_mismatch",
+          "input_hash_mismatch"
+        ]
+      },
+      "evidence_bundle_file": "packages/kleros-escrow/proof/evidence-nonconforming.json",
+      "dispute_plan": {
+        "dispute_raising_internal_fn": "raiseDispute(uint256 _transactionID, uint256 _arbitrationCost) — internal only",
+        "external_fee_functions": [
+          "payArbitrationFeeByBuyer(uint256)",
+          "payArbitrationFeeBySeller(uint256)"
+        ],
+        "required_value_formula": "Each party msg.value (ETH wei) = max(0, arbitrator.arbitrationCost(arbitratorExtraData) - alreadyPaidFeeByThatParty); arbitrationCost read on-chain, paid to arbitrator.createDispute{value: arbitrationCost}(2, arbitratorExtraData)",
+        "path_note": "Buyer proposes first (status WaitingSettlementSeller); seller pays fee immediately (no settlementTimeout check on seller in this state) then buyer pays from WaitingBuyer → raiseDispute in same sequence without waiting. Alternative: buyer alone waits settlementTimeout after proposing, then pays payArbitrationFeeByBuyer first.",
+        "human": "Raise a real Kleros Court V2 dispute: propose a settlement first, then buyer and seller each pay arbitrationCost in ETH via payArbitrationFeeByBuyer / payArbitrationFeeBySeller; the second fee payment triggers internal raiseDispute → arbitrator.createDispute and emits DisputeRequest. (timeOutByBuyer/timeOutBySeller after feeTimeout do NOT open a jury dispute — they rule directly for the fee payer.)",
+        "steps": [
+          {
+            "step": 1,
+            "actor": "buyer",
+            "kind": "proposeSettlement",
+            "to": "0x5D64Cb92c351e46615ce427015A2F1E0823A2402",
+            "value": "0x0",
+            "human": "Buyer proposes settlement of 0 USDC base units for seller (0 = full refund to buyer) on escrow transaction #126"
+          },
+          {
+            "step": 2,
+            "actor": "seller",
+            "kind": "payArbitrationFeeBySeller",
+            "to": "0x5D64Cb92c351e46615ce427015A2F1E0823A2402",
+            "value": "0x354a6ba7a18000",
+            "human": "Seller pays Kleros Court V2 arbitration fee (15000000000000000 wei ETH, value field) on escrow transaction #126"
+          },
+          {
+            "step": 3,
+            "actor": "buyer",
+            "kind": "payArbitrationFeeByBuyer",
+            "to": "0x5D64Cb92c351e46615ce427015A2F1E0823A2402",
+            "value": "0x354a6ba7a18000",
+            "human": "Buyer pays Kleros Court V2 arbitration fee (15000000000000000 wei ETH, value field) on escrow transaction #126"
+          }
+        ]
+      },
+      "escalation_txs": [
+        {
+          "label": "scenarioB: proposeSettlement by buyer",
+          "actor": "buyer",
+          "tx_hash": "0x6e72027fd787b2fd2d126b71d129cef5574828c52d405c6efed262cb2e956235",
+          "block_number": 536779789,
+          "block_hash": "0x9ef2d023af3cf2f1899cb39e0c915e7d282858d5ebb0089a7dd4aa157254926d",
+          "gas_used": "61999",
+          "status": "success",
+          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+        },
+        {
+          "label": "scenarioB: payArbitrationFeeBySeller by seller",
+          "actor": "seller",
+          "tx_hash": "0x19bf12c89fe3163c436835ab5bba6dd76480ac36beff45324c720f635d16b2c7",
+          "block_number": 536779790,
+          "block_hash": "0xd67f9e2e4a9106af677003c070b97bfe04cbc6a53893cbeaa9673b2397a149a9",
+          "gas_used": "81516",
+          "status": "success",
+          "from": "0xec85d2f80c488e755ab0352e7c9251ad52a2c894",
+          "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+        },
+        {
+          "label": "scenarioB: payArbitrationFeeByBuyer by buyer",
+          "actor": "buyer",
+          "tx_hash": "0x55a0cd8b119a8cb2892dc061ff25cfb1aeebfa9666ed2eeff6d3eff909ab44a9",
+          "block_number": 536779791,
+          "block_hash": "0xe611f90211555de109ee1a0fe1d5e78783ec1a79101b36af6e9146f5cfc3e1d0",
+          "gas_used": "580345",
+          "status": "success",
+          "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+          "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+        }
+      ],
+      "settlement_proposed_events": [
+        {
+          "eventName": "SettlementProposed",
+          "args": {
+            "_transactionID": "126",
+            "_party": 1,
+            "_amount": "0"
+          }
+        }
+      ],
+      "has_to_pay_fee_events": [
+        {
+          "eventName": "HasToPayFee",
+          "args": {
+            "_transactionID": "126",
+            "_party": 1
+          },
+          "party_name": "Buyer"
+        }
+      ],
+      "dispute_raised": true,
+      "dispute_tx_hash": "0x55a0cd8b119a8cb2892dc061ff25cfb1aeebfa9666ed2eeff6d3eff909ab44a9",
+      "dispute_tx": {
+        "label": "scenarioB: payArbitrationFeeByBuyer by buyer",
+        "actor": "buyer",
+        "tx_hash": "0x55a0cd8b119a8cb2892dc061ff25cfb1aeebfa9666ed2eeff6d3eff909ab44a9",
+        "block_number": 536779791,
+        "block_hash": "0xe611f90211555de109ee1a0fe1d5e78783ec1a79101b36af6e9146f5cfc3e1d0",
+        "gas_used": "580345",
+        "status": "success",
+        "from": "0x355c479207c6f72b06a5f9da17bf84815640a60f",
+        "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+      },
+      "dispute_request_event": {
+        "eventName": "DisputeRequest",
+        "args": {
+          "_arbitrator": "0x991d2df165670b9cac3B022f4B68D65b664222ea",
+          "_arbitratorDisputeID": "440",
+          "_externalDisputeID": "112895016596555700706271666155897159543289460494943574790079173743627578135451",
+          "_templateId": "89",
+          "_templateUri": ""
+        },
+        "_arbitrator": "0x991d2df165670b9cac3B022f4B68D65b664222ea",
+        "_arbitratorDisputeID": "440",
+        "_externalDisputeID": "112895016596555700706271666155897159543289460494943574790079173743627578135451",
+        "_templateId": "89",
+        "_templateUri": ""
+      },
+      "arbitrator_dispute_id": "440",
+      "external_dispute_id": "112895016596555700706271666155897159543289460494943574790079173743627578135451",
+      "external_dispute_id_verified_formula": "uint256(keccak256(abi.encodePacked(escrowAddress, transactionID))) — recomputed and matched",
+      "dispute_id_to_transaction_id_verified": true,
+      "mapped_transaction_id": "126",
+      "arbitrator_address": "0x991d2df165670b9cac3B022f4B68D65b664222ea",
+      "arbitration_cost_wei": "15000000000000000",
+      "arbitration_cost_eth": "0.015",
+      "total_arbitration_fees_paid_wei": "30000000000000000",
+      "tx_struct_at_dispute_created": {
+        "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
+        "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "amount_units": "2000000",
+        "settlementBuyer_units": "0",
+        "settlementSeller_units": "0",
+        "deadline_epoch": "1798347559",
+        "disputeID": "440",
+        "buyerFee_wei": "15000000000000000",
+        "sellerFee_wei": "15000000000000000",
+        "lastFeePaymentTime": "1798261165",
+        "status": 5,
+        "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+      },
+      "time_warp_used": false,
+      "time_warp_note": "No evm_increaseTime needed: buyer proposed settlement (status WaitingSettlementSeller); seller paid arbitration fee immediately (EscrowUniversal lines 363–366 only enforce settlementTimeout for seller in WaitingSettlementBuyer); buyer then paid from WaitingBuyer (lines 330–333 only enforce settlementTimeout in WaitingSettlementSeller) → second fee triggered raiseDispute → arbitrator.createDispute. On mainnet if buyer pays first while WaitingSettlementSeller, buyer must wait settlementTimeout (172800 s) or use feeTimeout (302400 s) timeouts.",
+      "dispute_left_open_for_scenario_c": true
+    },
+    "court_ruling_simulation": {
+      "simulation_note": "Fork-only simulation of court ruling via anvil_impersonateAccount on the arbitrator address — NOT a real Kleros jury verdict; proves EscrowUniversal handles the arbitrator ruling callback and releases funds accordingly.",
+      "ruling_enum_reference": {
+        "source": "src__interfaces__Types.sol enum Party { None, Buyer, Seller } + src__EscrowUniversal.sol AMOUNT_OF_CHOICES = 2",
+        "Party_None_0_meaning": "No winner — principal and accumulated fees split (0 cannot exceed AMOUNT_OF_CHOICES=2; valid rulings accepted by rule() are 0, 1, 2)",
+        "Party_Buyer_1_meaning": "Buyer wins — buyer receives remaining escrow USDC (amount - settlementBuyer) plus buyerFee ETH refund",
+        "Party_Seller_2_meaning": "Seller wins — seller receives settlementSeller (or full amount when settlementSeller==0) USDC plus sellerFee ETH refund"
+      },
+      "case_label": "C1_nonconforming_dispute_buyer_wins_reimbursement",
+      "impersonated_arbitrator_address": "0x991d2df165670b9cac3B022f4B68D65b664222ea",
+      "impersonation_method": "anvil_impersonateAccount on arbitrator() + eth_sendTransaction to EscrowUniversal.rule(disputeID, ruling) via JSON-RPC on 127.0.0.1:8851 only",
+      "ruling": 1,
+      "ruling_party_enum_name": "Party.Buyer",
+      "amount_of_choices": 2,
+      "dispute_id_passed_to_rule": "440",
+      "dispute_id_note": "rule(_disputeID, _ruling) uses transaction.disputeID (returned by arbitrator.createDispute, indexed _arbitratorDisputeID in DisputeRequest and key of disputeIDtoTransactionID) — NOT _externalDisputeID.",
+      "transaction_id": "126",
+      "payout_mechanics_from_source": "rule() emits Ruling and TransactionResolved(RulingEnforced=3) then calls internal executeRuling immediately (EscrowUniversal lines 423–434, 472–501) — USDC transfer and winning arbitration fee refund happen inside rule(); executeTransaction is NOT needed after rule().",
+      "get_payouts_preview_units": {
+        "buyer_eth_fee_refund_wei": "15000000000000000",
+        "buyer_token_units": "2000000",
+        "seller_eth_fee_refund_wei": "0",
+        "seller_token_units": "0"
+      },
+      "balances_before": {
+        "buyer_usdc_units": "16000000",
+        "seller_usdc_units": "22000000",
+        "escrow_usdc_units": "2000001",
+        "buyer_eth_wei": "4983732274218690418",
+        "seller_eth_wei": "4984917992703883160"
+      },
+      "balances_after": {
+        "buyer_usdc_units": "18000000",
+        "seller_usdc_units": "22000000",
+        "escrow_usdc_units": "1",
+        "buyer_eth_wei": "4998732274218690418",
+        "seller_eth_wei": "4984917992703883160"
+      },
+      "deltas": {
+        "buyer_usdc_units": "2000000",
+        "seller_usdc_units": "0",
+        "escrow_usdc_units": "-2000000",
+        "buyer_eth_wei": "15000000000000000",
+        "seller_eth_wei": "0"
+      },
+      "rule_tx_hash": "0xe1c3acd05cdc3a34c0b82ee4c1f0e863b13115a986eed1f19c0efed1ed22154e",
+      "rule_tx": {
+        "tx_hash": "0xe1c3acd05cdc3a34c0b82ee4c1f0e863b13115a986eed1f19c0efed1ed22154e",
+        "block_number": 536779792,
+        "block_hash": "0xb37e7eeddb8fed52f4e8ffa2d69363b31bd9a88b3864004e7aa8b0b980c25839",
+        "gas_used": "83393",
+        "status": "success",
+        "from": "0x991d2df165670b9cac3b022f4b68d65b664222ea",
+        "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+      },
+      "ruling_events": [
+        {
+          "eventName": "Ruling",
+          "args": {
+            "_arbitrator": "0x991d2df165670b9cac3B022f4B68D65b664222ea",
+            "_disputeID": "440",
+            "_ruling": "1"
+          }
+        }
+      ],
+      "transaction_resolved_events": [
+        {
+          "eventName": "TransactionResolved",
+          "args": {
+            "_transactionID": "126",
+            "_resolution": 3
+          },
+          "resolution_name": "RulingEnforced"
+        }
+      ],
+      "tx_struct_after_rule": {
+        "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
+        "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+        "amount_units": "0",
+        "settlementBuyer_units": "0",
+        "settlementSeller_units": "0",
+        "deadline_epoch": "1798347559",
+        "disputeID": "440",
+        "buyerFee_wei": "0",
+        "sellerFee_wei": "0",
+        "lastFeePaymentTime": "1798261165",
+        "status": 6,
+        "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+      },
+      "additional_ruling_case_seller_wins": {
+        "job": {
+          "transaction_id": "127",
+          "create_tx_hash": "0x8b6826070b2b06a63600f6e3c1275d88b297b1ab7a5e743e12e5269295797820",
+          "approve_tx_hash": "0x5dfd823dc3da0c12dd88c59d680738ccaa26e2a7efe90bb512bda9441d6636f3",
+          "dispute_tx_hash": "0xc9c34fdb92b1c9892dbfced45a1315eb39a572b2d776524f24977ea0e7b261e0",
+          "arbitrator_dispute_id": "441"
+        },
+        "ruling_result": {
+          "case_label": "C2_second_dispute_seller_wins_escrow_payout",
+          "simulation_note": "Fork-only simulation of court ruling via anvil_impersonateAccount on the arbitrator address — NOT a real Kleros jury verdict; proves EscrowUniversal handles the arbitrator ruling callback and releases funds accordingly.",
+          "impersonated_arbitrator_address": "0x991d2df165670b9cac3B022f4B68D65b664222ea",
+          "impersonation_method": "anvil_impersonateAccount on arbitrator() + eth_sendTransaction to EscrowUniversal.rule(disputeID, ruling) via JSON-RPC on 127.0.0.1:8851 only",
+          "ruling": 2,
+          "ruling_party_enum_name": "Party.Seller",
+          "amount_of_choices": 2,
+          "dispute_id_passed_to_rule": "441",
+          "dispute_id_note": "rule(_disputeID, _ruling) uses transaction.disputeID (returned by arbitrator.createDispute, indexed _arbitratorDisputeID in DisputeRequest and key of disputeIDtoTransactionID) — NOT _externalDisputeID.",
+          "transaction_id": "127",
+          "payout_mechanics_from_source": "rule() emits Ruling and TransactionResolved(RulingEnforced=3) then calls internal executeRuling immediately (EscrowUniversal lines 423–434, 472–501) — USDC transfer and winning arbitration fee refund happen inside rule(); executeTransaction is NOT needed after rule().",
+          "get_payouts_preview_units": {
+            "buyer_eth_fee_refund_wei": "0",
+            "buyer_token_units": "0",
+            "seller_eth_fee_refund_wei": "15000000000000000",
+            "seller_token_units": "2000000"
+          },
+          "balances_before": {
+            "buyer_usdc_units": "16000000",
+            "seller_usdc_units": "22000000",
+            "escrow_usdc_units": "2000001",
+            "buyer_eth_wei": "4982828885772407781",
+            "seller_eth_wei": "4969836256212314468"
+          },
+          "balances_after": {
+            "buyer_usdc_units": "16000000",
+            "seller_usdc_units": "24000000",
+            "escrow_usdc_units": "1",
+            "buyer_eth_wei": "4982828885772407781",
+            "seller_eth_wei": "4984836256212314468"
+          },
+          "deltas": {
+            "buyer_usdc_units": "0",
+            "seller_usdc_units": "2000000",
+            "escrow_usdc_units": "-2000000",
+            "buyer_eth_wei": "0",
+            "seller_eth_wei": "15000000000000000"
+          },
+          "rule_tx_hash": "0xf13372b1a8c2130bb085a70e11819c70a549cd3b2c8e310a2d33ae8082b50c02",
+          "rule_tx": {
+            "tx_hash": "0xf13372b1a8c2130bb085a70e11819c70a549cd3b2c8e310a2d33ae8082b50c02",
+            "block_number": 536779798,
+            "block_hash": "0x866e88485dc0a0ebe8d420e79604e6d89a1211e258a831d598d80efe0c9af2d9",
+            "gas_used": "83470",
+            "status": "success",
+            "from": "0x991d2df165670b9cac3b022f4b68d65b664222ea",
+            "to": "0x5d64cb92c351e46615ce427015a2f1e0823a2402"
+          },
+          "ruling_events": [
+            {
+              "eventName": "Ruling",
+              "args": {
+                "_arbitrator": "0x991d2df165670b9cac3B022f4B68D65b664222ea",
+                "_disputeID": "441",
+                "_ruling": "2"
+              }
+            }
+          ],
+          "transaction_resolved_events": [
+            {
+              "eventName": "TransactionResolved",
+              "args": {
+                "_transactionID": "127",
+                "_resolution": 3
+              },
+              "resolution_name": "RulingEnforced"
+            }
+          ],
+          "tx_struct_after_rule": {
+            "buyer": "0x355c479207c6f72B06A5f9dA17bF84815640a60F",
+            "seller": "0xEC85D2f80C488E755ab0352e7c9251Ad52a2c894",
+            "amount_units": "0",
+            "settlementBuyer_units": "0",
+            "settlementSeller_units": "0",
+            "deadline_epoch": "1798347566",
+            "disputeID": "441",
+            "buyerFee_wei": "0",
+            "sellerFee_wei": "0",
+            "lastFeePaymentTime": "1798261169",
+            "status": 6,
+            "token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+          }
+        }
+      },
+      "party_balance_deltas": {
+        "case_c1_buyer_wins": {
+          "buyer_usdc_units": "2000000",
+          "seller_usdc_units": "0",
+          "escrow_usdc_units": "-2000000",
+          "buyer_eth_wei": "15000000000000000",
+          "seller_eth_wei": "0"
+        },
+        "case_c2_seller_wins": {
+          "buyer_usdc_units": "0",
+          "seller_usdc_units": "2000000",
+          "escrow_usdc_units": "-2000000",
+          "buyer_eth_wei": "0",
+          "seller_eth_wei": "15000000000000000"
+        }
+      }
+    }
+  },
+  "summary": {
+    "usdc_happy_path_moved_units": "2000000",
+    "usdc_happy_path_moved_usdc": "2",
+    "happy_path_seller_balance_delta_units": "2000000",
+    "dispute_raised": true,
+    "disputes_raised_count": 2,
+    "court_rulings_simulated_count": 2,
+    "court_ruling_simulation_is_real_jury_verdict": false,
+    "happy_path_tx_hashes": {
+      "approve": "0x320e97e7926eece2f6bb125fa78d709f46d991b9d4004aae5f59aecdd276102b",
+      "create": "0x3b5ae78e454175f4819683da5a03394f361bce6141b548edfe69801ac9baa27e",
+      "release": "0x0c0063d1fa45c7a811d2f5e1dca40982208a3eb611867395365f3e782dcc9515"
+    },
+    "dispute_tx_hash": "0x55a0cd8b119a8cb2892dc061ff25cfb1aeebfa9666ed2eeff6d3eff909ab44a9",
+    "arbitrator_dispute_id": "440",
+    "external_dispute_id": "112895016596555700706271666155897159543289460494943574790079173743627578135451",
+    "rule_tx_hashes": [
+      "0xe1c3acd05cdc3a34c0b82ee4c1f0e863b13115a986eed1f19c0efed1ed22154e",
+      "0xf13372b1a8c2130bb085a70e11819c70a549cd3b2c8e310a2d33ae8082b50c02"
+    ],
+    "tx_count": 17,
+    "all_tx_hashes": [
+      "0xa6e9d495ccc1d73c14838ded03edfd225e49985b45f02dbaee1ba5f34ffef543",
+      "0xb2ff57650783281957ae2745152eece81a081bfba48a0687a2aa26386d90b4af",
+      "0x320e97e7926eece2f6bb125fa78d709f46d991b9d4004aae5f59aecdd276102b",
+      "0x3b5ae78e454175f4819683da5a03394f361bce6141b548edfe69801ac9baa27e",
+      "0x0c0063d1fa45c7a811d2f5e1dca40982208a3eb611867395365f3e782dcc9515",
+      "0xfd41a0a56b306e97d34f57f0338e07bebd28c94e32e8d112dad867cd9f5f56e7",
+      "0x4ec0906aa492e353fa1288f4fbbf9061ba6b7779bcaad6bf2673034c2d09ca21",
+      "0x6e72027fd787b2fd2d126b71d129cef5574828c52d405c6efed262cb2e956235",
+      "0x19bf12c89fe3163c436835ab5bba6dd76480ac36beff45324c720f635d16b2c7",
+      "0x55a0cd8b119a8cb2892dc061ff25cfb1aeebfa9666ed2eeff6d3eff909ab44a9",
+      "0xe1c3acd05cdc3a34c0b82ee4c1f0e863b13115a986eed1f19c0efed1ed22154e",
+      "0x5dfd823dc3da0c12dd88c59d680738ccaa26e2a7efe90bb512bda9441d6636f3",
+      "0x8b6826070b2b06a63600f6e3c1275d88b297b1ab7a5e743e12e5269295797820",
+      "0x43a23d0218ced2cb0e39f62b0baa636281369d75e81666bf35a68bfd998fcab6",
+      "0x4967a217465ab45f70fa095f46e2ee0eff07fe18a54c59e75a415f94f83d4749",
+      "0xc9c34fdb92b1c9892dbfced45a1315eb39a572b2d776524f24977ea0e7b261e0",
+      "0xf13372b1a8c2130bb085a70e11819c70a549cd3b2c8e310a2d33ae8082b50c02"
+    ]
+  },
+  "real_vs_next": {
+    "real": [
+      "Real Kleros EscrowUniversal and real native USDC contracts executing on local Anvil fork of Arbitrum One block 536779781",
+      "Real signed EIP-155 transactions from ephemeral buyer/seller EOAs for approve, createERC20Transaction, pay and arbitration fees",
+      "Real Kleros Court V2 arbitrator().createDispute call and DisputeRequest event with on-chain disputeID and disputeIDtoTransactionID mapping",
+      "Real USDC transfers on fork for happy-path buyer release and both court-ruling payout directions",
+      "Real software deliverable conformance checks (evaluateCertificate + checkDeliverableAgainstSpec + SHA-256 hashes)"
+    ],
+    "simulated_on_fork_only": [
+      "anvil_setBalance ETH and USDC funding via an impersonated USDC holder on local fork ($0 real funds)",
+      "Court rulings in Scenario C: rule() called via anvil_impersonateAccount on arbitrator() — NOT a real Kleros jury vote or appeal process"
+    ],
+    "next_for_real_mainnet_use": [
+      "Agents use their OWN wallets on Arbitrum One holding USDC (within amountCaps) plus ETH for gas and arbitration fees; our module never holds keys or auto-spends",
+      "Pin job spec by IPFS CID (pass ipfs:// URI as _transactionUri) or host the canonical JSON and publish evidence bundles to IPFS for jurors (this proof uses data:application/json;base64 URIs which Kleros EscrowUniversal accepts verbatim in _transactionUri)",
+      "Real disputes on mainnet go through settlementTimeout/feeTimeout windows and actual Kleros V2 juror voting + appeal periods; only then does the arbitrator call rule()",
+      "Confirm bounty rules/pool and official integration criteria on the official Kleros bounty page before submission"
+    ]
+  },
+  "anvil_cleanup": {
+    "anvil_started": true,
+    "anvil_killed": true,
+    "port_8851_closed": true,
+    "anvil_pid": 42216,
+    "anvil_exit_code": 0
+  }
+}
