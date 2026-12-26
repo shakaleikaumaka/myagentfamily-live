@@ -726,6 +726,17 @@ function boot() {
     const OWH = window.OWH;
     if (!OWH || typeof OWH.links !== 'function') return;
     try {
+      // OWH.links embeds location.href into external wallet links — never let key/client_ref ride along.
+      const u = new URL(window.location.href);
+      if (u.searchParams.has('key') || u.searchParams.has('client_ref')) {
+        u.searchParams.delete('key');
+        u.searchParams.delete('client_ref');
+        window.history.replaceState(window.history.state, '', u.pathname + u.search + u.hash);
+      }
+    } catch {
+      // Ignore URL cleanup failure — links below are non-essential.
+    }
+    try {
       const L = OWH.links({ surface: SURFACE, usd, rail: 'wallet', usdc: USDC, payTo: PAYTO, chain: CHAIN });
       const links = document.querySelectorAll('[data-wallet-link]');
       links.forEach((a) => {
@@ -1100,6 +1111,15 @@ function boot() {
     }
   }
 
+  function handleUnconfirmedSettleRetry(actionState) {
+    // A prior /settle attempt had an unknown outcome — never claim nothing left the wallet.
+    lastAction = { ...actionState, kind: 'retry-settle' };
+    if (el.recheckBtn) el.recheckBtn.hidden = false;
+    setStatus(lang === 'en'
+      ? 'Earlier payment result is unconfirmed — it may already have reached osoartist.eth on Base. Check BaseScan before paying again: https://basescan.org/address/' + PAYTO + ' — or tap Check / save receipt again (same signature, never a new one).'
+      : t().netHiccupSettle);
+  }
+
   async function runVerifyAndSettle(actionState) {
     const OWH = window.OWH;
     const body = actionState.body;
@@ -1109,16 +1129,24 @@ function boot() {
       if (V.net) {
         lastAction = { ...actionState, kind: 'retry-settle' };
         if (el.recheckBtn) el.recheckBtn.hidden = false;
-        setStatus(t().netHiccupSettle);
+        setStatus(actionState.settleAttempted ? t().netHiccupSettle : t().netHiccupBeforeSign);
         return;
       }
       const vj = V.json || {};
       if (vj.pending) {
+        if (actionState.settleAttempted) {
+          handleUnconfirmedSettleRetry(actionState);
+          return;
+        }
         lastAction = null;
         setStatus(lang === 'en' ? 'The gift lane is resting right now — nothing left your wallet. Try again later or use Suby when live.' : t().netHiccupBeforeSign);
         return;
       }
       if (vj.isValid !== true) {
+        if (actionState.settleAttempted) {
+          handleUnconfirmedSettleRetry(actionState);
+          return;
+        }
         lastAction = null;
         if (el.recheckBtn) el.recheckBtn.hidden = true;
         setStatus(friendlyRailReason(vj.invalidReason || vj.invalidMessage || vj.message || ''));
@@ -1126,6 +1154,7 @@ function boot() {
       }
 
       setStatus(t().statusSettle);
+      actionState.settleAttempted = true;
       const S = await OWH.post(GIFT_BASE, '/settle', body);
       if (S.net) {
         lastAction = { ...actionState, kind: 'retry-settle' };
@@ -1776,7 +1805,10 @@ function boot() {
   };
 
   // Initialize UI.
+  // Capture & strip secret query/fragment material synchronously BEFORE building any wallet links.
   const savedLang = sessionStoreGet('maf-bless-lang');
+  bootFromLocation();
+  handleOwhPending();
   applyLang(savedLang === 'zh' || savedLang === 'th' ? savedLang : 'en');
   selectAgent('peps');
   renderWallets();
@@ -1786,9 +1818,7 @@ function boot() {
     // ignore
   }
   setTimeout(renderWallets, 500);
-  handleOwhPending();
   loadConfig();
-  bootFromLocation();
 
   window.addEventListener('pagehide', stopPolling);
 }

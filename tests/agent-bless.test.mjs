@@ -1467,6 +1467,9 @@ test('13c. src/index.mjs & src/suby.mjs surgical diff scope verified', () => {
 // ---- 14. Offline esbuild IIFE build check ----------------------------------------------
 test('14. buildBless produces self-contained IIFE bundle with zero node: imports (writes to temp dir only)', async () => {
   const tmpOut = join(os.tmpdir(), 'bless-app-test-' + process.pid + '-' + Math.random().toString(36).slice(2) + '.js');
+  const defaultOut = join(ROOT, 'public/assets/bless-app.js');
+  const defaultExisted = existsSync(defaultOut);
+  const defaultBefore = defaultExisted ? readFileSync(defaultOut, 'utf8') : null;
   try {
     const { outfile, bytes } = await buildBless({ outfile: tmpOut });
     assert.equal(outfile, tmpOut);
@@ -1478,8 +1481,11 @@ test('14. buildBless produces self-contained IIFE bundle with zero node: imports
     // Syntax-valid IIFE (parse via Function constructor without executing in Node where document is absent):
     // eslint-disable-next-line no-new-func
     new Function(code);
-    // Must NOT touch public/assets/bless-app.js during tests:
-    assert.equal(existsSync(join(ROOT, 'public/assets/bless-app.js')), false, 'test leaves public/assets clean');
+    // Custom outfile option must leave public/assets/bless-app.js untouched (absent or built/committed):
+    assert.equal(existsSync(defaultOut), defaultExisted, 'custom outfile must not create default public/assets/bless-app.js');
+    if (defaultExisted) {
+      assert.equal(readFileSync(defaultOut, 'utf8'), defaultBefore, 'custom outfile must not modify existing public/assets/bless-app.js');
+    }
   } finally {
     rmSync(tmpOut, { force: true });
   }

@@ -756,6 +756,12 @@ async function applyAgentBlessWebhookEvent(env, type, body, d, meta, rec) {
   }
   if (paymentId && !payIdList.includes(paymentId)) payIdList.unshift(paymentId);
 
+  // Non-success events: never revoke/refund a session when any present identifier points elsewhere.
+  if (type !== 'payment.succeeded' && await crossBindingConflict(env, type, d, meta, rec, payIdList)) {
+    logFixed(false, 'webhook_binding_mismatch');
+    return jsonRes({ ok: false, error: 'binding_mismatch' }, 200);
+  }
+
   if (type === 'payment.refunded') {
     rec.paid = false;
     rec.status = 'refunded';
@@ -825,6 +831,10 @@ async function applyAgentBlessWebhookEvent(env, type, body, d, meta, rec) {
     logFixed(false, 'webhook_terminal');
     return jsonRes({ ok: false, ignored: true, reason: 'terminal_state' }, 200);
   }
+  if (await crossBindingConflict(env, type, d, meta, rec, payIdList)) {
+    logFixed(false, 'webhook_binding_mismatch');
+    return jsonRes({ ok: false, error: 'binding_mismatch' }, 200);
+  }
   for (const pid of payIdList) {
     if (await hasPaymentRevocationTombstone(env, pid)) {
       rec.paid = false;
@@ -858,6 +868,15 @@ async function applyAgentBlessWebhookEvent(env, type, body, d, meta, rec) {
   }
 
   if (rec.status === 'paid' && rec.paid === true) {
+    // Heal missing payment reverse index if an earlier attempt failed between KV writes.
+    try {
+      if (paymentId && !(await kvGetText(env, 'agentbless:by-pay:' + paymentId))) {
+        await env.FAMILIES.put('agentbless:by-pay:' + paymentId, rec.bless_id, { expirationTtl: remainingTtlSeconds(rec) });
+      }
+    } catch {
+      logFixed(false, 'kv_unavailable');
+      return jsonRes({ ok: false, error: 'kv_unavailable' }, 500);
+    }
     logFixed(true, 'webhook_already');
     return jsonRes({ ok: true, already: true }, 200);
   }
@@ -895,11 +914,11 @@ async function applyAgentBlessWebhookEvent(env, type, body, d, meta, rec) {
   if (paymentId) rec.suby_payment_id = paymentId;
 
   try {
-    await saveSession(env, rec);
     if (paymentId) {
-      // Payment-level reverse index so later refund/dispute payloads carrying payment_id find this session.
+      // Payment-level reverse index BEFORE session save so paid:true never lands without dispute lookup.
       await env.FAMILIES.put('agentbless:by-pay:' + paymentId, rec.bless_id, { expirationTtl: remainingTtlSeconds(rec) });
     }
+    await saveSession(env, rec);
   } catch {
     logFixed(false, 'kv_unavailable');
     return jsonRes({ ok: false, error: 'kv_unavailable' }, 500);
@@ -907,6 +926,25 @@ async function applyAgentBlessWebhookEvent(env, type, body, d, meta, rec) {
 
   logFixed(true, 'webhook_succeeded');
   return jsonRes({ ok: true, granted: true, paid: true }, 200);
+}
+
+// All present routing identifiers on a matched event must agree with the matched session.
+// Returns true on cross-session contradiction (caller refuses with 0 session/tombstone writes).
+async function crossBindingConflict(env, type, d, meta, rec, payIdList) {
+  const csIds = collectSessionIdCandidates(d);
+  if (rec.suby_session_id && csIds.length > 0 && !csIds.includes(rec.suby_session_id)) return true;
+  if (typeof meta.bless_id === 'string' && BLESS_ID_RE.test(meta.bless_id) && meta.bless_id !== rec.bless_id) return true;
+  if (type !== 'payment.succeeded' && meta.agent_slug !== undefined && meta.agent_slug !== null && meta.agent_slug !== rec.agent_slug) return true;
+  for (const csId of csIds) {
+    const mapped = await kvGetText(env, 'agentbless:by-cs:' + csId);
+    if (mapped && mapped !== rec.bless_id) return true;
+  }
+  for (const pid of payIdList) {
+    const mapped = await kvGetText(env, 'agentbless:by-pay:' + pid);
+    if (mapped && mapped !== rec.bless_id) return true;
+    if (rec.suby_payment_id && pid !== rec.suby_payment_id) return true;
+  }
+  return false;
 }
 
 // ---- On-chain Base USDC verification -----------------------------------------------
@@ -1016,6 +1054,10 @@ function evalReceiptForBless(query, txHashLower, requestedAtomic) {
   if (query.curBlock !== null) {
     if (query.curBlock - txBlock > MAX_BLOCK_AGE) {
       return { state: 'too_old', txBlock, reason: 'tx_too_old' };
+    }
+    // Negative delta beyond small reorg headroom (future receipt block vs chain head) fails closed.
+    if (query.curBlock - txBlock < -64n) {
+      return { state: 'mismatch', txBlock, reason: 'unverified_onchain' };
     }
   } else if (query.blockTs !== null) {
     const ageSec = Math.floor(Date.now() / 1000) - query.blockTs;
