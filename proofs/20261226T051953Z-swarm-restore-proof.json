@@ -1,0 +1,112 @@
+{
+  "dry_run": false,
+  "ran_at_utc": "2026-12-26T05:19:55.117Z",
+  "in_window": true,
+  "proof_spec": "myagentfamily-triangle-proof/1",
+  "capsule_sha256": "0ec98a33d346735bd6338e6ef2499dd7d3afa0a28fb5eaae95f3f4ae4dacec51",
+  "pack_bytes": 2042,
+  "capsule_restore_selfcheck": true,
+  "capsule_signer_pub_b64u": "p3SIdQZ7gH-sIToQn7J7yb5vsdtmzxBmpDPcpVLhKVw",
+  "enabled_flags": {
+    "yes_swarm": true,
+    "yes_filecoin_calib": false,
+    "yes_arweave_lock": false,
+    "env_ohana_arweave_yes": false
+  },
+  "consent_proofs": {
+    "swarm": {
+      "consent": "ohana-swarm-consent/0.1",
+      "scope": "swarm-public-copy",
+      "agent_ref": "triangle-house-tester",
+      "artist_choice": "public",
+      "no_takedown_ack": true,
+      "owner_pub": "Xof43xac53xC_F78BMMBOFvRdwCSYhVRDm6wfJ7_lLk",
+      "ts": "2026-12-26T05:19:55.117Z",
+      "sig": "dFtvjkAMMI0RKDOjE2vdNlfPWnhmC0ip00d-b1XHQxWhArKGgwpq1UZPu0agm4O447XFbpE0SPuKcM2ziULDBA"
+    },
+    "filecoin": {
+      "consent": "ohana-filecoin-consent/0.1",
+      "scope": "filecoin-network-copy",
+      "network": "filecoin",
+      "chain": "calibration",
+      "agent_ref": "triangle-house-tester",
+      "choice": "ciphertext-copy",
+      "owner_pub": "Xof43xac53xC_F78BMMBOFvRdwCSYhVRDm6wfJ7_lLk",
+      "ts": "2026-12-26T05:19:55.119Z",
+      "sig": "fRcrIQjpWAlkg62OzYZcyvA0VjaGB_x2m8sruM-zTnGgLFlIq90WuL0eMOPe8qdqkqbjgkliGWMEghFRcdQWDw"
+    },
+    "arweave": null
+  },
+  "sides": {
+    "swarm": {
+      "reference": "10d05c07e740f23d8a99aa5038df6287a0eaa29f1b3ba58f41c8b4b48c3616d2",
+      "sha256": "0ec98a33d346735bd6338e6ef2499dd7d3afa0a28fb5eaae95f3f4ae4dacec51",
+      "batchID": "b068e7b85b4bbaba9fbe50a9066ffac7071490c303dbe644d3a0af9a94e9b09b",
+      "expires_at": "2026-12-27T07:35:30Z",
+      "label": "Swarm · free tier shared stamp (~25 h rent, alpha)",
+      "gateways_ok": [
+        "api.gateway.ethswarm.org",
+        "provenance-gateway.datafund.io"
+      ]
+    },
+    "filecoin": null,
+    "arweave": null
+  },
+  "readbacks": {
+    "swarm": {
+      "status": "verified",
+      "verified": true,
+      "gateways_ok": [
+        "api.gateway.ethswarm.org",
+        "provenance-gateway.datafund.io"
+      ],
+      "readback_url": "https://api.gateway.ethswarm.org/bzz/10d05c07e740f23d8a99aa5038df6287a0eaa29f1b3ba58f41c8b4b48c3616d2/",
+      "gateway_checks": [
+        {
+          "key": "foundation_bzz",
+          "url": "https://api.gateway.ethswarm.org/bzz/10d05c07e740f23d8a99aa5038df6287a0eaa29f1b3ba58f41c8b4b48c3616d2/",
+          "http_status": 200,
+          "bytes": 2042,
+          "sha256": "0ec98a33d346735bd6338e6ef2499dd7d3afa0a28fb5eaae95f3f4ae4dacec51",
+          "match": true
+        },
+        {
+          "key": "foundation_bytes",
+          "url": "https://api.gateway.ethswarm.org/bytes/10d05c07e740f23d8a99aa5038df6287a0eaa29f1b3ba58f41c8b4b48c3616d2",
+          "http_status": 200,
+          "bytes": 352,
+          "sha256": "fd087beef67e67a015ddf2e0b981bbc5363e9662ba4d933d3e0a112b39ca4205",
+          "match": false
+        },
+        {
+          "key": "datafund_data",
+          "url": "https://provenance-gateway.datafund.io/api/v1/data/10d05c07e740f23d8a99aa5038df6287a0eaa29f1b3ba58f41c8b4b48c3616d2",
+          "http_status": 200,
+          "bytes": 2042,
+          "sha256": "0ec98a33d346735bd6338e6ef2499dd7d3afa0a28fb5eaae95f3f4ae4dacec51",
+          "match": true
+        }
+      ],
+      "bytes_match": true
+    },
+    "filecoin": {
+      "status": "not_enabled",
+      "verified": false,
+      "note": "Filecoin not enabled: pass --live --yes-filecoin-calib"
+    },
+    "arweave": {
+      "status": "not_enabled",
+      "verified": false,
+      "note": "Arweave not enabled: pass --live --yes-arweave-lock AND OHANA_ARWEAVE_YES=1"
+    }
+  },
+  "verdict": "one verified",
+  "post_to_worker": null,
+  "private_artifacts_saved": true,
+  "honest_notes": [
+    "Only ciphertext of public tester words is uploaded (pack sha256 = capsule_sha256; OCP1 pack format).",
+    "Swarm uses a shared Datafund free stamp (~25 h rent, alpha) — may stop resolving after stamp expiry.",
+    "Filecoin is calibration testnet (chain 314159, tUSDFC test tokens) — data sets live while test rent is paid.",
+    "Arweave is mainnet, permanent & locked — uploaded ciphertext cannot be deleted once uploaded; only your key opens it."
+  ]
+}

@@ -13,7 +13,7 @@
 //   * Optional --post <baseUrl> --family <slug> signs sealMessage with an Ed25519 key and POSTs receipts to the Worker /seal route.
 //   * Never prints or writes private keys, seeds, or recovery keys — output is scrub-checked against every secret before writing.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, lstatSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, lstatSync , chmodSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateKeyPairSync, sign as nodeSign, createPrivateKey, createPublicKey } from 'node:crypto';
@@ -37,7 +37,7 @@ const KEY_SHAPED_ARG_RE = /^(?:0x)?[0-9a-fA-F]{64}$/;
 export function usage() {
   return [
     'node scripts/triangle-proof.mjs [--dry-run | --live] [--yes-swarm] [--yes-filecoin-calib] [--yes-arweave-lock]',
-    '    [--prepare-filecoin --deposit-usdfc <0..2> --i-understand-calibration] [--post <baseUrl> --family <slug>] [--owner-key-file <0600 pkcs8/seed>] [--out <file>]',
+    '    [--prepare-filecoin --deposit-usdfc <0..2> --i-understand-calibration] [--post <baseUrl> --family <slug>] [--owner-key-file <0600 pkcs8/seed>] [--out <file>] [--save-private-dir <abs 0700 dir outside repo>]',
   ].join('\n');
 }
 
@@ -55,6 +55,7 @@ export function parseTriangleArgs(argv = []) {
     familySlug: null,
     ownerKeyFile: null,
     out: null,
+    savePrivateDir: null,
     help: false,
   };
   for (let i = 0; i < argv.length; i++) {
@@ -76,6 +77,7 @@ export function parseTriangleArgs(argv = []) {
       case '--family': o.familySlug = argv[++i]; break;
       case '--owner-key-file': o.ownerKeyFile = argv[++i]; break;
       case '--out': o.out = argv[++i]; break;
+      case '--save-private-dir': o.savePrivateDir = argv[++i]; break;
       default:
         throw Object.assign(new Error('unknown argument #' + (i + 1) + ' — ' + usage()), { exitCode: 2 });
     }
@@ -228,6 +230,28 @@ export async function main({
   const capsuleSha256 = capsule.capsuleSha256;
   const agentRef = 'triangle-house-tester';
   const kit = makeKitOwnerBundle();
+
+  // Optional private artifact save (OUTSIDE git) so Shaka can decrypt the real on-chain pack on stage with the recovery key.
+  let privateSavedDir = null;
+  if (opts.live && opts.savePrivateDir) {
+    const privateAbs = resolve(opts.savePrivateDir);
+    const rootAbs = resolve(ROOT);
+    if (privateAbs === rootAbs || privateAbs.startsWith(rootAbs + '/')) {
+      throw Object.assign(new Error('refused: --save-private-dir must be outside the repository so secrets never land in git'), { exitCode: 3 });
+    }
+    mkdirSync(privateAbs, { recursive: true, mode: 0o700 });
+    chmodSync(privateAbs, 0o700);
+    writeFileSync(join(privateAbs, 'capsule-pack.bin'), packBytes, { mode: 0o600 });
+    writeFileSync(join(privateAbs, 'recovery-key.txt'), capsule._secrets.recoveryText + '\n', { mode: 0o600 });
+    chmodSync(join(privateAbs, 'recovery-key.txt'), 0o600);
+    writeFileSync(join(privateAbs, 'PUBLIC-meta.json'), JSON.stringify({
+      capsule_sha256: capsuleSha256,
+      capsule_signer_pub_b64u: capsule.capsuleSignerPubB64u,
+      created_at_utc: new Date().toISOString(),
+      note: 'Public metadata. recovery-key.txt and capsule-pack.bin sit beside this file with 0600 permissions; keep the folder private and outside git.'
+    }, null, 2) + '\n', { mode: 0o644 });
+    privateSavedDir = privateAbs;
+  }
   const allSecrets = [
     capsule._secrets.ownerSeed, capsule._secrets.ownerSeedB64, capsule._secrets.recoveryKeyHex, capsule._secrets.recoveryKeyB64, capsule._secrets.recoveryText,
     ...kit.secrets,
@@ -459,6 +483,7 @@ export async function main({
     readbacks,
     verdict,
     post_to_worker: postResult,
+    private_artifacts_saved: Boolean(privateSavedDir),
     honest_notes: honestNotes,
   };
 
@@ -497,5 +522,5 @@ function loadSealSigner(ownerKeyFile = null) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  main().then((r) => { process.exitCode = r.exitCode || 0; }).catch(() => { process.exitCode = 1; });
+  main().then((r) => { process.exitCode = r.exitCode || 0; }).catch((e) => { const m = String((e && e.message) || e).replace(/[0-9a-fA-F]{64}/g, '[redacted-hex]').replace(/RK1-[A-Z0-9-]+/g, '[redacted-rk]'); process.stderr.write('triangle-proof error: ' + m.slice(0, 240) + '\n'); process.exitCode = 1; });
 }
