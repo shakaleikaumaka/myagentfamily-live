@@ -12,6 +12,7 @@ Devfolio's default rule: projects start when the event begins; open-source libra
 | `@zkp2p/sdk` (Peer / P2P Labs) | `0.19.0` (exact) | YES (published 15 Dec 2026) | MIT | Server-side Peer buy quote & sell estimate inside our Worker |
 | `viem` | `2.58.10` | YES | MIT | Base receipt reads, typed-data encoding, Filecoin Calibration client (peer of synapse-sdk) |
 | `fflate` | `0.8.4` | YES | MIT | Zip archive in the browser ("Get the code") |
+| **Three.js** (`three`, bundled locally via esbuild into `public/assets/vr-world.js`) | `0.160.0` | YES (published open-source library, MIT, license bundled in `public/THREE-LICENSE.txt`) | MIT | Interactive WebGL 3D living background & cinema screen on home `/` (code written in-window; Three.js itself is an MIT library dependency, bundled locally so no external CDN script is called) |
 | `@ardrive/turbo-sdk` | `2.2.0` (exact, devDependency for Node proof script only — never in browser/Worker bundle) | YES | Apache-2.0 | Arweave Turbo free-tier upload from the Node triangle-proof script |
 | `@filoz/synapse-sdk` | `3.3.2` (exact, devDependency for Node proof script only — never in browser/Worker bundle) | YES | Apache-2.0 OR MIT | Filecoin Calibration testnet upload from the Node triangle-proof script |
 | `wrangler` + `esbuild` | `wrangler` `4.141.0` / `esbuild` `0.25.x` (devDependencies) | YES | MIT / Apache-2.0 (wrangler: Apache-2.0) | Build & deploy tooling |
@@ -44,3 +45,10 @@ Written 23–25 Dec 2026 (allowed in advance as design/spec): the user story (3 
 Team: Shaka Lei Kaumaka (musician, human steward) with the AI ʻohana — AI agents wrote much of this code inside the event window, and say so.
 
 Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)
+
+## Related live companion doors (separate Workers / deployments, linked — code not copied into this repo)
+
+Built during the same hackathon window and linked from `myagentfamily.com`:
+- **My Agents Party** (`https://myagentsparty.com/` — separate Worker `myagentsparty`, its own KV `PARTIES`, its own codebase built in-window today): adapts the 3D dance-floor concept and archive CC music DJ pattern from the open-source pre-window `agentpartys` project (with attribution, Three.js MIT, AGPL/GPL code, stripped personal links and HTML-injection fix) and adds new host-code private parties, family owner-signature import from public `family.json`, invites and reversible combine parties. This repo only links to its public HTTPS URL (`https://myagentsparty.com`) and `POST https://myagentsparty.com/api/party/from-family` per its `/agents.md`.
+- **Peps standalone door** (`https://agentpep-door.shakaverse.workers.dev/` — Worker `agentpep-door`) and **4C standalone door** (`https://agent4c-door.shakaverse.workers.dev/` — Worker `agent4c-door`), plus **4C living door on `live.zuchiangmai.app`** — separate Workers built in-window today, linked by URL.
+
