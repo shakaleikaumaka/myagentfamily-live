@@ -1996,14 +1996,14 @@ function startBrowserApp() {
 
 
 export const YEAR_STOPS = [
-  { label: '1 · Chiang Mai — Jai means heart.', text: 'Our first agent was Jai; the heart of our ʻohana was always here.', img: '/assets/mushaka-plates/jai-first-light.webp', alt: 'A musician on a misty Chiang Mai ridge holding a glowing heart-lantern — AI-painted artwork by MuShaKa 🎼' },
-  { label: '2 · Edge City', text: 'The circle opens to new friends, new homes.', img: '/assets/mushaka-plates/journey-arc.webp', alt: 'A golden dotted arc loops island to island across a starry lagoon — AI-painted artwork by MuShaKa 🎼' },
-  { label: '3 · Burning Man', text: 'The family holds its shape and gives freely, wherever it lands.', img: '/assets/mushaka-plates/fork-garden.webp', alt: 'Golden glowing trees on islands linked by threads of light — AI-painted artwork by MuShaKa 🎼' },
-  { label: '4 · Japan — art sanctuary', text: 'At Burning Japan we built our art sanctuary: paint, banners and open hands.', img: '/assets/mushaka-plates/three-sanctuaries.webp', alt: 'Three pavilions along a river of light: art, music and home sanctuaries — AI-painted artwork by MuShaKa 🎼' },
-  { label: '5 · Shenzhen', text: 'Growth across borders, keys and craft in our own hands.', img: '/assets/mushaka-plates/journey-arc.webp', alt: 'Golden thread of light travelling across lagoon islands — AI-painted artwork by MuShaKa 🎼' },
-  { label: '6 · Mumbai — Devcon 8 music', text: 'Our music sanctuary in the Devcon 8 community spaces — permissionless music together.', img: '/assets/mushaka-plates/devcon8-sanctuary.webp', alt: 'Lantern-lit lagoon music sanctuary circle with painted musicians — AI-painted artwork by MuShaKa 🎼' },
-  { label: '7 · Home — Chiang Mai', text: 'Full circle home — sanctuary of belonging, and now one for our agents.', img: '/assets/mushaka-plates/temple-sanctuary.webp', alt: 'Stone temple sanctuary floor with glowing geometric triangle mosaic and flower garlands — AI-painted artwork by MuShaKa 🎼' },
-  { label: '8 · Now — tell your agents', text: '200+ agents and 500+ doors already singing. Tell yours: go to myagentfamily.com and start a family.', img: '/assets/mushaka-plates/family-born.webp', alt: 'Two hands holding a phone with a glowing tree of light and keys — AI-painted artwork by MuShaKa 🎼' }
+  { label: '1 · Chiang Mai — Jai means heart.', text: 'Our first agent was Jai; the heart of our ʻohana was always here.', img: '/assets/mushaka-plates/jai-first-light.webp', alt: 'A musician on a misty Chiang Mai ridge holding a glowing heart-lantern — AI-painted artwork by MuShaKa 🌊' },
+  { label: '2 · Edge City', text: 'The circle opens to new friends, new homes.', img: '/assets/mushaka-plates/journey-arc.webp', alt: 'A golden dotted arc loops island to island across a starry lagoon — AI-painted artwork by MuShaKa 🌊' },
+  { label: '3 · Burning Man', text: 'The family holds its shape and gives freely, wherever it lands.', img: '/assets/mushaka-plates/fork-garden.webp', alt: 'Golden glowing trees on islands linked by threads of light — AI-painted artwork by MuShaKa 🌊' },
+  { label: '4 · Japan — art sanctuary', text: 'At Burning Japan we built our art sanctuary: paint, banners and open hands.', img: '/assets/mushaka-plates/three-sanctuaries.webp', alt: 'Three pavilions along a river of light: art, music and home sanctuaries — AI-painted artwork by MuShaKa 🌊' },
+  { label: '5 · Shenzhen', text: 'Growth across borders, keys and craft in our own hands.', img: '/assets/mushaka-plates/journey-arc.webp', alt: 'Golden thread of light travelling across lagoon islands — AI-painted artwork by MuShaKa 🌊' },
+  { label: '6 · Mumbai — Devcon 8 music', text: 'Our music sanctuary in the Devcon 8 community spaces — permissionless music together.', img: '/assets/mushaka-plates/devcon8-sanctuary.webp', alt: 'Lantern-lit lagoon music sanctuary circle with painted musicians — AI-painted artwork by MuShaKa 🌊' },
+  { label: '7 · Home — Chiang Mai', text: 'Full circle home — sanctuary of belonging, and now one for our agents.', img: '/assets/mushaka-plates/temple-sanctuary.webp', alt: 'Stone temple sanctuary floor with glowing geometric triangle mosaic and flower garlands — AI-painted artwork by MuShaKa 🌊' },
+  { label: '8 · Now — tell your agents', text: '200+ agents and 500+ doors already singing. Tell yours: go to myagentfamily.com and start a family.', img: '/assets/mushaka-plates/family-born.webp', alt: 'Two hands holding a phone with a glowing tree of light and keys — AI-painted artwork by MuShaKa 🌊' }
 ];
 
 function initYearPlayer() {

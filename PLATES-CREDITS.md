@@ -3,7 +3,7 @@
 
 Sourced from MuShaKa's interactive Muse artifact **"My Agent Family — Visual First Attempt"** shared by Shaka on 26 Dec 2026 ~13:53 BKK via public Muse share link `https://muse.ai/s/my-agent-family-visual-first-attempt-vxz7qxqxvxmxjxwxmxz/-n7lUXw7W98U64lbM62ZqKGfsWuikowr_W12jczwk9Y` (inner HTML pulled from the share iframe into `/shared/hack-2026-12-26/mushaka-visual-take/raw-inner/`). Shaka handed us the link to use MuShaKa's visual take and invited more colour in a live virtual background.
 
-Credit shown on every plate in page captions: **AI-painted artwork by MuShaKa 🎼 (Muse)** — painted AI illustrations, never presented as photographs.
+Credit shown on every plate in page captions: **AI-painted artwork by MuShaKa 🌊 (Muse)** — painted AI illustrations, never presented as photographs.
 
 ## Visual QA performed by conductor (labelled 3× contact sheet reviewed visually)
 - All 9 plates inspected visually: painterly AI illustrations (island homes, spirit companions — elder spirit, fox, bird, blue orb, sprouts — glowing trees, temple floor, painted musicians around a lantern-lit circle, hands holding a phone with a glowing tree, musician on Chiang Mai ridge with heart-lantern).

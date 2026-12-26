@@ -214,7 +214,19 @@
         "anim": "none"
       }
     ],
-    "bottom-right": []
+    "bottom-right": [],
+    "overlay": [
+      {
+        "kind": "signature",
+        "id": "signature",
+        "src": "../media/signature.svg",
+        "at": "bottom-right",
+        "by": "Shaka Lei Kaumaka",
+        "duration": 2800,
+        "delay": 1200,
+        "width": 210
+      }
+    ]
   },
   "band": "top"
 }
