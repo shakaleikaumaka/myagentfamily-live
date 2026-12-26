@@ -189,7 +189,7 @@ function sealBlockHtml(family, lang = 'en') {
     }[v] || v;
     const sides = seal.sides && typeof seal.sides === 'object' ? seal.sides : {};
     const defs = [
-      ['swarm', 'Swarm · 免费共享额度（约 25 小时租金，alpha 阶段）'],
+      ['swarm', 'Swarm 主网 · 网关已核验（租金时长按批次计，非永久）'],
       ['filecoin', 'Filecoin · 校准测试网'],
       ['arweave', 'Arweave · 主网，写入后锁定']
     ];
@@ -218,7 +218,7 @@ function sealBlockHtml(family, lang = 'en') {
   const verdictText = v === 'three agree' ? 'three agree ✓' : v === 'two agree' ? 'two agree ✓' : v;
   const sides = seal.sides && typeof seal.sides === 'object' ? seal.sides : {};
   const defs = [
-    ['swarm', 'Swarm · free tier shared stamp (~25 h rent, alpha)'],
+    ['swarm', 'Swarm mainnet · gateway-verified (stamp rent TTL per batch — not permanent)'],
     ['filecoin', 'Filecoin · calibration testnet'],
     ['arweave', 'Arweave · mainnet, permanent & locked']
   ];

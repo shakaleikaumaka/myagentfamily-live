@@ -12,7 +12,7 @@ function loadKv() {
 }
 
 export const SIDE_LABELS = Object.freeze({
-  swarm: 'Swarm · free tier shared stamp (~25 h rent, alpha)',
+  swarm: 'Swarm mainnet · gateway-verified (stamp rent TTL per batch — not permanent)',
   filecoin: 'Filecoin · calibration testnet',
   arweave: 'Arweave · mainnet, permanent & locked',
 });
@@ -20,7 +20,7 @@ export const SIDE_LABELS = Object.freeze({
 const HEX64_RE = /^[0-9a-f]{64}$/;
 const SWARM_REF_RE = /^[0-9a-f]{64}$/i;
 const ARWEAVE_ID_RE = /^[A-Za-z0-9_-]{32,64}$/;
-const MAX_READBACK_BYTES = 1024 * 1024; // 1 MiB cap on any read-back body
+const MAX_READBACK_BYTES = 8 * 1024 * 1024; // 8 MiB cap on any read-back body (ceremony pack ~3 MiB; owner-sig + 20/min rate limit gate POST)
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -146,7 +146,7 @@ async function readBackSwarm(fetchImpl, refRaw, expectedSha) {
     { url: 'https://api.gateway.ethswarm.org/bytes/' + reference, host: 'api.gateway.ethswarm.org' },
     { url: 'https://provenance-gateway.datafund.io/api/v1/data/' + reference, host: 'provenance-gateway.datafund.io' },
   ];
-  const results = await Promise.all(endpoints.map((e) => checkGatewayBytes(fetchImpl, e.url, e.host, expectedSha, 8000)));
+  const results = await Promise.all(endpoints.map((e) => checkGatewayBytes(fetchImpl, e.url, e.host, expectedSha, 20000)));
   const gateways_ok = [...new Set(results.filter((r) => r.kind === 'match').map((r) => r.host))];
   if (gateways_ok.length > 0) {
     const firstUrl = endpoints[results.findIndex((r) => r.kind === 'match')].url;
@@ -165,8 +165,8 @@ async function readBackArweave(fetchImpl, txRaw, expectedSha) {
     return { status: 'not_yet_visible', tx_id, sha256: null, gateways_ok: [], l1_gateway_ok: false, label, note: 'invalid tx_id format' };
   }
   const [turbo, l1] = await Promise.all([
-    checkGatewayBytes(fetchImpl, 'https://turbo-gateway.com/' + tx_id, 'turbo-gateway.com', expectedSha, 8000),
-    checkGatewayBytes(fetchImpl, 'https://arweave.net/' + tx_id, 'arweave.net', expectedSha, 8000),
+    checkGatewayBytes(fetchImpl, 'https://turbo-gateway.com/' + tx_id, 'turbo-gateway.com', expectedSha, 20000),
+    checkGatewayBytes(fetchImpl, 'https://arweave.net/' + tx_id, 'arweave.net', expectedSha, 20000),
   ]);
   const gateways_ok = [turbo, l1].filter((r) => r.kind === 'match').map((r) => r.host);
   const l1_gateway_ok = l1.kind === 'match';

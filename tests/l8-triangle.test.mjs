@@ -904,7 +904,7 @@ test('triangle-proof: tester capsule roundtrip, verdict rules, secret scrub guar
   } finally { rmSync(tmpV, { recursive: true, force: true }); }
 });
 
-test('PA-13: Filecoin streaming read-back without Content-Length cancels reader early past 1 MiB cap (never buffers whole stream, never verified)', async (t) => {
+test('PA-13: Filecoin streaming read-back without Content-Length cancels reader early past 8 MiB cap (never buffers whole stream, never verified)', async (t) => {
   const sb = makeSealSandbox();
   t.after(() => sb.cleanup());
   const { handleSeal, sealMessage } = await sb.mod;
@@ -916,7 +916,7 @@ test('PA-13: Filecoin streaming read-back without Content-Length cancels reader 
 
   let chunksPulled = 0;
   let cancelCalled = false;
-  const chunk = new Uint8Array(256 * 1024).fill(7); // 256 KiB per chunk: 4 chunks = 1 MiB, 5th breaches cap
+  const chunk = new Uint8Array(256 * 1024).fill(7); // 256 KiB per chunk: 32 chunks = 8 MiB, 33rd breaches cap (infinite stream only stops if reader.cancel fires)
   const stream = new ReadableStream({
     pull(controller) {
       chunksPulled += 1;
@@ -938,7 +938,7 @@ test('PA-13: Filecoin streaming read-back without Content-Length cancels reader 
     assert.equal(r.data.seal.sides.filecoin.status, 'mismatch', 'oversized stream must be refused as mismatch, never verified');
     assert.notEqual(r.data.verdict, 'three agree');
     assert.equal(cancelCalled, true, 'stream reader.cancel() called on cap breach');
-    assert.ok(chunksPulled < 10, 'stopped pulling early (pulled ' + chunksPulled + ' chunks, not 41+)');
+    assert.ok(chunksPulled >= 32 && chunksPulled < 40, 'stopped pulling early right at 8 MiB cap (pulled ' + chunksPulled + ' chunks, never unbounded)');
   });
 });
 

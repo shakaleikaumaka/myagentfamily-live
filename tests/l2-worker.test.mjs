@@ -757,7 +757,7 @@ test('Family page HTML: escaping, zero <script>, credit line, KEPT_ONCE_LINE, ma
   assert.ok(html.includes(MACHINE_LINE), 'machine line verbatim');
   assert.ok(html.includes('three agree ✓'));
   assert.ok(html.includes('data-verdict="three agree"'));
-  assert.ok(html.includes('Swarm · free tier shared stamp (~25 h rent, alpha)'));
+  assert.ok(html.includes('Swarm mainnet · gateway-verified (stamp rent TTL per batch — not permanent)'));
   assert.ok(html.includes('Filecoin · calibration testnet'));
   assert.ok(html.includes('Arweave · mainnet, permanent & locked'));
   assert.ok(html.includes('copies kept by the family (0 votes)'));
