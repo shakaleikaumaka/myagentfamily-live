@@ -97,18 +97,21 @@ async function readBackSwarm(fetchImpl, refRaw, expectedSha) {
   if (!SWARM_REF_RE.test(String(refRaw || ''))) {
     return { status: 'not_yet_visible', reference, sha256: null, gateways_ok: [], label, note: 'reference must be 64 hex chars' };
   }
-  const primary = await checkGatewayBytes(fetchImpl, 'https://api.gateway.ethswarm.org/bytes/' + reference, 'api.gateway.ethswarm.org', expectedSha, 8000);
-  if (primary.kind === 'match') {
-    return { status: 'verified', reference, sha256: primary.sha256, gateways_ok: ['api.gateway.ethswarm.org'], label };
-  }
-  // Try independent Datafund read-back when the Foundation gateway could not confirm the bytes.
-  const secondary = await checkGatewayBytes(fetchImpl, 'https://provenance-gateway.datafund.io/api/v1/data/' + reference, 'provenance-gateway.datafund.io', expectedSha, 8000);
-  const gateways_ok = [primary, secondary].filter((r) => r.kind === 'match').map((r) => r.host);
+  // Fixed hosts ONLY (never client URLs). Note: Datafund BZZ uploads are wrapped in a Swarm manifest, so raw /bytes/<ref>
+  // returns the 352-byte manifest chunk while /bzz/<ref>/ (trailing slash, no redirect) and Datafund /api/v1/data/<ref> return the file bytes.
+  const endpoints = [
+    { url: 'https://api.gateway.ethswarm.org/bzz/' + reference + '/', host: 'api.gateway.ethswarm.org' },
+    { url: 'https://api.gateway.ethswarm.org/bytes/' + reference, host: 'api.gateway.ethswarm.org' },
+    { url: 'https://provenance-gateway.datafund.io/api/v1/data/' + reference, host: 'provenance-gateway.datafund.io' },
+  ];
+  const results = await Promise.all(endpoints.map((e) => checkGatewayBytes(fetchImpl, e.url, e.host, expectedSha, 8000)));
+  const gateways_ok = [...new Set(results.filter((r) => r.kind === 'match').map((r) => r.host))];
   if (gateways_ok.length > 0) {
-    return { status: 'verified', reference, sha256: expectedSha, gateways_ok, label };
+    const firstUrl = endpoints[results.findIndex((r) => r.kind === 'match')].url;
+    return { status: 'verified', reference, sha256: expectedSha, gateways_ok, label, readback_url: firstUrl };
   }
-  if (primary.kind === 'wrong' || secondary.kind === 'wrong') {
-    return { status: 'mismatch', reference, sha256: primary.sha256 || secondary.sha256 || null, gateways_ok: [], label };
+  if (results.some((r) => r.kind === 'wrong')) {
+    return { status: 'mismatch', reference, sha256: results.find((r) => r.kind === 'wrong')?.sha256 || null, gateways_ok: [], label };
   }
   return { status: 'not_yet_visible', reference, sha256: null, gateways_ok: [], label };
 }

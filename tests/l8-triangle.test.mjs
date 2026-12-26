@@ -247,7 +247,7 @@ test('Worker seal: 3-of-3 verified → three agree (fixed gateways, byte_length 
   // Never fetched client-supplied swarm.url; all calls redirect:'error'
   assert.ok(!fetchCalls.some((c) => c.url.includes('evil-client-url.example')));
   assert.ok(fetchCalls.every((c) => c.redirect === 'error'));
-  assert.ok(fetchCalls.every((c) => /^https:\/\/(api\.gateway\.ethswarm\.org|turbo-gateway\.com|arweave\.net|pdp-provider-one\.calibnet\.example)\//.test(c.url)));
+  assert.ok(fetchCalls.every((c) => /^https:\/\/(api\.gateway\.ethswarm\.org|provenance-gateway\.datafund\.io|turbo-gateway\.com|arweave\.net|pdp-provider-one\.calibnet\.example)\//.test(c.url)));
 });
 
 test('Worker seal: 2-of-3 (Filecoin timeout) → two agree', async (t) => {
@@ -472,4 +472,367 @@ test('Capsule roundtrip: capsule-web createCapsule makes real ciphertext objects
   const rec2 = cw.newRecoveryKey();
   const bad = await cw.restoreCapsule({ files: unpacked, hydrate: 'full', recipient: { type: 'raw', kid: rec2.kid, key: rec2.key }, expectedOwnerPub: owner.publicKey });
   assert.equal(bad.ok, false);
+});
+
+// ---------------------------------------------------------------------------
+// Side adapters unit tests — injected fetch / fake clients only, ZERO network, ZERO uploads
+// ---------------------------------------------------------------------------
+
+async function makeConsentKit() {
+  const { ownerKeysFrom } = await import('ohana-sanctuary/reserve');
+  const cc = await import('ohana-sanctuary/capsule-core');
+  const ed = cc.generateOwnerKeys();
+  const x = cc.generateX25519();
+  return ownerKeysFrom({ publicKey: ed.publicKey, secretKey: ed.secretKey, recovery: { publicKey: x.publicKey, secretKey: x.secretKey } });
+}
+
+test('Swarm adapter: consent gate refuses before any fetch; happy path free headers + FormData + poll + honest read-back', async () => {
+  const { putSwarmFree, signSwarmConsent } = await import('../packages/family-door/datafund-swarm.mjs');
+  const ownerKeys = await makeConsentKit();
+  const agentRef = 'swarm-unit-agent';
+  const pack = new Uint8Array(1500);
+  for (let i = 0; i < pack.length; i++) pack[i] = (i * 31 + 7) & 0xff;
+  const expectedSha = await sha256Hex(pack);
+  const batchID = 'ab'.repeat(32);
+  const reference = 'cd'.repeat(32);
+  const expiresAt = '2026-12-27T12:00:00Z';
+
+  const consent = signSwarmConsent({ agentRef, ownerKeys });
+
+  // 1 · Refused consent → ZERO network calls
+  for (const badArgs of [
+    { consent: null, ownerPub: ownerKeys.publicKey, agentRef },
+    { consent, ownerPub: ownerKeys.publicKey, agentRef: 'different-agent' },
+    { consent, ownerPub: 'A'.repeat(43), agentRef },
+  ]) {
+    const calls = [];
+    const r = await putSwarmFree(pack, { ...badArgs, fetchImpl: async (...a) => { calls.push(a); throw new Error('should not fetch'); } });
+    assert.equal(r.ok, false);
+    assert.equal(r.error, 'consent_required');
+    assert.equal(calls.length, 0);
+  }
+
+  // 2 · Happy path with injected fetch mock
+  const calls = [];
+  let pollCount = 0;
+  const sleeps = [];
+  const fakeFetch = async (url, init = {}) => {
+    const u = String(url);
+    const headers = {};
+    for (const [k, v] of Object.entries(init.headers || {})) headers[k.toLowerCase()] = v;
+    calls.push({ url: u, method: init.method || 'GET', headers, body: init.body, redirect: init.redirect });
+    if (u === 'https://provenance-gateway.datafund.io/api/v1/stamps/' && init.method === 'POST') {
+      return new Response(JSON.stringify({ batchID, expires_at: expiresAt }), { status: 201, headers: { 'content-type': 'application/json', 'x-payment-mode': 'free-tier' } });
+    }
+    if (u === 'https://provenance-gateway.datafund.io/api/v1/stamps/' + batchID) {
+      pollCount += 1;
+      return new Response(JSON.stringify({ usable: pollCount >= 2, expires_at: expiresAt }), { status: 200 });
+    }
+    if (u.startsWith('https://provenance-gateway.datafund.io/api/v1/data/?stamp_id=') && init.method === 'POST') {
+      assert.equal(u.includes('sign=notary'), false, 'never request sign=notary');
+      assert.ok(u.includes('content_type=application/octet-stream') && u.includes('deferred=false'));
+      assert.ok(init.body instanceof FormData, 'upload body is FormData');
+      const file = init.body.get('file');
+      assert.ok(file && typeof file.arrayBuffer === 'function', 'field name is file');
+      assert.equal(file.size, pack.length);
+      assert.ok(headers['content-type'] === undefined, 'caller must NOT manually set multipart content-type header');
+      return new Response(JSON.stringify({ reference, expires_at: expiresAt }), { status: 200 });
+    }
+    if (u === 'https://api.gateway.ethswarm.org/bzz/' + reference + '/') return bytesRes(pack);
+    if (u === 'https://api.gateway.ethswarm.org/bytes/' + reference) return bytesRes(new Uint8Array(352), 200); // raw manifest chunk!
+    if (u === 'https://provenance-gateway.datafund.io/api/v1/data/' + reference) return bytesRes(pack);
+    return bytesRes('unexpected', 404);
+  };
+  const r = await putSwarmFree(pack, {
+    consent, ownerPub: ownerKeys.publicKey, agentRef, fetchImpl: fakeFetch, sleep: async (ms) => { sleeps.push(ms); }, pollIntervalMs: 9000,
+  });
+  assert.equal(r.ok, true);
+  assert.equal(r.status, 'verified');
+  assert.equal(r.verified, true);
+  assert.equal(r.reference, reference);
+  assert.equal(r.batchID, batchID);
+  assert.equal(r.expires_at, expiresAt);
+  assert.equal(r.sha256, expectedSha);
+  assert.deepEqual([...r.gateways_ok].sort(), ['api.gateway.ethswarm.org', 'provenance-gateway.datafund.io']);
+  assert.ok(r.readback_url.includes('/bzz/' + reference + '/'));
+  const rawCheck = r.gateway_checks.find((c) => c.key === 'foundation_bytes');
+  assert.equal(rawCheck.match, false); // honestly records /bytes returned manifest chunk, not the file bytes
+
+  const posts = calls.filter((c) => c.method === 'POST');
+  assert.equal(posts.length, 2, 'exactly 2 writes: stamp create + upload');
+  for (const p of posts) {
+    assert.equal(p.headers['x-payment-mode'], 'free', 'every POST must carry X-Payment-Mode: free');
+    assert.equal(p.headers['x-payment'], undefined);
+    assert.equal(p.headers['payment-signature'], undefined);
+  }
+  assert.equal(pollCount, 2, 'polled stamp status until usable');
+  assert.ok(sleeps.includes(9000));
+});
+
+test('Swarm adapter: 402 stops immediately without payment and without retry; 429 backs off; wrong hash never verified', async () => {
+  const { putSwarmFree, signSwarmConsent } = await import('../packages/family-door/datafund-swarm.mjs');
+  const ownerKeys = await makeConsentKit();
+  const agentRef = 'swarm-unit-agent2';
+  const consent = signSwarmConsent({ agentRef, ownerKeys });
+  const pack = new Uint8Array(256).fill(7);
+  const batchID = 'ab'.repeat(32);
+  const reference = 'ef'.repeat(32);
+
+  // 402 on stamp create → 1 single call total, stops
+  let calls402 = 0;
+  const r402 = await putSwarmFree(pack, {
+    consent, ownerPub: ownerKeys.publicKey, agentRef,
+    fetchImpl: async (u, init) => {
+      calls402 += 1;
+      assert.equal(init.headers['X-Payment-Mode'], 'free');
+      assert.equal(init.headers['X-PAYMENT'], undefined);
+      return new Response(JSON.stringify({ error: 'payment required', freeTier: { requestsRemaining: 0 } }), { status: 402 });
+    },
+  });
+  assert.equal(r402.ok, false);
+  assert.equal(r402.error, 'free_tier_payment_required_402_stopped');
+  assert.equal(calls402, 1, '402 must never be retried or paid');
+
+  // 429 then 201 on stamp create → retries after backoff sleep, still X-Payment-Mode: free
+  const sleeps = [];
+  let stampPosts = 0;
+  const fake429 = async (u, init = {}) => {
+    const url = String(u);
+    if (url.endsWith('/api/v1/stamps/')) {
+      stampPosts += 1;
+      assert.equal(init.headers['X-Payment-Mode'], 'free');
+      if (stampPosts === 1) return new Response(JSON.stringify({ code: 'RATE_LIMITED' }), { status: 429, headers: { 'retry-after': '30' } });
+      return new Response(JSON.stringify({ batchID, expires_at: '2026-12-27T00:00:00Z' }), { status: 201 });
+    }
+    if (url.includes('/api/v1/stamps/')) return new Response(JSON.stringify({ usable: true }), { status: 200 });
+    if (url.includes('/api/v1/data/?stamp_id=')) return new Response(JSON.stringify({ reference }), { status: 201 });
+    return bytesRes(new Uint8Array([1, 2, 3]), 200); // wrong hash on read-back → must report mismatch honestly!
+  };
+  const r429 = await putSwarmFree(pack, {
+    consent, ownerPub: ownerKeys.publicKey, agentRef, fetchImpl: fake429, sleep: async (ms) => { sleeps.push(ms); }, pollIntervalMs: 10, attempts: 1,
+  });
+  assert.equal(stampPosts, 2);
+  assert.ok(sleeps.some((s) => s >= 25000), 'backed off on 429');
+  assert.equal(r429.ok, true, 'upload itself succeeded for $0');
+  assert.equal(r429.verified, false, 'never claims verified when gateways return wrong bytes');
+  assert.equal(r429.status, 'mismatch');
+});
+
+test('Arweave adapter: hard gates (allowPut, size, consent acks/sig/30min freshness), quota check, winc 0 and nonzero winc never retried', async () => {
+  const { createArweaveStorage, signArweaveLockConsent, checkArweaveLockConsent, readBackArweave } = await import('../packages/family-door/storage-arweave.mjs');
+  const owner = makeEdOwner();
+  const pack = new TextEncoder().encode('synthetic-arweave-test-pack-bytes');
+  const packSha = await sha256Hex(pack);
+  const ts = new Date().toISOString();
+  const consent = await signArweaveLockConsent({ packSha256: packSha, ownerPub: owner.ownerPub, signHex: owner.signHex, noTakedownAck: true, yesPermanentLock: true, now: ts });
+
+  // Pure consent check
+  assert.equal((await checkArweaveLockConsent(consent, packSha)).ok, true);
+  assert.equal((await checkArweaveLockConsent({ ...consent, no_takedown_ack: false }, packSha)).ok, false);
+  assert.equal((await checkArweaveLockConsent({ ...consent, yes_permanent_lock: false }, packSha)).ok, false);
+  assert.equal((await checkArweaveLockConsent(consent, '0'.repeat(64))).ok, false);
+  await assert.rejects(() => signArweaveLockConsent({ packSha256: packSha, ownerPub: owner.ownerPub, signHex: owner.signHex, noTakedownAck: false, yesPermanentLock: true }));
+  assert.equal((await checkArweaveLockConsent(consent, packSha, Date.now() + 31 * 60 * 1000)).ok, false, 'stale >30min refused');
+
+  // Fake turbo client counting calls
+  const events = [];
+  const makeFakeTurbo = (uploadResult, bytesRemaining = 10485760) => ({
+    getFreeStatus: async (addr) => { events.push('getFreeStatus:' + addr); return { bytesRemaining }; },
+    upload: async ({ data }) => { events.push('upload:' + data.length); return uploadResult; },
+  });
+
+  // 1 · default allowPut = false refuses with ZERO client calls
+  const t1 = makeFakeTurbo({ id: 'TxId_1234567890123456789012345678901234', winc: '0' });
+  assert.equal((await createArweaveStorage({ turboClient: t1 }).put(pack, { consent })).error, 'arweave_consent_required');
+  assert.equal(events.length, 0);
+
+  // 2 · size >= 100_000 refused before quota/upload
+  assert.equal((await createArweaveStorage({ turboClient: t1 }).put(new Uint8Array(100_000), { consent, allowPut: true })).error, 'arweave_pack_too_large');
+  assert.equal(events.length, 0);
+
+  // 3 · missing ack / bad sig refused
+  const badConsent = await createArweaveStorage({ turboClient: t1 }).put(pack, { consent: { ...consent, yes_permanent_lock: false }, allowPut: true });
+  assert.equal(badConsent.error, 'arweave_consent_required');
+  assert.equal(events.length, 0);
+
+  // 4 · happy path winc === '0', getFreeStatus called before upload
+  const txOk = 'TxId_1234567890123456789012345678901234';
+  const rOk = await createArweaveStorage({ turboClient: makeFakeTurbo({ id: txOk, winc: '0' }), signerAddress: '0xSignerAddr' }).put(pack, { consent, allowPut: true });
+  assert.equal(rOk.ok, true);
+  assert.equal(rOk.winc, '0');
+  assert.equal(rOk.tx_id, txOk);
+  assert.equal(rOk.label, 'Arweave · mainnet, permanent & locked');
+  assert.deepEqual(events, ['getFreeStatus:0xSignerAddr', 'upload:' + pack.length]);
+
+  // 5 · insufficient free quota → refused BEFORE upload (never spend paid credits)
+  events.length = 0;
+  const rQuota = await createArweaveStorage({ turboClient: makeFakeTurbo({ id: txOk, winc: '0' }, 5) }).put(pack, { consent, allowPut: true });
+  assert.equal(rQuota.error, 'arweave_free_quota_insufficient');
+  assert.deepEqual(events, ['getFreeStatus:undefined']); // signerAddress omitted → undefined arg, upload never called
+
+  // 6 · nonzero winc → turbo_charged_unexpectedly and NEVER auto-retry
+  events.length = 0;
+  const rWinc = await createArweaveStorage({ turboClient: makeFakeTurbo({ id: txOk, winc: '4200' }) }).put(pack, { consent, allowPut: true });
+  assert.equal(rWinc.ok, false);
+  assert.equal(rWinc.error, 'turbo_charged_unexpectedly');
+  assert.equal(rWinc.winc, '4200');
+  assert.equal(events.filter((e) => e.startsWith('upload:')).length, 1, 'upload attempted exactly once — never retried');
+
+  // 7 · TurboFactory.authenticated called with token:'ethereum' and 0x privateKey when given bare 64 hex
+  let factoryArgs = null;
+  const fakeFactory = {
+    unauthenticated: () => ({ getFreeStatus: async () => ({ bytesRemaining: 10485760 }) }),
+    authenticated: (args) => { factoryArgs = args; return makeFakeTurbo({ id: txOk, winc: '0' }); },
+  };
+  const bareHex = '11'.repeat(32);
+  const sFactory = createArweaveStorage({ privateKey: bareHex, turboFactory: fakeFactory });
+  const rF = await sFactory.put(pack, { consent, allowPut: true });
+  assert.equal(rF.ok, true);
+  assert.equal(factoryArgs.token, 'ethereum');
+  assert.equal(factoryArgs.privateKey, '0x' + bareHex);
+
+  // 8 · readBackArweave honesty (l1_gateway_ok only when arweave.net matched)
+  const rb1 = await readBackArweave(txOk, packSha, {
+    fetchImpl: async (u) => (String(u).startsWith('https://turbo-gateway.com/') ? bytesRes(pack) : bytesRes('nf', 404)),
+  });
+  assert.equal(rb1.status, 'verified');
+  assert.deepEqual(rb1.gateways_ok, ['turbo-gateway.com']);
+  assert.equal(rb1.l1_gateway_ok, false);
+
+  const rb2 = await readBackArweave(txOk, packSha, {
+    fetchImpl: async (u) => (String(u).startsWith('https://turbo-gateway.com/') ? bytesRes('tampered') : bytesRes('nf', 404)),
+  });
+  assert.equal(rb2.status, 'mismatch');
+  assert.equal(rb2.verified, false);
+});
+
+test('Filecoin adapter: chain 314 refused unconditionally, deposit cap ≤2 tUSDFC, prepare gates + ledger, uploadPack via kit adapter with fake Synapse', async () => {
+  const fc = await import('../packages/family-door/filecoin-live.mjs');
+  const { pieceCidOf } = await import('../node_modules/ohana-sanctuary/packages/reserve/src/piece-cid.mjs');
+
+  assert.equal(fc.assertCalibrationChain(314159), true);
+  assert.throws(() => fc.assertCalibrationChain(314), (e) => e.code === 'filecoin_chain_refused');
+  assert.throws(() => fc.assertCalibrationChain(1), (e) => e.code === 'filecoin_chain_refused');
+  assert.throws(() => fc.assertCalibrationOnly({ network: 'mainnet' }), (e) => e.code === 'filecoin_chain_refused');
+
+  assert.equal(fc.parseDepositWei('2'), 2n * 10n ** 18n);
+  assert.throws(() => fc.parseDepositWei('2.000000000000000001'), (e) => e.code === 'deposit_cap_exceeded');
+  assert.throws(() => fc.parseDepositWei('3'), (e) => e.code === 'deposit_cap_exceeded');
+
+  // checkOnly refuses mainnet client before touching payments/storage
+  let touched = 0;
+  const mainnetClient = { chain: { id: 314 }, payments: { walletBalance: async () => { touched += 1; return 0n; } }, storage: {} };
+  await assert.rejects(() => fc.checkOnly({ synapse: mainnetClient, walletAddress: '0x0000000000000000000000000000000000000001' }), (e) => e.code === 'filecoin_chain_refused');
+  assert.equal(touched, 0);
+
+  // Key file 0600 enforcement (bare 64-hex and 0x both supported)
+  const tmpK = mkdtempSync(join(tmpdir(), 'l8-key-'));
+  try {
+    const kp = join(tmpK, 'k.key');
+    writeFileSync(kp, 'ab'.repeat(32) + '\n', { mode: 0o600 });
+    assert.equal(fc.readCalibrationPrivateKey(kp), '0x' + 'ab'.repeat(32));
+    writeFileSync(kp, '0x' + 'cd'.repeat(32));
+    const { chmodSync } = await import('node:fs');
+    chmodSync(kp, 0o644);
+    assert.throws(() => fc.readCalibrationPrivateKey(kp), (e) => e.code === 'key_file_permissions');
+  } finally { rmSync(tmpK, { recursive: true, force: true }); }
+
+  // prepare gates: refused without BOTH gates, zero network
+  let fundCalled = 0;
+  const fakeSynapseForPrepare = {
+    chain: { id: 314159 },
+    storage: { getUploadCosts: async () => ({ ready: false, depositNeeded: 5n * 10n ** 17n, needsFwssMaxApproval: true }) },
+    payments: {
+      walletBalance: async () => 5n * 10n ** 18n,
+      fundSync: async () => { fundCalled += 1; return { hash: '0x' + '12'.repeat(32) }; },
+    },
+  };
+  assert.equal((await fc.prepare({ synapse: fakeSynapseForPrepare, iUnderstandCalibration: true, env: {}, maxDepositUsdfc: 1 })).error, 'calib_prepare_gates_required');
+  assert.equal((await fc.prepare({ synapse: fakeSynapseForPrepare, iUnderstandCalibration: false, env: { OHANA_CALIB: '1' }, maxDepositUsdfc: 1 })).error, 'calib_prepare_gates_required');
+  await assert.rejects(() => fc.prepare({ synapse: fakeSynapseForPrepare, iUnderstandCalibration: true, env: { OHANA_CALIB: '1' }, maxDepositUsdfc: 5, ledgerPath: join(tmpdir(), 'l8-no-ledger.jsonl') }), (e) => e.code === 'deposit_cap_exceeded');
+  assert.equal(fundCalled, 0);
+
+  // Allowed gated prepare on fake synapse writes pending + signed ledger lines
+  const tmpL = mkdtempSync(join(tmpdir(), 'l8-ledger-'));
+  try {
+    const lp = join(tmpL, 'deposits.jsonl');
+    const pRes = await fc.prepare({ synapse: fakeSynapseForPrepare, iUnderstandCalibration: true, env: { OHANA_CALIB: '1' }, maxDepositUsdfc: 1, ledgerPath: lp, pieceSizes: [2048] });
+    assert.equal(pRes.ok, true);
+    assert.equal(fundCalled, 1);
+    const lines = (await import('node:fs')).readFileSync(lp, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.deepEqual(lines.map((l) => l.status), ['pending', 'signed']);
+    assert.equal(lines[0].amount, (1n * 10n ** 18n).toString());
+  } finally { rmSync(tmpL, { recursive: true, force: true }); }
+
+  // uploadFilecoinPack via REAL kit createFilecoinStorage + fake Synapse client
+  const ownerKeys = await makeConsentKit();
+  const agentRef = 'fc-unit-agent';
+  const pack = new Uint8Array(1800);
+  for (let i = 0; i < pack.length; i++) pack[i] = (i * 13 + 5) & 0xff;
+  const packSha = await sha256Hex(pack);
+  const retrievalUrl = 'https://pdp.fake-calibration-provider.example/retrieve/1';
+
+  let uploadCalls = 0;
+  let lastPayload = null;
+  const fakeSynapse = {
+    chain: { id: 314159 },
+    payments: { accountSummary: async () => ({ runwayInEpochs: 0n }) },
+    storage: {
+      upload: async (payload) => {
+        uploadCalls += 1;
+        lastPayload = payload;
+        return {
+          pieceCid: pieceCidOf(payload),
+          size: payload.length,
+          complete: true,
+          requestedCopies: 1,
+          copies: [{ providerId: 1n, dataSetId: 2n, pieceId: 3n, role: 'primary', retrievalUrl, isNewDataSet: true }],
+          failedAttempts: [],
+        };
+      },
+      download: async () => lastPayload,
+    },
+  };
+
+  // Consent for another agent → refused before upload
+  const otherConsent = fc.signCalibrationConsent({ agentRef: 'some-other-agent', ownerKeys });
+  const rWrongAgent = await fc.uploadFilecoinPack(pack, { synapse: fakeSynapse, ownerKeys, agentRef, consent: otherConsent });
+  assert.equal(rWrongAgent.ok, false);
+  assert.equal(rWrongAgent.error, 'consent_required');
+  assert.equal(uploadCalls, 0);
+
+  // Flipped private choice → refused before upload
+  const rPrivate = await fc.uploadFilecoinPack(pack, { synapse: fakeSynapse, ownerKeys, agentRef, choice: 'private' });
+  assert.equal(rPrivate.ok, false);
+  assert.equal(rPrivate.error, 'consent_required');
+  assert.equal(uploadCalls, 0);
+
+  // Valid upload → HTTP read-back on retrieval_url (serving padded or exact bytes) verified
+  const httpBytes = new Uint8Array(pack.length + 50); httpBytes.set(pack, 0); // zero padding tolerated up to byte_length
+  const rUp = await fc.uploadFilecoinPack(pack, {
+    synapse: fakeSynapse, ownerKeys, agentRef,
+    fetchImpl: async (u) => (String(u) === retrievalUrl ? bytesRes(httpBytes) : bytesRes('no', 404)),
+    sleep: async () => {},
+  });
+  assert.equal(uploadCalls, 1);
+  assert.equal(rUp.ok, true);
+  assert.equal(rUp.status, 'verified');
+  assert.equal(rUp.verified, true);
+  assert.equal(rUp.readback_method, 'http');
+  assert.equal(rUp.sha256, packSha);
+  assert.equal(rUp.kit_sha256, packSha);
+  assert.equal(rUp.retrieval_url, retrievalUrl);
+  assert.equal(rUp.chain_id, 314159);
+  assert.equal(rUp.label, 'Filecoin · calibration testnet');
+  assert.ok(rUp.pieceCid.startsWith('b'));
+
+  // HTTP fails → falls back to synapse download and labels readback_method honestly
+  const rDl = await fc.uploadFilecoinPack(pack, {
+    synapse: fakeSynapse, ownerKeys, agentRef,
+    fetchImpl: async () => { throw new Error('network down'); },
+    sleep: async () => {}, readBackAttempts: 1,
+  });
+  assert.equal(rDl.verified, true);
+  assert.equal(rDl.readback_method, 'synapse-download');
+  assert.deepEqual(rDl.gateways_ok, []);
 });
