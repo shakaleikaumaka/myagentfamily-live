@@ -124,3 +124,60 @@ export function escapeHtml(s) {
 
 export const CREDIT_LINE = 'Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)';
 export const KEPT_ONCE_LINE = 'opens your family; its page is kept as long as it is kept — if that ever changes we tell you first, and your folder is always yours.';
+
+export function bytesToHex(bytes) {
+  return [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+export function hexToBytes(hex) {
+  const h = String(hex || '').replace(/^0x/, '');
+  if (!/^[0-9a-fA-F]*$/.test(h) || h.length % 2) return null;
+  const out = new Uint8Array(h.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(h.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
+export function bytesToBase64Url(bytes) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let bin = '';
+  for (let i = 0; i < b.length; i++) bin += String.fromCharCode(b[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+export function base64UrlToBytes(str) {
+  const s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+  const pad = s.length % 4 === 0 ? s : s + '='.repeat(4 - (s.length % 4));
+  const bin = atob(pad);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+// Canonical owner_pub format everywhere: "ed25519:<base64url of 32-byte raw public key>"
+export function formatOwnerPub(raw32) {
+  const b = raw32 instanceof Uint8Array ? raw32 : new Uint8Array(raw32);
+  if (b.length !== 32) throw new Error('owner public key must be 32 bytes');
+  return 'ed25519:' + bytesToBase64Url(b);
+}
+export function parseEd25519Pub(ownerPub) {
+  const s = String(ownerPub || '');
+  if (!s.startsWith('ed25519:')) return null;
+  try {
+    const b = base64UrlToBytes(s.slice(8));
+    return b.length === 32 ? b : null;
+  } catch { return null; }
+}
+export async function verifyEd25519Hex(ownerPub, messageStringOrBytes, sigHex) {
+  const pub = parseEd25519Pub(ownerPub);
+  const sig = hexToBytes(sigHex);
+  if (!pub || !sig || sig.length !== 64) return false;
+  const msg = typeof messageStringOrBytes === 'string' ? new TextEncoder().encode(messageStringOrBytes) : messageStringOrBytes;
+  try {
+    const key = await globalThis.crypto.subtle.importKey('raw', pub, { name: 'Ed25519' }, false, ['verify']);
+    return await globalThis.crypto.subtle.verify('Ed25519', key, sig, msg);
+  } catch { return false; }
+}
+export function encodeDraftFragment(obj) {
+  return bytesToBase64Url(new TextEncoder().encode(JSON.stringify(obj)));
+}
+export function decodeDraftFragment(str) {
+  try { return JSON.parse(new TextDecoder().decode(base64UrlToBytes(str))); } catch { return null; }
+}
+export const plainTransferMessage = (slug, bindHex, txHash) => `ohana-family-plain-v1\n${slug}\n${bindHex}\n${String(txHash).toLowerCase()}`;
+export const claimMessage = (slug, tokenHashHex, ownerPub) => `ohana-family-claim-v1\n${slug}\n${tokenHashHex}\n${ownerPub}`;
