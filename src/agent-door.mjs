@@ -379,13 +379,15 @@ async function handleCreateFamily(request, env, origin) {
 
   const receipt = res.receiptSummary;
   const familyUrl = origin + '/f/' + slug + '/';
+  const settlementHeaderB64 = toBase64Utf8(JSON.stringify({
+    success: true,
+    transaction: res.txHash || (receipt && receipt.tx),
+    network: cfg.network_v1,
+    payer: res.payer
+  }));
   const paymentResponseHeader = {
-    'X-PAYMENT-RESPONSE': toBase64Utf8(JSON.stringify({
-      success: true,
-      transaction: res.txHash || (receipt && receipt.tx),
-      network: cfg.network_v1,
-      payer: res.payer
-    }))
+    'X-PAYMENT-RESPONSE': settlementHeaderB64,
+    'PAYMENT-RESPONSE': settlementHeaderB64 // x402 v2 spelling alias; same pinned JSON
   };
 
   if (hasOwnerPub) {
@@ -604,17 +606,18 @@ export async function handleAgentDoor(request, env, ctx, u) {
   // Human claim window (L2 owns /api/v1/claim* — we never touch those)
   if (path.startsWith('/claim/') && (method === 'GET' || method === 'HEAD')) {
     const rest = path.slice('/claim/'.length);
-    if (rest.endsWith('/') && rest.length > 1) {
-      const bare = rest.slice(0, -1);
-      if (!bare.includes('/') && TOKEN_RE.test(bare)) {
+    const hasTrailingSlash = rest.endsWith('/');
+    const bare = hasTrailingSlash ? rest.slice(0, -1) : rest;
+    if (bare.includes('/')) return null; // subpaths under /claim/<token>/ are not ours
+    if (TOKEN_RE.test(bare)) {
+      if (hasTrailingSlash) {
         return new Response(null, {
           status: 301,
           headers: { Location: '/claim/' + bare, 'Cache-Control': 'no-store' }
         });
       }
+      return renderClaimPage(bare);
     }
-    if (rest.includes('/')) return null;
-    if (TOKEN_RE.test(rest)) return renderClaimPage(rest);
     return renderInvalidClaimPage();
   }
 

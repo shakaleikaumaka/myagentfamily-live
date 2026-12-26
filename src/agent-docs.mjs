@@ -44,8 +44,8 @@ Seal \`POST /api/v1/families/{slug}/seal\` (\`GET\` reads) records Swarm · File
 \`{"capsule_sha256":"<64 hex>","owner_pub":"...","signature":"...","sides":{"swarm":{"reference":"<64 hex>"},"filecoin":{"pieceCid":"...","retrieval_url":"https://..."},"arweave":{"tx_id":"..."}}}\` (≥1 side; \`sha256\` per side optional, must equal \`capsule_sha256\`; \`retrieval_url\` needed for Filecoin read-back).
 Sign \`sealMessage\` = \`"ohana-family-seal-v1\\n"+slug+"\\n"+capsule_sha256+"\\n"+jcs(refs)\` (no trailing newline; \`jcs\` = RFC 8785 sorted-key JSON without spaces). \`refs\` has EXACTLY 3 keys:
 - \`swarm\`: \`{reference: String(sides.swarm.reference).toLowerCase()}\` if \`sides.swarm.reference\` truthy else \`null\` (note lowercase)
-- \`filecoin\`: \`{pieceCid: String(sides.filecoin.pieceCid)}\` if truthy else \`null\` (exact case)
-- \`arweave\`: \`{tx_id: String(sides.arweave.tx_id)}\` if truthy else \`null\` (exact case)
+- \`filecoin\`: \`{pieceCid: String(sides.filecoin.pieceCid)}\` if \`sides.filecoin.pieceCid\` truthy else \`null\`
+- \`arweave\`: \`{tx_id: String(sides.arweave.tx_id)}\` if \`sides.arweave.tx_id\` truthy else \`null\`
 Line 4 example (Swarm only): \`{"arweave":null,"filecoin":null,"swarm":{"reference":"ab12..."}}\` — inner objects have 1 key and top keys sort \`arweave,filecoin,swarm\`, so plain \`JSON.stringify\` with that key order equals \`jcs\`.
 Labels: Swarm free tier (~25 h rent, alpha) · Filecoin calibration testnet · Arweave mainnet permanent & locked (ciphertext: cannot be deleted once uploaded, only your key opens it — explicit human yes before any Arweave tap). We never pay rent.
 
@@ -173,7 +173,7 @@ export const OPENAPI_SPEC = {
         description: 'Sign exact UTF-8 string: "ohana-family-seal-v1\\n" + slug + "\\n" + capsule_sha256 + "\\n" + jcs(refs) where refs has EXACTLY keys { swarm: reference?{reference: String(ref).toLowerCase()}:null, filecoin: pieceCid?{pieceCid: String(cid)}:null, arweave: tx_id?{tx_id: String(id)}:null }. Verdict: three agree / two agree (2-of-3 required to agree) / one verified / none verified / disputed. Only ciphertext is stored on networks; Arweave is permanent locked ciphertext and needs explicit human consent before upload.',
         parameters: [slugParam('slug', 'Family web name')],
         requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/SealRequest' } } } },
-        responses: { 200: okJ('{ ok:true, slug, verdict, seal, family_url }'), 400: errJ('bad_signature, bad_body or side_sha_mismatch'), 404: errJ('Family not found'), 409: errJ('no_owner_key_yet or owner mismatch') }
+        responses: { 200: okJ('{ ok:true, slug, verdict, seal, family_url }'), 400: errJ('bad_signature, bad_body or side_sha_mismatch'), 403: errJ('not_owner: owner_pub is not the family owner'), 404: errJ('Family not found'), 409: errJ('no_owner_key_yet') }
       }
     },
     '/claim/{token}': {
