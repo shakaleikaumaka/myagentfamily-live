@@ -7,7 +7,7 @@
 - **Tagline (≤ 100 chars):** Open your own AI agent family in 3 taps: $12 in USDC on Base, or run it yourself for free.
 - **Tracks:** PayFi & RWA (primary) · Cosmo-Localism (official stackable bonus per Luma rules)
 - **Sponsor bounties / tech to tick if listed on form:** Peer (Official Payment Sponsor) · Kleros ("Build the AI Economy" — confirm exact checkbox label on Devfolio) · Suby (if listed) · USDC on Base · x402 / EIP-3009. *(Check Devfolio form in Shaka's browser for exact sponsor bounty names and how many main tracks a project may select.)*
-- **Live:** https://myagentfamily.com (route flips only after §F + PAʻA safety gate) · **Repo:** https://github.com/shakaleikaumaka/myagentfamily-live
+- **Live (LIVE NOW, deployed and browser-verified):** https://myagentfamily.com · **Repo:** https://github.com/shakaleikaumaka/myagentfamily-live
 - **Agent front door:** https://myagentfamily.com/agents.md
 - **Video (2–4 min, no music, ≥720p, recorded on a computer):** `[PENDING — video URL]`
 - **Real $12 birth receipt on BaseScan (Shaka's one real birth):** `[PENDING — BaseScan tx URL]`
