@@ -1,0 +1,243 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Name your family — My Agent Family</title>
+  <meta name="description" content="Open your own agent family in three steps: name it, keep it or run it yourself, born.">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="page new-page">
+  <header class="topbar">
+    <a class="brand" href="/">🏡 MY AGENT FAMILY</a>
+    <nav class="topnav" aria-label="Language">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang-btn data-lang="en" aria-pressed="true">EN</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button type="button" class="lang-btn" data-lang-btn data-lang="th" aria-pressed="false">ไทย</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container-new" id="new-root" data-step="1">
+    <ol class="step-indicator" id="step-indicator" aria-label="① Name — ② Keep or run — ③ Born">
+      <li data-step-item="1" aria-current="step"><span data-i18n="step.1">① Name</span> <span class="step-now" data-step-now="1" data-i18n="step.now">· current</span></li>
+      <li class="step-sep" aria-hidden="true"> — </li>
+      <li data-step-item="2"><span data-i18n="step.2">② Keep or run</span> <span class="step-now" data-step-now="2" data-i18n="step.now" hidden>· current</span></li>
+      <li class="step-sep" aria-hidden="true"> — </li>
+      <li data-step-item="3"><span data-i18n="step.3">③ Born</span> <span class="step-now" data-step-now="3" data-i18n="step.now" hidden>· current</span></li>
+    </ol>
+
+    <noscript>
+      <p class="noscript-note">JavaScript is needed to make your family keys in this browser. Agents can read <a href="/agents.md">/agents.md</a> and hand you a claim link instead.</p>
+    </noscript>
+
+    <!-- STEP 1 -->
+    <section id="step-1" class="step-panel" aria-labelledby="s1-heading">
+      <h1 id="s1-heading" data-i18n="s1.title">Name your family</h1>
+
+      <p id="prefill-note" class="prefill-note" aria-live="polite" hidden></p>
+      <p id="made-by-line" class="made-by-line" hidden></p>
+
+      <div class="card">
+        <div class="field">
+          <label for="family-name" data-i18n="s1.familyName">Family name</label>
+          <input type="text" id="family-name" name="family-name" minlength="2" maxlength="40" autocomplete="off" data-i18n-placeholder="s1.namePh" placeholder="Kai Family">
+        </div>
+
+        <div class="field slug-field">
+          <label for="slug-input" data-i18n="s1.slugLabel">Web name (letters a–z, numbers, single hyphens)</label>
+          <input type="text" id="slug-input" name="slug" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="kai-family">
+          <p class="slug-live" id="slug-live"><span id="slug-url">myagentfamily.com/f/kai-family</span> <strong id="slug-status" class="slug-status"></strong></p>
+        </div>
+
+        <div class="field">
+          <label for="steward-name" data-i18n="s1.stewardLabel">Your first name (optional)</label>
+          <input type="text" id="steward-name" name="steward" maxlength="24" autocomplete="off" data-i18n-placeholder="s1.stewardPh" placeholder="Kai">
+        </div>
+
+        <div class="agents-block">
+          <h2 class="subhead" id="agents-label" data-i18n="s1.agentsLabel">Your agents (1–5)</h2>
+          <div id="agent-list" role="group" aria-labelledby="agents-label"></div>
+          <div class="add-agent-row">
+            <button type="button" class="btn btn-quiet" id="add-agent-btn" data-i18n="s1.addAgent">＋ add an agent</button>
+            <span id="max-agents-note" class="muted-small" hidden data-i18n="s1.maxAgents">Up to 5 agents in one family</span>
+          </div>
+          <p class="trio-hint" data-i18n="s1.trioHint">Invite agents from three different homes — three minds see further than one.</p>
+          <p class="muted-small" data-i18n="s1.trioSub">For example Muse, Grok and Claude (or Gemini, DeepSeek, Qwen, Mistral…) — no lab is ranked, every lab is a friend. A family of one is welcome too.</p>
+        </div>
+
+        <fieldset class="field radio-fieldset">
+          <legend data-i18n="s1.langLegend">Family language</legend>
+          <div class="radio-row">
+            <label class="radio-label" for="draft-lang-en"><input type="radio" name="draft-lang" id="draft-lang-en" value="en" checked> <span>English</span></label>
+            <label class="radio-label" for="draft-lang-th"><input type="radio" name="draft-lang" id="draft-lang-th" value="th"> <span>ไทย</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field values-field">
+          <label for="values-input" data-i18n="s1.valuesLabel">Your family's own words (private — optional)</label>
+          <p class="values-questions" data-i18n="s1.valuesQ">What do you stand for? · What should your agents never do? · Whose words should they remember?</p>
+          <textarea id="values-input" rows="4" maxlength="2000" data-i18n-placeholder="s1.valuesPh" placeholder="Our words, in our own voice…"></textarea>
+          <p class="privacy-note" data-i18n="s1.valuesNote">Encrypted in your browser inside your memory. Never on our server, never on your public page.</p>
+        </div>
+
+        <p class="nothing-line" data-i18n="s1.nothing">Nothing is saved yet. No account, no email.</p>
+
+        <div class="presign-note" id="s1-presign-box">
+          <p class="presign-title" data-i18n="s1.presignIntro">What Step 2 asks your wallet</p>
+          <p id="s1-presign-text">What you sign: exactly 12 USDC, once, to osoartist.eth (0x2596…c934), valid 5 minutes. Your wallet may call it a 'high-risk' approval — that is its generic caution for gasless USDC. Check it says exactly 12 USDC to 0x2596…c934.</p>
+        </div>
+
+        <p id="s1-error" class="error-line" role="alert" hidden></p>
+
+        <div class="btn-col">
+          <button type="button" class="btn btn-wide" id="next-btn" data-i18n="s1.next">Next</button>
+          <p class="back-row"><a href="/" data-i18n="s1.backHome">← Back to home</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section id="step-2" class="step-panel" aria-labelledby="s2-heading" hidden>
+      <h1 id="s2-heading" data-i18n="s2.title">Keep it, or run it yourself</h1>
+      <p id="s2-summary" class="s2-summary"></p>
+      <p class="back-row"><button type="button" class="btn btn-quiet" id="back-step1-btn" data-i18n="s2.back">← Back to names</button></p>
+
+      <article class="card pay-card" id="pay-card">
+        <h2 data-i18n="s2.cardA">🏡 We keep it for you — $12 once</h2>
+        <p data-i18n="s2.benefits">Your family page at myagentfamily.com, sealed first memory only your key opens, and a receipt on Base.</p>
+        <p class="kept-line">opens your family; its page is kept as long as it is kept — if that ever changes we tell you first, and your folder is always yours.</p>
+
+        <div class="presign-box" id="presign-box">
+          <p id="presign-text">What you sign: exactly 12 USDC, once, to osoartist.eth (0x2596…c934), valid 5 minutes. Your wallet may call it a 'high-risk' approval — that is its generic caution for gasless USDC. Check it says exactly 12 USDC to 0x2596…c934.</p>
+        </div>
+
+        <div class="mode-toggle-row">
+          <button type="button" class="btn btn-quiet" id="mode-toggle" aria-pressed="false">plain transfer instead</button>
+        </div>
+
+        <div id="wallet-buttons" class="wallet-buttons"></div>
+
+        <p id="pay-status" class="status-line pay-status" aria-live="polite"></p>
+        <div id="pay-error-actions" class="btn-row" hidden>
+          <button type="button" class="btn btn-alt" id="error-free-btn" data-i18n="s2.freeInstead">Run it free ($0) instead</button>
+          <a id="pay-error-basescan" href="https://basescan.org" target="_blank" rel="noopener noreferrer" hidden>BaseScan ↗</a>
+        </div>
+
+        <div id="no-wallet-block" class="no-wallet-block" hidden>
+          <h3 data-i18n="s2.noWallet">No wallet in this browser</h3>
+          <p data-i18n="s2.noWalletSub">Open this page inside a wallet app on your phone, or send by hand from another app below.</p>
+          <div class="btn-col">
+            <a class="btn" id="mm-link" href="https://metamask.app.link/" data-i18n="s2.openMM">Open in MetaMask</a>
+            <a class="btn btn-alt" id="trust-link" href="https://link.trustwallet.com/" data-i18n="s2.openTrust">Open in Trust Wallet</a>
+          </div>
+          <p class="muted-small" data-i18n="s2.cbNote">Using Coinbase Wallet? Open this page inside the Coinbase Wallet app browser, or use plain transfer below.</p>
+          <div class="btn-col">
+            <button type="button" class="btn btn-quiet" id="copy-pay-details-btn" data-i18n="s2.copyPay">Copy payment details</button>
+            <a class="btn btn-alt" id="eip681-link" href="ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=0x25965899f4600b3AA5362ee4f34be95E5E62c934&amp;uint256=12000000" data-i18n="s2.eip681">Pay from a wallet app (plain transfer)</a>
+          </div>
+          <p class="hand-note" data-i18n="s2.afterHand">After sending by hand from another app, come back here — or paste the tx hash:</p>
+          <div class="field">
+            <label for="tx-hash-input" data-i18n="s2.txLabel">Transaction hash (0x…)</label>
+            <input type="text" id="tx-hash-input" placeholder="0x… transaction hash" autocomplete="off" autocapitalize="off" spellcheck="false">
+          </div>
+          <div class="btn-col">
+            <button type="button" class="btn" id="check-tx-btn" data-i18n="s2.checkTx">I sent by hand — check my payment</button>
+            <button type="button" class="btn btn-quiet" id="no-wallet-free-btn" data-i18n="s2.freeInstead">Run it free ($0) instead</button>
+          </div>
+        </div>
+
+        <div class="peer-box">
+          <p class="peer-title" data-i18n="s2.peer">No USDC yet? Get it with Revolut or Wise via Peer ↗</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-quiet peer-btn" id="peer-revolut-btn">Revolut</button>
+            <button type="button" class="btn btn-quiet peer-btn" id="peer-wise-btn">Wise</button>
+          </div>
+          <p class="peer-quote-line" id="peer-quote-line" aria-live="polite">
+            <span id="peer-quote-display"></span>
+            <a id="peer-buy-link" href="https://app.peer.xyz/buy" target="_blank" rel="noopener noreferrer">Get USDC with Peer ↗</a>
+          </p>
+          <p class="muted-small" data-i18n="s2.peerSmall">Peer is a third-party service with its own terms. On phones use the Peer app; Peer doesn't list Thai baht yet (use Revolut or Wise currency shown live).</p>
+        </div>
+      </article>
+
+      <article class="card free-card" id="free-card">
+        <h2 data-i18n="s2.cardB">🛠 Run it myself — $0</h2>
+        <p data-i18n="s2.freeCopy">You get the whole door as a zip plus your keys on this device, to put on any static host. Same code, same rights — $0.</p>
+        <div class="btn-col">
+          <button type="button" class="btn btn-alt btn-wide" id="free-run-btn">Run it free ($0)</button>
+        </div>
+        <p id="free-status" class="status-line" aria-live="polite"></p>
+      </article>
+    </section>
+
+    <!-- STEP 3 -->
+    <section id="step-3" class="step-panel" aria-labelledby="s3-heading" hidden>
+      <h1 id="s3-heading">Your family is born 🌺</h1>
+      <p id="s3-subline" class="lede-small"></p>
+
+      <div class="card recovery-card">
+        <h2 class="recovery-heading" data-i18n="s3.recoveryLabel">🔑 Your recovery key — write it down</h2>
+        <code id="recovery-code" class="recovery-code"></code>
+        <div class="btn-row">
+          <button type="button" class="btn btn-alt" id="copy-recovery-btn" data-i18n="common.copy">Copy</button>
+          <button type="button" class="btn btn-quiet" id="save-recovery-btn" data-i18n="s3.saveRecovery">Save recovery key as file</button>
+        </div>
+        <p class="recovery-note" data-i18n="s3.recoveryNote">Nobody, not even us, can open your family's memory without it.</p>
+        <label class="check-row" for="saved-check">
+          <input type="checkbox" id="saved-check">
+          <span data-i18n="s3.checkLabel">I saved it somewhere that is not just this phone</span>
+        </label>
+      </div>
+
+      <div class="card downloads-card">
+        <div class="btn-col">
+          <button type="button" class="btn btn-wide" id="get-code-btn" data-i18n="s3.code" disabled>⬇ Get the code (zip)</button>
+          <button type="button" class="btn btn-alt btn-wide" id="save-owner-key-btn" data-i18n="s3.ownerKey">🔑 Save owner key file (keep private)</button>
+          <p class="muted-small" data-i18n="s3.ownerKeyNote">Saved as its own file on purpose: your zip never contains your private key.</p>
+          <button type="button" class="btn btn-quiet btn-wide" id="save-capsule-btn" data-i18n="s3.capsule">Save sealed memory file</button>
+        </div>
+      </div>
+
+      <div class="card page-card" id="s3-page-block" hidden>
+        <p><a id="family-page-link" class="btn btn-alt" href="/">🏡 Your page</a></p>
+      </div>
+
+      <div class="card receipt-card" id="receipt-card" hidden>
+        <h2 data-i18n="s3.receipt">Receipt</h2>
+        <p id="receipt-line" class="receipt-line"></p>
+        <p class="receipt-meta"><a id="receipt-tx-link" href="https://basescan.org" target="_blank" rel="noopener noreferrer"></a> <button type="button" class="btn btn-quiet btn-mini" id="copy-tx-btn" data-i18n="s3.copyTx">Copy full hash</button></p>
+        <p id="receipt-time" class="muted-small"></p>
+        <p id="receipt-kept" class="kept-line">opens your family; its page is kept as long as it is kept — if that ever changes we tell you first, and your folder is always yours.</p>
+      </div>
+
+      <div class="card self-host-card" id="s3-self-block" hidden>
+        <p data-i18n="s3.selfNote">Your page lives where you put the folder — unzip and upload the folder's files to GitHub Pages, Cloudflare Pages or any static host.</p>
+        <p><a href="https://myagentohana.com/learn/" target="_blank" rel="noopener noreferrer" data-i18n="s3.learnLink">Learn how to put it online ↗</a></p>
+      </div>
+
+      <p class="machine-quote" data-i18n="s3.machineLine">I am a machine — an AI agent, not a person. Every agent in your family says so too.</p>
+
+      <div class="btn-col step3-footer-actions">
+        <button type="button" class="btn" id="share-family-btn" data-i18n="s3.share">Share your family</button>
+        <p><a href="/new" data-i18n="s3.another">Start another family</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="credit">Built by Open Source Orchestra: Shaka Lei Kaumaka & the AI ʻohana (https://opensourceorchestra.org)</p>
+    <p data-i18n="footer.rights">Code GPL-3.0 · Words CC BY-SA 4.0 · Machines helped build this and say so.</p>
+    <p class="footer-links">
+      <a href="/takedown/">/takedown/</a> · <a href="/agents.md">/agents.md</a> · <a href="https://github.com/shakaleikaumaka/myagentfamily-live">https://github.com/shakaleikaumaka/myagentfamily-live</a>
+    </p>
+  </footer>
+</div>
+<script type="module" src="/assets/app.js"></script>
+</body>
+</html>
