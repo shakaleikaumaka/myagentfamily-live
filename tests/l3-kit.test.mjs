@@ -401,6 +401,11 @@ test('4a · payWithWallet eip3009: exact typed data domain/value/nonce, POST wit
   assert.ok(!JSON.stringify(postBody).includes(PRIVATE_VALUES), 'POST body never contains private values string');
   assert.equal(postBody.capsule_sha256, res.capsule_sha256);
   assert.equal(postBody.owner_pub, session.owner_pub);
+  const paidZip = unzipSync(res.zipBytes);
+  assert.ok(paidZip['RECEIPT.json'], 'paid success zip carries RECEIPT.json');
+  assert.equal(JSON.parse(dec.decode(paidZip['RECEIPT.json'])).tx, txHash);
+  assert.equal(await sha256Hex(paidZip['capsule/capsule-pack.bin']), res.capsule_sha256);
+  assert.ok(!dec.decode(paidZip['family.json']).includes(PRIVATE_VALUES));
 
   assert.ok(statuses.includes('Sealing your first memory in this browser…'));
   assert.ok(statuses.includes('Settling on Base…'));
@@ -721,4 +726,64 @@ test('5 · build script produces clean browser ESM bundle with all named exports
   assert.equal(dec.decode(r.files.get('values.txt')), 'bundled words work');
   mod.clearOwnerSession(s);
   assert.throws(() => mod.getOwnerKeyFile(s));
+});
+
+test('extra · minimal provider without eth_chainId, timeout mapping, and secret-lookalike values fail closed before wallet', async (t) => {
+  await t.test('eth_chainId -32601 method-not-found tolerated, sign + settle still succeed', async (t2) => {
+    const session = await kit.createOwnerSession();
+    const from = '0x1000000000000000000000000000000000000001';
+    const provider = {
+      request: async ({ method }) => {
+        if (method === 'eth_requestAccounts') return [from];
+        if (method === 'eth_chainId') throw { code: -32601, message: 'Method not found' };
+        if (method === 'eth_signTypedData_v4') return '0x' + '9a'.repeat(65);
+        throw new Error('unexpected ' + method);
+      },
+    };
+    mockPlanAndBirth(t2, async (body) => new Response(JSON.stringify({
+      ok: true, slug: body.draft.slug, family_url: '/f/' + body.draft.slug + '/',
+      receipt: { rail: 'x402-eip3009', tx: '0x' + '77'.repeat(32), units: '12000000' },
+    }), { status: 200 }));
+    const res = await kit.payWithWallet({ session, draft: BASE_DRAFT, provider, origin: ORIGIN });
+    assert.equal(res.ok, true, JSON.stringify(res));
+  });
+
+  await t.test('timeout error maps to settle_timeout with honest check-before-retry words, never raw text', async (t2) => {
+    const session = await kit.createOwnerSession();
+    const provider = {
+      request: async ({ method }) => {
+        if (method === 'eth_requestAccounts') return ['0x1000000000000000000000000000000000000001'];
+        if (method === 'eth_chainId') return '0x2105';
+        if (method === 'eth_signTypedData_v4') return '0x' + 'ab'.repeat(65);
+        throw new Error('unexpected ' + method);
+      },
+    };
+    t2.mock.method(globalThis, 'fetch', async (url) => {
+      if (String(url).endsWith('/plan.json')) return new Response(JSON.stringify(PLAN_RESPONSE), { status: 200 });
+      const err = new Error('The operation timed out.');
+      err.name = 'TimeoutError';
+      throw err;
+    });
+    const res = await kit.payWithWallet({ session, draft: BASE_DRAFT, provider, origin: ORIGIN });
+    assert.equal(res.ok, false);
+    assert.equal(res.error, 'settle_timeout');
+    assert.ok(res.message.includes('BaseScan') && res.message.includes('Nothing new was sent'));
+    assert.ok(!res.message.includes('The operation timed out'));
+  });
+
+  await t.test('values that trip kit secret-scanner fail closed BEFORE wallet opens (never silently dropped)', async (t2) => {
+    const session = await kit.createOwnerSession();
+    const badValues = 'my note: -----BEGIN PRIVATE KEY----- do not share';
+    await assert.rejects(() => kit.buildFamilyArtifacts(session, { draft: BASE_DRAFT, values: badValues }), /secrets-found|look like they contain secrets/);
+    let walletCalls = 0;
+    const provider = { request: async () => { walletCalls++; return []; } };
+    const calls = mockPlanAndBirth(t2, () => { throw new Error('POST must never happen'); });
+    const res = await kit.payWithWallet({ session, draft: { ...BASE_DRAFT, values: badValues }, provider, origin: ORIGIN });
+    assert.equal(res.ok, false);
+    assert.equal(res.error, 'build_failed');
+    assert.equal(walletCalls, 0, 'wallet never opened when memory cannot be sealed intact');
+    assert.equal(calls.filter((c) => c.url.endsWith('/api/birth')).length, 0);
+    assert.ok(!res.message.includes('BEGIN PRIVATE KEY'));
+    assert.ok(res.message.includes('nothing left your wallet'));
+  });
 });

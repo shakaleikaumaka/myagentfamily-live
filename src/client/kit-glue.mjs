@@ -5,7 +5,7 @@
 
 import * as cw from 'ohana-sanctuary/capsule-web';
 import { makeConfig, buildKit } from 'ohana-sanctuary/door-kit';
-import { zipSync } from 'fflate';
+import { zipSync, unzipSync } from 'fflate';
 import {
   validateDraft,
   computeOwnerBind,
@@ -477,7 +477,7 @@ function mapPaymentError(e) {
   if (/insufficient/i.test(msg)) {
     return { ok: false, error: 'insufficient_funds', message: INSUFFICIENT_MESSAGE };
   }
-  if ((e && (e.name === 'TimeoutError' || e.name === 'AbortError')) || /timed out/i.test(msg)) {
+  if ((e && (e.name === 'TimeoutError' || e.name === 'AbortError')) || /timed out|timeout/i.test(msg)) {
     return { ok: false, error: 'settle_timeout', message: '⏳ Still checking — it may still settle. Check your wallet or BaseScan before paying again. Nothing new was sent.' };
   }
   return { ok: false, error: 'network', message: 'Could not reach the network — nothing left your wallet. Check your connection and try again.' };
@@ -525,6 +525,27 @@ function pubDraftOf(vDraft) {
   return pub;
 }
 
+// After settle succeeds, add RECEIPT.json (and receipt + family_url on family.json) to the returned zip copy.
+// capsule_sha256 (hash of capsule-pack.bin) and door_sha256 (hash of kit.files) are unchanged — neither entry is touched.
+function withReceiptInZip(zipBytes, receipt, familyUrl) {
+  if (!receipt || !zipBytes) return zipBytes;
+  try {
+    const u = unzipSync(zipBytes);
+    u['RECEIPT.json'] = enc.encode(JSON.stringify(receipt, null, 2) + '\n');
+    if (u['family.json']) {
+      try {
+        const fam = JSON.parse(dec.decode(u['family.json']));
+        fam.receipt = receipt;
+        if (familyUrl) fam.family_url = familyUrl;
+        u['family.json'] = enc.encode(JSON.stringify(fam, null, 2) + '\n');
+      } catch { /* keep original family.json */ }
+    }
+    return zipSync(u, { level: 6 });
+  } catch {
+    return zipBytes;
+  }
+}
+
 async function ensureChain(provider, chainId) {
   let chainHex;
   try {
@@ -532,7 +553,8 @@ async function ensureChain(provider, chainId) {
   } catch (e) {
     const c = e && e.code !== undefined ? e.code : (e && e.data && e.data.code);
     if (c === 4001 || c === '4001') throw e;
-    // If the wallet cannot report its chain we must not sign blindly on an unknown chain.
+    // Real EIP-1193 wallets implement eth_chainId. Tolerate only method-not-found (minimal providers); the server pins chainId server-side regardless.
+    if (c === -32601 || /method not found|unknown method/i.test(errMessageText(e))) return;
     throw e;
   }
   const current = typeof chainHex === 'number' ? chainHex : parseInt(String(chainHex), 16);
@@ -623,7 +645,9 @@ export async function payWithWallet({
         signature: ownerSig,
       };
       const res = await postBirthJson(origin, body);
-      return handleBirthResult(res, art, pubDraft.slug);
+      const out = handleBirthResult(res, art, pubDraft.slug);
+      if (out.ok) out.zipBytes = withReceiptInZip(out.zipBytes, out.receipt, out.family_url);
+      return out;
     }
 
     await ensureChain(provider, cfg.chain_id);
@@ -677,7 +701,9 @@ export async function payWithWallet({
       authorization: message,
     };
     const res = await postBirthJson(origin, body);
-    return handleBirthResult(res, art, pubDraft.slug);
+    const out = handleBirthResult(res, art, pubDraft.slug);
+    if (out.ok) out.zipBytes = withReceiptInZip(out.zipBytes, out.receipt, out.family_url);
+    return out;
   } catch (e) {
     if (e && e.planInvalid) {
       return { ok: false, error: 'plan_unavailable', message: 'Payment settings could not be loaded — nothing left your wallet. Try again soon or run it free.' };
@@ -728,7 +754,9 @@ export async function submitPlainTxHash({
       signature,
     };
     const res = await postBirthJson(origin, body);
-    return handleBirthResult(res, art, pubDraft.slug);
+    const out = handleBirthResult(res, art, pubDraft.slug);
+    if (out.ok) out.zipBytes = withReceiptInZip(out.zipBytes, out.receipt, out.family_url);
+    return out;
   } catch (e) {
     if (e && /not in this browser memory/i.test(errMessageText(e))) {
       return { ok: false, error: 'session_missing', message: 'Your owner key is no longer in this browser memory — nothing new was sent.' };
