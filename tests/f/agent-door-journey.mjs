@@ -4,7 +4,7 @@ import {
   PROD_PAY_TO, PROD_PRICE_UNITS, USDC_BASE, CREDIT_LINE, HUMANS_QUIET_LINE, MACHINE_LINE, escapeHtml,
   makeTestDraft, makeTestSlug, generateEd25519Owner, signClaimEd25519, extractRawTokenFromClaimUrl,
   encodeDraftFragment, decodeDraftFragment, sha256Hex, randomHex, fetchHttp, findForbiddenCopyViolations,
-  isDirectRun
+  isDirectRun, stripUrlFragments
 } from '../qa-lib.mjs';
 
 function hasCreditLine(html) {
@@ -118,8 +118,11 @@ export async function runAgentDoorJourney({
     const claimUrl = post.json.claim_url;
     add('rung-b-free-post-201-claim-url', true, `POST /api/v1/families (free, values in body) → 201 status=${post.json.status} rung=${post.json.rung}, claim_url returned with #v= fragment=${claimUrl.includes('#v=')}`);
     const reportText = post.json.report?.text || '';
-    add('rung-b-report-text', typeof reportText === 'string' && reportText.length > 30 && !reportText.includes(valuesCanary),
-      `report.text present (${reportText.length} chars), contains no private values`);
+    const reportNoFrag = stripUrlFragments(reportText);
+    const reportEnc = (() => { try { return decodeURIComponent(reportNoFrag); } catch { return reportNoFrag; } })();
+    const reportValuesOutsideFragment = reportNoFrag.includes(valuesCanary) || reportEnc.includes(valuesCanary);
+    add('rung-b-report-text', typeof reportText === 'string' && reportText.length > 30 && !reportValuesOutsideFragment,
+      `report.text present (${reportText.length} chars); private values outside URL #fragment = ${reportValuesOutsideFragment} (must be false — #v= link fragment for human's browser is allowed)`);
 
     // Values fragment check (private values ride only URL fragment #v=, never sent to server).
     const hashPart = claimUrl.includes('#') ? claimUrl.split('#')[1] : '';

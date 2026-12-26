@@ -276,7 +276,7 @@ export async function runF(opts, { log = (m) => console.log(m) } = {}) {
           if (pausedWindowLines.length) fs.writeFileSync(path.join(artDir, 'last-worker-paused.log'), pausedWindowLines.join('\n'));
         } catch { /* non-fatal */ }
         const sub = [
-          { id: 'main-worker-logs-clean', status: mainScan.ok ? 'PASS' : 'FAIL', detail: mainScan.ok ? `Scanned ${mainScan.scannedLines} runtime log lines (${mainScan.wranglerCliLines} wrangler CLI lines): 0 address/signature/nonce/IP/slug/token leaks` : `${mainScan.leakCount} log leak(s): ${mainScan.leaks.map((l) => `${l.source}:${l.kind}@${l.lineIndex}`).join(', ')} — see ${artDir}/last-worker-main.log` },
+          { id: 'main-worker-logs-clean', status: mainScan.ok ? 'PASS' : 'FAIL', detail: mainScan.ok ? `Scanned ${mainScan.scannedLines} runtime log lines (${mainScan.workerRouteLogs} Worker {route,ok,reason} console logs, ${mainScan.wranglerCliLines} wrangler CLI request lines): 0 address/signature/nonce/IP/slug/token leaks` : `${mainScan.leakCount} log leak(s): ${mainScan.leaks.map((l) => `${l.source}:${l.kind}@${l.lineIndex}`).join(', ')} — see ${artDir}/last-worker-main.log` },
           { id: 'paused-worker-logs-clean', status: pausedScan.ok ? 'PASS' : 'FAIL', detail: pausedScan.ok ? `Scanned ${pausedScan.scannedLines} paused-worker runtime log lines: 0 leaks` : `${pausedScan.leakCount} paused-worker log leak(s): ${pausedScan.leaks.map((l) => `${l.source}:${l.kind}`).join(', ')}` }
         ];
         return { status: computeCheckStatus(sub, ['main-worker-logs-clean', 'paused-worker-logs-clean']), subchecks: sub };

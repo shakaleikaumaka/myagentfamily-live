@@ -13,7 +13,7 @@ import {
   signEip3009, verifyEip3009Sig, makePinRefusalCases, evaluateBirthRefusal, findNewStatusMessage,
   evaluatePreSignText, evaluateLayoutFacts, evaluateLogLines, isWranglerCliLine, checkPaaSignoff, checkRollbackFile,
   mappingSlotKey, discoverUsdcBalanceSlot, discoverUsdcWhale, isTransferLog, sumTransfersTo,
-  inspectDraftLinksForValuesLeak, findForbiddenCopyViolations, TRANSFER_TOPIC0
+  inspectDraftLinksForValuesLeak, findForbiddenCopyViolations, TRANSFER_TOPIC0, stripUrlFragments
 } from '../qa-lib.mjs';
 import { verifyEd25519Hex, slugBlocked, SLUG_RE, parseEd25519Pub, computeOwnerBind, plainTransferMessage } from '../../src/shared.mjs';
 
@@ -337,4 +337,26 @@ test('plainTransferMessage and Ed25519 owner signature format used by harness ve
   assert.ok(CREDIT_LINE.includes('Open Source Orchestra'));
   assert.ok(findForbiddenCopyViolations('Nothing bad here').length === 0);
   assert.equal(findForbiddenCopyViolations('Use ' + 'for' + 'ever on page').length, 1);
+});
+
+test('stripUrlFragments removes #v= fragment values while preserving query strings', () => {
+  const canary = 'PRIVATE_WORDS_999';
+  const text = `Open ${'https://x/claim/abc'}#v=${canary} within 24 hours. Query ?a=1 stays.`;
+  assert.equal(stripUrlFragments(text).includes(canary), false);
+  assert.ok(stripUrlFragments(text).includes('within 24 hours'));
+  assert.equal(stripUrlFragments('https://x/claim/abc?d=123#v=' + canary).includes('d=123'), true);
+});
+
+test('evaluateLogLines distinguishes wrangler CLI URL request lines from Worker console.log (§0.6)', () => {
+  const token = 'a1b2c3d4'.repeat(8); // 64 hex claim token
+  const cliLines = [`[wrangler:info] GET /claim/${token} 200 OK (4ms)`];
+  assert.equal(evaluateLogLines(cliLines, { hexCanaries: [token], canaries: [token] }).ok, true, 'wrangler CLI request path legitimately contains claim token in URL path');
+  const workerTokenLine = [`{"route":"claim","ok":true,"reason":"${token}"}`];
+  assert.equal(evaluateLogLines(workerTokenLine, { hexCanaries: [token], canaries: [token] }).ok, false, 'Worker console log must never contain claim token');
+  const extraKey = ['{"route":"birth","ok":true,"tx":"0x1234"}'];
+  assert.equal(evaluateLogLines(extraKey).ok, false, 'Worker JSON route log with extra key tx must fail §0.6 {route,ok,reason}-only rule');
+  const cleanWorker = ['{"route":"birth","ok":false,"reason":"pin_to"}', '{"route":"/api/birth","ok":false,"err":"TypeError"}'];
+  const sc = evaluateLogLines(cleanWorker);
+  assert.equal(sc.ok, true);
+  assert.equal(sc.workerRouteLogs, 2);
 });

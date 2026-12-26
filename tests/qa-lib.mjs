@@ -428,6 +428,11 @@ const FORBIDDEN_PROBES = [
   ['for' + 'ever', 'banned permanence wording (use "as long as it is kept")']
 ];
 
+// Strips URL fragments (#...) — fragments are browser-only and never sent over HTTP.
+export function stripUrlFragments(text) {
+  return String(text || '').replace(/#[^\s"'<>)]*/g, '');
+}
+
 export function findForbiddenCopyViolations(text) {
   const t = String(text || '');
   const hits = [];
@@ -504,6 +509,7 @@ export function evaluateLogLines(lines = [], { windowStart = 0, windowEnd = null
   const end = windowEnd === null || windowEnd === undefined ? lines.length : Math.min(windowEnd, lines.length);
   let scanned = 0;
   let wranglerCliLines = 0;
+  let workerRouteLogs = 0;
   for (let i = windowStart; i < end; i++) {
     const raw = typeof lines[i] === 'string' ? lines[i] : String(lines[i]?.text || '');
     if (!raw.trim()) continue;
@@ -515,18 +521,29 @@ export function evaluateLogLines(lines = [], { windowStart = 0, windowEnd = null
     if (/0x[0-9a-fA-F]{64}(?![0-9a-fA-F])/.test(raw)) add('32-byte-hex-tx-or-nonce');
     if (/0x[0-9a-fA-F]{128,}(?![0-9a-fA-F])/.test(raw) || /\b[0-9a-fA-F]{128}\b/.test(raw)) add('signature-hex');
     if (!isCli) {
+      // Worker console.log / console.error line: §0.6 allows ONLY { route, ok, reason } (and router catch { route, ok, err }).
       if (/\b(?:\d{1,3}\.){3}\d{1,3}\b/.test(raw)) add('ip-address');
       if (/\b[0-9a-fA-F]{64}\b/.test(raw)) add('bare-64-hex');
       for (const c of cleanCanaries) {
         if (raw.includes(c)) add('canary-slug-token-pubkey-leak');
       }
-    }
-    // High-entropy hex canaries (payer address hex, nonce hex, token hex) never appear legitimately anywhere.
-    for (const hc of cleanHexCanaries) {
-      if (raw.toLowerCase().includes(hc.toLowerCase())) add('run-hex-canary-leak');
+      for (const hc of cleanHexCanaries) {
+        if (raw.toLowerCase().includes(hc.toLowerCase())) add('run-hex-canary-leak');
+      }
+      const trimmed = raw.trim();
+      if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+        try {
+          const obj = JSON.parse(trimmed);
+          if (obj && typeof obj === 'object' && 'route' in obj) {
+            workerRouteLogs++;
+            const extra = Object.keys(obj).filter((k) => !['route', 'ok', 'reason', 'err'].includes(k));
+            if (extra.length) add('worker-log-extra-key');
+          }
+        } catch { /* non-JSON console line — canary checks above still applied */ }
+      }
     }
   }
-  return { ok: leaks.length === 0, scannedLines: scanned, wranglerCliLines, leakCount: leaks.length, leaks: leaks.slice(0, 20) };
+  return { ok: leaks.length === 0, scannedLines: scanned, wranglerCliLines, workerRouteLogs, leakCount: leaks.length, leaks: leaks.slice(0, 20) };
 }
 
 function redactHexPreview(s) {

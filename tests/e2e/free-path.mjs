@@ -32,8 +32,10 @@ export async function runFreeZipFlow({ baseUrl, kind = 'chromium', mobile = true
       }
       add(`${label}-reach-step2`, true, `Reached Step 2 via ${step2.via}`);
 
-      const freeBtn = (await findButtonByTextRegex(page, /run it free/i, { excludeRegex: /peer/i }))
-        || (await findButtonByTextRegex(page, /\$0.*free|free.*\$0|run.*free/i, { excludeRegex: /peer|revolut|wise|universal/i }));
+      const freeBtn = (await findButtonByTextRegex(page, /run it free\s*\(\$0\)\s*$/i, { excludeRegex: /peer|instead/i }))
+        || (await findButtonByTextRegex(page, /run it free/i, { excludeRegex: /peer|instead/i }))
+        || (await findButtonByTextRegex(page, /run it free/i, { excludeRegex: /peer/i }))
+        || (await findButtonByTextRegex(page, /\$0.*free|free.*\$0|run.*free/i, { excludeRegex: /peer|revolut|wise|universal|instead/i }));
       if (!freeBtn) {
         const btnTexts = await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().width > 0).map((b) => b.innerText.trim()));
         add(`${label}-click-run-free`, false, `No "Run it free ($0)" button visible on Step 2 (buttons: ${JSON.stringify(btnTexts)})`);
@@ -42,13 +44,21 @@ export async function runFreeZipFlow({ baseUrl, kind = 'chromium', mobile = true
       await freeBtn.locator.click({ timeout: 10000 });
       add(`${label}-click-run-free`, true, `Clicked "${freeBtn.text}"`);
 
-      // Wait for Step 3: #saved-check and recovery key block.
+      // Wait for Step 3 to actually be VISIBLE (note #saved-check exists inside hidden #step-3 from initial HTML!)
+      // and recovery key text populated.
       const t0 = Date.now();
       let savedLoc = null;
       while (Date.now() - t0 < 90000) {
-        const loc = page.locator('#saved-check');
-        if ((await loc.count()) > 0) { savedLoc = loc.first(); break; }
-        await page.waitForTimeout(500);
+        const loc = page.locator('#saved-check').first();
+        const vis = await loc.isVisible().catch(() => false);
+        if (vis) {
+          const recLen = await page.evaluate(() => {
+            const el = document.querySelector('#recovery-code');
+            return el ? (el.textContent || '').trim().length : 0;
+          }).catch(() => 0);
+          if (recLen >= 10 || Date.now() - t0 > 60000) { savedLoc = loc; break; }
+        }
+        await page.waitForTimeout(400);
       }
       if (!savedLoc) {
         const txt = await page.evaluate(() => (document.body ? document.body.innerText.slice(0, 1500) : ''));
@@ -58,7 +68,7 @@ export async function runFreeZipFlow({ baseUrl, kind = 'chromium', mobile = true
       }
 
       const recoveryText = await page.evaluate(() => {
-        const codes = [...document.querySelectorAll('code, pre, [data-recovery-key]')]
+        const codes = [...document.querySelectorAll('#recovery-code, code, pre, [data-recovery-key], [data-recovery]')]
           .filter((el) => el.getBoundingClientRect().width > 0 && getComputedStyle(el).display !== 'none')
           .map((el) => (el.innerText || el.textContent || '').trim())
           .filter((t) => t.length >= 16 && !/^0x[0-9a-fA-F]{64}$/.test(t));

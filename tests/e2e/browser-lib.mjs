@@ -40,15 +40,14 @@ export function collectDomFactsInPage() {
     if (el.closest && el.closest('svg')) return false;
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
+    const rects = [...el.getClientRects()];
+    return rects.some((r) => r.width > 0 && r.height > 0);
   };
+  const rectsOf = (el) => [...el.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
   const textOf = (el) => (el.innerText || el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.value || '').replace(/\s+/g, ' ').trim();
   const buttons = [];
-  const btnSet = new Set();
   for (const el of document.querySelectorAll('button, input[type="button"], input[type="submit"], [role="button"], a.btn, a[class*="btn"]')) {
     if (!isVisible(el)) continue;
-    btnSet.add(el);
     const r = el.getBoundingClientRect();
     buttons.push({ tag: el.tagName.toLowerCase(), text: textOf(el).slice(0, 60), height: r.height, width: r.width, visible: true });
   }
@@ -59,46 +58,55 @@ export function collectDomFactsInPage() {
       fixedElements.push({ tag: el.tagName.toLowerCase(), text: textOf(el).slice(0, 50), visible: true });
     }
   }
+  // Text blocks use exact text-node Range line boxes so wrapping inline elements never produce false overlap from union boxes.
   const textBlocks = [];
-  for (const el of allEls) {
-    const direct = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim().length > 0);
-    if (!direct.length) continue;
-    const tag = el.tagName.toLowerCase();
-    if (['script', 'style', 'noscript', 'option'].includes(tag)) continue;
-    const r = el.getBoundingClientRect();
-    textBlocks.push({ el, text: direct.map((n) => n.textContent.trim()).join(' ').slice(0, 60), r });
+  const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (!node.textContent.trim()) continue;
+    const parent = node.parentElement;
+    if (!parent || !isVisible(parent)) continue;
+    if (parent.closest('script, style, noscript, svg')) continue;
+    const range = document.createRange();
+    try { range.selectNodeContents(node); } catch { continue; }
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+    if (rects.length) textBlocks.push({ el: parent, text: node.textContent.trim().slice(0, 60), rects });
   }
   const controls = [];
   for (const el of document.querySelectorAll('button, a[href], select, input, textarea, [role="button"]')) {
     if (!isVisible(el)) continue;
     if (el.tagName === 'INPUT' && el.type === 'hidden') continue;
-    controls.push({ el, text: textOf(el).slice(0, 50), r: el.getBoundingClientRect() });
+    controls.push({ el, text: textOf(el).slice(0, 50), rects: rectsOf(el) });
   }
   const overlaps = [];
-  const pushPair = (kind, aText, bText, ra, rb) => {
-    const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
-    const h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
-    if (w > 2 && h > 2) overlaps.push({ kind, a: aText, b: bText, width: w, height: h });
+  const pushPair = (kind, aEl, bEl, aText, bText, rectsA, rectsB) => {
+    if (aEl === bEl || aEl.contains(bEl) || bEl.contains(aEl)) return;
+    let bestW = 0, bestH = 0, bestArea = 0;
+    for (const ra of rectsA) {
+      for (const rb of rectsB) {
+        const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
+        const h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+        if (w > 2 && h > 2 && w * h > bestArea) { bestW = w; bestH = h; bestArea = w * h; }
+      }
+    }
+    if (bestArea > 0) overlaps.push({ kind, a: aText, b: bText, width: bestW, height: bestH });
   };
   for (const t of textBlocks) {
     for (const c of controls) {
-      if (t.el === c.el || t.el.contains(c.el) || c.el.contains(t.el)) continue;
-      pushPair('text-covered-by-control', t.text, c.text, t.r, c.r);
+      pushPair('text-covered-by-control', t.el, c.el, t.text, c.text, t.rects, c.rects);
     }
   }
   for (let i = 0; i < controls.length; i++) {
     for (let j = i + 1; j < controls.length; j++) {
       const a = controls[i], b = controls[j];
-      if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
-      pushPair('control-control-overlap', a.text, b.text, a.r, b.r);
+      pushPair('control-control-overlap', a.el, b.el, a.text, b.text, a.rects, b.rects);
     }
   }
   for (const el of allEls) {
     if (getComputedStyle(el).position !== 'fixed') continue;
-    const rf = el.getBoundingClientRect();
+    const rf = rectsOf(el);
     for (const t of textBlocks) {
-      if (el.contains(t.el) || t.el.contains(el)) continue;
-      pushPair('fixed-element-covers-text', textOf(el).slice(0, 30), t.text, rf, t.r);
+      pushPair('fixed-element-covers-text', el, t.el, textOf(el).slice(0, 30), t.text, rf, t.rects);
     }
   }
   return {
@@ -233,11 +241,11 @@ export async function fillStepOneDraft(page, { name, steward, values = '' } = {}
   if (!nameLocator) return { ok: false, step: 'name-input', detail: 'Could not find family name input on Step 1' };
   await nameLocator.fill(name);
   if (steward) {
-    const st = await findFirstVisible(page, ['input[name="steward"]', '#steward', 'input[placeholder*="first name" i]']);
+    const st = await findFirstVisible(page, ['#steward-name', 'input[name="steward"]', '#steward', 'input[placeholder*="first name" i]']);
     if (st) await st.locator.fill(steward);
   }
   if (values) {
-    const ta = await findFirstVisible(page, ['textarea[name="values"]', '#values', 'main textarea']);
+    const ta = await findFirstVisible(page, ['#values-input', 'textarea[name="values"]', '#values', 'main textarea']);
     if (ta) await ta.locator.fill(values);
   }
   // Trigger input events in case framework listens on change/input.
@@ -259,15 +267,22 @@ export async function clickNextOnStep1(page) {
 }
 
 export async function looksLikeStep2(page) {
-  const info = await page.evaluate(() => {
+  return page.evaluate(() => {
+    const vis = (el) => {
+      if (!el || el.hidden) return false;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+      return [...el.getClientRects()].some((r) => r.width > 0 && r.height > 0);
+    };
+    const s2 = document.querySelector('#step-2');
+    if (s2) return vis(s2);
+    const root = document.querySelector('main[data-step], [data-step="1"], [data-step="2"]');
+    const nameInputVisible = [...document.querySelectorAll('#family-name, input[name="name"], input[name="family-name"], input[name="familyName"]')].some(vis);
+    if (root && root.getAttribute('data-step')) return root.getAttribute('data-step') === '2';
     const txt = document.body ? document.body.innerText : '';
-    const nameInputs = [...document.querySelectorAll('#family-name, input[name="name"], input[name="familyName"], input#name')].filter((el) => el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0 && getComputedStyle(el).display !== 'none');
-    return { txt, nameInputVisible: nameInputs.length > 0 };
-  }).catch(() => ({ txt: '', nameInputVisible: false }));
-  const hasRunFree = /run it free|run free/i.test(info.txt);
-  const hasPreSign = /12\s*USDC/i.test(info.txt) && (/once|what you sign/i.test(info.txt));
-  // Step 2 shows pay/run-free cards and hides the Step 1 family-name input.
-  return (hasRunFree || hasPreSign) && (!info.nameInputVisible || /what you sign/i.test(info.txt));
+    const s1 = document.querySelector('#step-1');
+    return !nameInputVisible && (!s1 || !vis(s1)) && /run it free|pay \$12/i.test(txt);
+  }).catch(() => false);
 }
 
 export async function gotoStep2(page, baseUrl, draft, { values = '', preferUi = false, timeoutMs = 30000 } = {}) {
@@ -281,7 +296,7 @@ export async function gotoStep2(page, baseUrl, draft, { values = '', preferUi = 
     if (!filled.ok) {
       // Fall back to ?pay=1&d= below before giving up
     } else {
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(600);
       const clicked = await clickNextOnStep1(page);
       if (clicked.ok) {
         const start = Date.now();
