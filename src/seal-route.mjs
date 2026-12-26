@@ -77,7 +77,7 @@ export function isSafeRetrievalUrl(raw) {
 /** Fetch a URL safely and return { kind: 'match'|'wrong'|'unavailable', sha256, host } for the expected sha256. */
 async function checkGatewayBytes(fetchImpl, url, host, expectedSha, timeoutMs, { byteLength = null } = {}) {
   try {
-    const res = await fetchImpl(url, { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(timeoutMs) });
+    const res = await fetchImpl(url, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) });
     if (!res || res.status !== 200) {
       if (res && res.body && typeof res.body.cancel === 'function') { try { await res.body.cancel(); } catch { /* ignore */ } }
       return { kind: 'unavailable', sha256: null, host };

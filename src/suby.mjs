@@ -317,7 +317,7 @@ async function handleCheckout(request, env, url) {
         'X-Suby-Api-Key': env.SUBY_API_KEY
       },
       body: JSON.stringify(payload),
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(15000)
     });
     const text = resp && typeof resp.text === 'function' ? await resp.text() : '';

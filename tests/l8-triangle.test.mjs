@@ -244,9 +244,9 @@ test('Worker seal: 3-of-3 verified → three agree (fixed gateways, byte_length 
     assert.equal(g.data.seal.verdict, 'three agree');
   });
 
-  // Never fetched client-supplied swarm.url; all calls redirect:'error'
+  // Never fetched client-supplied swarm.url; all calls redirect:'manual' (no redirects followed)
   assert.ok(!fetchCalls.some((c) => c.url.includes('evil-client-url.example')));
-  assert.ok(fetchCalls.every((c) => c.redirect === 'error'));
+  assert.ok(fetchCalls.every((c) => c.redirect === 'manual'));
   assert.ok(fetchCalls.every((c) => /^https:\/\/(api\.gateway\.ethswarm\.org|provenance-gateway\.datafund\.io|turbo-gateway\.com|arweave\.net|pdp-provider-one\.calibnet\.example)\//.test(c.url)));
 });
 
