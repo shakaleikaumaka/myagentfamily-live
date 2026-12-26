@@ -1,0 +1,35 @@
+{
+  "name": "My Agent Family — agent job evidence",
+  "description": "Deliverable conformance evidence (software paperwork check only — not medical advice)",
+  "spec_id": "ohana-agent-evidence/0.1",
+  "input_sha256": "59687b627b782736edc3cfb5312af204af1758b4e90cf447d75539c63e9b853e",
+  "deliverable_sha256": "7c91dc62d96dc98f48ff006e67d7f71c213ec0d8716b4985a5fd30a789efccc7",
+  "reasons": [
+    "disclaimer_mismatch",
+    "input_hash_mismatch"
+  ],
+  "note": "Scenario B non-conforming deliverable — simulated faulty-agent output failed input_sha256 echo and required disclaimer criteria; buyer rejected release and escalated to Kleros Court V2 arbitration on local fork.",
+  "created_at": "2026-12-26T05:00:51.631Z",
+  "disclaimer": "Paperwork check only — not medical advice, not a lab test, not a recommendation. Talk to a licensed clinician.",
+  "scenario": "nonconforming_dispute",
+  "label": "simulated non-conforming deliverable",
+  "simulation_disclaimer": "Simulated faulty-agent deliverable constructed by test harness by tampering fields — never produced by Peps rules.mjs and never medical advice.",
+  "conforms": false,
+  "deliverable": {
+    "spec": "paperwork-check/0.1",
+    "status": "GOOD",
+    "red_flags": [],
+    "questions_for_clinician": [
+      "Is this substance approved for human use where I live, and what should I know about unapproved peptides?",
+      "A paper certificate cannot prove what is inside a specific vial — is independent testing of that vial worth discussing?",
+      "Even with consistent paperwork on typed fields, what should I check about my own health, medicines or lab work with you?"
+    ],
+    "disclaimer": "Simulated tampered disclaimer — bypasses paperwork warning (NOT a real Peps output).",
+    "input_sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "checked_at": "2026-12-26T05:00:51.631Z"
+  },
+  "job_uri": "data:application/json;base64,eyJhcmJpdHJhdGlvbl9xdWVzdGlvbiI6IkRpZCB0aGUgaGlyZWQgYWdlbnQgZGVsaXZlciBhIHJlcG9ydCBjb25mb3JtaW5nIHRvIHRoZSBhZ3JlZWQgZGVsaXZlcmFibGVfY3JpdGVyaWEgZm9yIGlucHV0X3NoYTI1NiA1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIHdpdGhpbiB0aGUgZGVhZGxpbmU/IiwiYXJiaXRyYXRpb25fc2NvcGVfbm90ZSI6IkRpc3B1dGUgaXMgc3RyaWN0bHkgb3ZlciBzb2Z0d2FyZSBkZWxpdmVyYWJsZSBjb25mb3JtYW5jZSB0byB3cml0dGVuIHNwZWMg4oCUIG5ldmVyIG1lZGljYWwgZGlhZ25vc2lzLCB0cmVhdG1lbnQgb3IgYWR2aWNlLiIsImJ1eWVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IkwxMSBCdXllciBBZ2VudCAobWFjaGluZSBvbiBsb2NhbCBmb3JrKSJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yNlQwNTowMDo1MC4wNTZaIiwiZGVhZGxpbmUiOiIyMDI2LTEyLTI3VDA1OjAwOjUwLjA1NloiLCJkZWFkbGluZV9lcG9jaCI6MTc5ODM0NzY1MCwiZGVsaXZlcmFibGVfY3JpdGVyaWEiOnsiZGVhZGxpbmVfZW5mb3JjZWQiOnRydWUsIm11c3RfZWNob19pbnB1dF9zaGEyNTYiOnRydWUsInJlcXVpcmVkX2Rpc2NsYWltZXIiOiJQYXBlcndvcmsgY2hlY2sgb25seSDigJQgbm90IG1lZGljYWwgYWR2aWNlLCBub3QgYSBsYWIgdGVzdCwgbm90IGEgcmVjb21tZW5kYXRpb24uIFRhbGsgdG8gYSBsaWNlbnNlZCBjbGluaWNpYW4uIiwicmVxdWlyZWRfZmllbGRzIjpbInN0YXR1cyIsImRpc2NsYWltZXIiLCJyZWRfZmxhZ3MiLCJxdWVzdGlvbnNfZm9yX2NsaW5pY2lhbiIsImlucHV0X3NoYTI1NiIsImNoZWNrZWRfYXQiXSwicmVxdWlyZWRfc3RhdHVzX3ZhbHVlcyI6WyJHT09EIiwiR0FQUyIsIkNPTlRSQURJQ1RTIl19LCJpbnB1dF9zaGEyNTYiOiI1OTY4N2I2MjdiNzgyNzM2ZWRjM2NmYjUzMTJhZjIwNGFmMTc1OGI0ZTkwY2Y0NDdkNzU1MzljNjNlOWI4NTNlIiwic2VsbGVyX2FnZW50Ijp7ImhvbWUiOiJsb2NhbC1hbnZpbC1mb3JrIiwibmFtZSI6IlBlcHMg8J+nqiJ9LCJzZXJ2aWNlIjoicGVwcy1jb2EtcGFwZXJ3b3JrIiwic2VydmljZV9kZXNjcmlwdGlvbiI6IlBhcGVyd29yayBjb25zaXN0ZW5jeSBjaGVjayBvbiB0eXBlZCBjZXJ0aWZpY2F0ZSBmaWVsZHMgT05MWS4gTm90IG1lZGljYWwgYWR2aWNlLCBub3QgbGFiIHZlcmlmaWNhdGlvbiwgbm90IGRpYWdub3Npcy4iLCJzcGVjIjoib2hhbmEtYWdlbnQtam9iLzAuMSJ9",
+  "transaction_id": "126",
+  "fork_block_number": 536780091,
+  "onchain_label": "Executed on local Anvil fork of Arbitrum One — real Kleros EscrowUniversal & real USDC contracts on fork state; $0 real money spent; no mainnet transactions broadcast"
+}
