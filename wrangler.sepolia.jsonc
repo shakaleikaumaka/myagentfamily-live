@@ -1,0 +1,29 @@
+{
+  "name": "myagentfamily-sepolia",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-10-02",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "FAMILIES",
+      "id": "7c3ed54ff57d437e990246a55bd34069"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "TESTNET_MODE": "1",
+    "TEST_CHAIN_ID": "84532",
+    "TEST_ASSET": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "TEST_PAY_TO": "0x366b272293e8bdc08f52e4ede94bdc3d6ad1a26e"
+  }
+}
