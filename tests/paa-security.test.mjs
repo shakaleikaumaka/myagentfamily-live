@@ -665,3 +665,17 @@ test('PA-04: app source subyIsReady requires checkout_enabled===true, paylink bu
   assert.ok(appSrc.includes("paylinkBtn.removeAttribute('href');"));
   assert.ok(!appSrc.includes('!ready || Boolean(paylinkUrl)'));
 });
+
+test('Config & harness hygiene: plain transfer and Suby vars unset in all wrangler*.jsonc; ENABLE_PLAIN_TRANSFER:1 ONLY in local harness; plan.config.json pins unchanged', () => {
+  for (const f of ['wrangler.jsonc', 'wrangler.rehearsal.jsonc', 'wrangler.sepolia.jsonc']) {
+    const txt = readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+    assert.ok(!txt.includes('ENABLE_PLAIN_TRANSFER'), f + ' must NOT set ENABLE_PLAIN_TRANSFER');
+    assert.ok(!txt.includes('SUBY_API_KEY') && !txt.includes('SUBY_PAYLINK_URL'), f + ' must NOT set Suby vars');
+  }
+  const localServers = readFileSync(new URL('./f/local-servers.mjs', import.meta.url), 'utf8');
+  assert.ok(localServers.includes("'ENABLE_PLAIN_TRANSFER:1'"), 'local anvil harness enables plain fork test explicitly');
+  const planCfg = JSON.parse(readFileSync(new URL('../plan.config.json', import.meta.url), 'utf8'));
+  assert.equal(planCfg.price_usd, 12);
+  assert.equal(planCfg.period, 'once');
+  assert.equal(String(planCfg.pay_to).toLowerCase(), '0x25965899f4600b3aa5362ee4f34be95e5e62c934');
+});

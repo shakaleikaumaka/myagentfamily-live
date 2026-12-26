@@ -247,13 +247,15 @@ function renderPreview(preview) {
       }
       renderBorn({ data, preview, art, session, kit });
     } catch (e) {
-      const msg = e && e.message && !/load\s+failed/i.test(String(e.message))
-        ? String(e.message)
-        : 'Something interrupted key making or the network connection. Nothing was sent twice — check your connection and try again.';
+      const raw = e && e.message ? String(e.message) : '';
+      const isNetDrop = /load\s*failed|failed to fetch|network\s*error|fetch failed/i.test(raw);
+      const msg = isNetDrop
+        ? 'Connection dropped before we could confirm. Your keys are still on this device — tap retry to check safely (never charged twice to claim).'
+        : (raw || 'Key making or network step was interrupted. Your keys stay on this device — please try again.');
       status.className = 'status err';
-      status.textContent = msg.length > 240 ? 'Key making or network step failed — please try again.' : msg;
+      status.textContent = msg.length > 240 ? 'Key making or network step failed — please try again with the same keys.' : msg;
       makeBtn.disabled = false;
-      makeBtn.textContent = '🌱 Make my keys & open my family';
+      makeBtn.textContent = claimSession ? '↻ Retry with the same keys' : '🌱 Make my keys & open my family';
     }
   });
 }
