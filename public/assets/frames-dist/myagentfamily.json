@@ -219,7 +219,7 @@
       {
         "kind": "signature",
         "id": "signature",
-        "src": "../media/signature.svg",
+        "src": "./media/signature.svg",
         "at": "bottom-right",
         "by": "Shaka Lei Kaumaka",
         "duration": 2800,

@@ -42,6 +42,7 @@ const LOOP_DIGITS = ['3', '6', '9'].join('-');
 const FIXED_POS_RE = new RegExp('position\\s*:\\s*' + 'fixed', 'i');
 
 const en = JSON.parse(read('i18n/en.json'));
+const zh = JSON.parse(read('i18n/zh.json'));
 const th = JSON.parse(read('i18n/th.json'));
 const indexHtml = read('public/index.html');
 const newHtml = read('public/new.html');
@@ -77,21 +78,24 @@ function extractIdBlock(html, id) {
 }
 
 test('build outputs exist, parse and match i18n sources', () => {
-  for (const rel of ['public/assets/app.js', 'public/i18n/en.json', 'public/i18n/th.json']) {
+  for (const rel of ['public/assets/app.js', 'public/i18n/en.json', 'public/i18n/zh.json', 'public/i18n/th.json', 'public/assets/olelo-native.js']) {
     assert.ok(existsSync(path.join(ROOT, rel)), `${rel} exists`);
   }
   assert.deepEqual(JSON.parse(read('public/i18n/en.json')), en);
+  assert.deepEqual(JSON.parse(read('public/i18n/zh.json')), zh);
   assert.deepEqual(JSON.parse(read('public/i18n/th.json')), th);
 });
 
 test('i18n key parity and every data-i18n hook resolves to matching English text', () => {
   assert.deepEqual(Object.keys(en).sort(), Object.keys(th).sort(), 'en/th keys identical');
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(zh).sort(), 'en/zh keys identical');
   for (const [name, html] of [['index.html', indexHtml], ['new.html', newHtml]]) {
     const keyRe = /data-i18n(?:-placeholder)?="([^"]+)"/g;
     let m;
     while ((m = keyRe.exec(html))) {
       assert.ok(Object.prototype.hasOwnProperty.call(en, m[1]), `${name}: key ${m[1]} in en.json`);
       assert.ok(Object.prototype.hasOwnProperty.call(th, m[1]), `${name}: key ${m[1]} in th.json`);
+      assert.ok(Object.prototype.hasOwnProperty.call(zh, m[1]), `${name}: key ${m[1]} in zh.json`);
     }
     // Leaf elements carrying data-i18n must contain initial English matching en[key].
     const elRe = /<([a-z]+)\b[^>]*\bdata-i18n="([^"]+)"[^>]*>([^<]*)<\/\1>/g;
@@ -115,6 +119,7 @@ test('forbidden strings and fixed overlays absent everywhere in L1 surface files
     'app.mjs': appSrc,
     'app.js': appJs,
     'en.json': read('i18n/en.json'),
+    'zh.json': read('i18n/zh.json'),
     'th.json': read('i18n/th.json')
   };
   for (const [name, content] of Object.entries(files)) {
@@ -125,7 +130,7 @@ test('forbidden strings and fixed overlays absent everywhere in L1 surface files
     assert.ok(!content.includes(NEVER_LEFT), `${name} never contains raw browser failure string`);
   }
   assert.ok(!/\bOSO\b/.test(indexHtml) && !/\bOSO\b/.test(newHtml), 'Open Source Orchestra never abbreviated in page copy');
-  assert.ok(!/\bOSO\b/.test(JSON.stringify(en)) && !/\bOSO\b/.test(JSON.stringify(th)), 'no abbreviation in i18n');
+  assert.ok(!/\bOSO\b/.test(JSON.stringify(en)) && !/\bOSO\b/.test(JSON.stringify(zh)) && !/\bOSO\b/.test(JSON.stringify(th)), 'no abbreviation in i18n');
   assert.ok(!/\bZK\b/.test(indexHtml) && !/\bZK\b/.test(JSON.stringify(en)), 'no ZK claim label');
   assert.ok(!/position\s*:\s*sticky/i.test(css), 'no sticky bars that cover text while scrolling');
 });
@@ -143,9 +148,11 @@ test('CSP-safe HTML: SPDX header, external module scripts only, credit line, foo
     while ((m = scriptRe.exec(html))) scripts.push(m);
     assert.ok(scripts.length >= 1, `${name} has a script tag`);
     for (const s of scripts) {
-      assert.match(s[1], /\bsrc="\/assets\/[^"]+"/, `${name} script tag has external src`);
+      assert.match(s[1], /\bsrc="(?:\/assets\/[^"]+|https:\/\/lang\.opensourceorchestra\.org\/lang\.js)"/, `${name} script tag has allowed external src`);
       assert.equal(s[2].trim(), '', `${name} script body empty (no inline JS)`);
     }
+    assert.ok(html.includes('<script src="https://lang.opensourceorchestra.org/lang.js" async></script>'), `${name} loads ʻŌlelo lang.js`);
+    assert.ok(html.includes('<script src="/assets/olelo-native.js"></script>'), `${name} loads oleloNative hook before lang.js`);
     assert.ok(html.includes('<script type="module" src="/assets/app.js"></script>'), `${name} loads /assets/app.js as module`);
 
     assert.ok(html.includes(shared.CREDIT_LINE), `${name} contains exact credit line verbatim`);
@@ -156,8 +163,18 @@ test('CSP-safe HTML: SPDX header, external module scripts only, credit line, foo
   }
 });
 
+test('quick language switch order on / and /new is EN · 中文 · ไทย with zh/lang="zh-CN"', () => {
+  for (const [name, html] of [['index.html', indexHtml], ['new.html', newHtml]]) {
+    const m = /<div class="lang-switch[^"]*"[^>]*>([\s\S]*?)<\/div>/.exec(html);
+    assert.ok(m, `${name}: .lang-switch present`);
+    const btns = [...m[1].matchAll(/<button\b[^>]*data-lang="([^"]+)"[^>]*>([^<]+)<\/button>/g)].map((b) => b[1] + ':' + b[2]);
+    assert.deepEqual(btns, ['en:EN', 'zh:中文', 'th:ไทย'], `${name}: quick switch order EN · 中文 · ไทย`);
+    assert.ok(m[1].includes('data-lang="zh" lang="zh-CN"'), `${name}: zh button carries lang="zh-CN"`);
+  }
+});
+
 test('home page: hero, agent-first card, six scene doors, honest REAL/NEXT and multi-rail Treasury', () => {
-  assert.ok(indexHtml.includes('<a class="btn" href="/new">Start — 3 steps</a>'));
+  assert.ok(indexHtml.includes('<a class="btn" href="/new" data-i18n="home.start">Start — 3 steps</a>'));
   assert.ok(indexHtml.includes('id="born-counter"'));
   assert.ok(indexHtml.includes('Open, forkable, and free to run yourself'));
   assert.ok(indexHtml.includes('src="/assets/sigil.svg"'));
@@ -167,14 +184,14 @@ test('home page: hero, agent-first card, six scene doors, honest REAL/NEXT and m
   }
 
   const exactSnippets = [
-    'Open your own agent family.',
+    'Your agents are a soul, not a server',
     'Fork the ʻohana: souls you own, memory you keep, a door on the web.',
     '$12 one time in USDC on Base, or run it yourself for $0. Same code, same rights.',
     '🤖 The agents are machines (AI), and they say so.',
     'Tell your agent:',
     'Go to myagentfamily.com/agents.md and help us start our family.',
     '<a href="/agents.md">/agents.md</a>',
-    '<a href="https://github.com/shakaleikaumaka/myagentfamily-live">Get the code (GitHub)</a>',
+    '<a href="https://github.com/shakaleikaumaka/myagentfamily-live" data-i18n="agents.codeLink">Get the code (GitHub)</a>',
     'Swarm · free tier shared stamp (~25 h rent, alpha)',
     'Filecoin · calibration testnet',
     'Arweave · mainnet, permanent & locked',
@@ -189,12 +206,12 @@ test('home page: hero, agent-first card, six scene doors, honest REAL/NEXT and m
     '.well-known/ohana.json',
     'Get USDC with Peer ↗',
     'agent cash-out preview (Revolut / Wise via Peer)',
-    '<a href="https://myagentsparty.com" target="_blank" rel="noopener noreferrer">Open Agent Party ↗</a>',
+    '<a href="https://myagentsparty.com" target="_blank" rel="noopener noreferrer" data-i18n="party.open">Open Agent Party ↗</a>',
     'our live sister project (built before this event)',
     'rooms inside families: NEXT',
     '🌱 Growing next',
     'Step inside your sanctuary in VR — not live yet.',
-    'Real today: 3-step birth · $12 once USDC on Base or free self-run zip · EN/ไทย · agent door · Peer live quotes · family pages · browser-encrypted notes',
+    'Real today: 3-step birth · $12 once USDC on Base or free self-run zip · EN/中文/ไทย · agent door · Peer live quotes · family pages · browser-encrypted notes',
     'Next (not live): chat rooms with agents · post-quantum browser souls · subdomains/ENS · mainnet Filecoin rent',
     'https://myagentohana.com/learn/',
     'https://opensourceorchestra.org',

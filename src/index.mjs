@@ -5,13 +5,14 @@ import { handleAgentDoor } from './agent-door.mjs';
 import { handlePeer } from './peer.mjs';
 import { handleSuby } from './suby.mjs';
 import { handleCore } from './api-core.mjs';
+import { withMp4RangeSupport } from './media-range.mjs';
 
 const SECURITY_HEADERS = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
   'x-frame-options': 'DENY'
 };
-const HTML_CSP = "default-src 'self'; script-src 'self' https://lang.opensourceorchestra.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://lang.opensourceorchestra.org https://ohana-chat.shakaverse.workers.dev; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+const HTML_CSP = "default-src 'self'; script-src 'self' https://lang.opensourceorchestra.org https://translate.google.com https://translate.googleapis.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com; img-src 'self' data: blob: https://www.gstatic.com https://translate.googleapis.com https://translate.google.com http://translate.google.com https://www.google.com; font-src 'self'; connect-src 'self' https://lang.opensourceorchestra.org https://ohana-chat.shakaverse.workers.dev https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 function withSecurity(res) {
   const r = new Response(res.body, res);
@@ -35,7 +36,7 @@ export default {
         if (res) return withSecurity(res);
       }
       const assetRes = await env.ASSETS.fetch(request);
-      return withSecurity(assetRes);
+      return withSecurity(await withMp4RangeSupport(request, assetRes, url.pathname));
     } catch (e) {
       // Fixed route label + filtered error class only — never paths, tokens, addresses or raw names.
       console.log(JSON.stringify({ route: 'worker', ok: false, reason: e && /^[A-Za-z]{1,30}$/.test(String(e.name || '')) ? String(e.name) : 'Error' }));
