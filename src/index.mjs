@@ -38,6 +38,13 @@ export default {
         const res = await h(request, env, ctx, url);
         if (res) return withSecurity(res);
       }
+      // /demo (no trailing slash) serves the demo film page directly with 200, like /bless and /advocate.
+      if (url.pathname === '/demo' && (request.method === 'GET' || request.method === 'HEAD')) {
+        const demoUrl = new URL(url.toString());
+        demoUrl.pathname = '/demo/';
+        const demoRes = await env.ASSETS.fetch(new Request(demoUrl.toString(), request));
+        if (demoRes.status === 200) return withSecurity(demoRes);
+      }
       const assetRes = await env.ASSETS.fetch(request);
       return withSecurity(await withMp4RangeSupport(request, assetRes, url.pathname));
     } catch (e) {

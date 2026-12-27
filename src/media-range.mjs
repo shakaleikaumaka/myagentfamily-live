@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Byte-range (HTTP 206) support for local public .mp4 assets.
+// Byte-range (HTTP 206) support for local public .mp4 assets (under /assets/ and the /demo/ film page).
 // Why: Cloudflare Workers Static Assets (and local wrangler dev) fetched via env.ASSETS.fetch() answer 200 with the
 // whole file and no Accept-Ranges header. Safari / WPE GStreamer (souphttpsrc) treats such streams as non-seekable,
 // which breaks pause→play, loop restarts and cut switches with MEDIA_ERR_NETWORK. Serving proper 206 slices plus
@@ -8,7 +8,7 @@
 const MAX_BUFFER_BYTES = 32 * 1024 * 1024; // safety cap: only buffer videos ≤ 32 MB
 
 export function isMp4AssetPath(pathname) {
-  return typeof pathname === 'string' && pathname.startsWith('/assets/') && pathname.endsWith('.mp4') && !pathname.includes('..');
+  return typeof pathname === 'string' && (pathname.startsWith('/assets/') || pathname.startsWith('/demo/')) && pathname.endsWith('.mp4') && !pathname.includes('..');
 }
 
 // Parse single-range header `bytes=a-b`, `bytes=a-` or `bytes=-n`. Returns null when absent/not a single range,
