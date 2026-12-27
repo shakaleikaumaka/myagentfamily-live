@@ -1,3 +1,6 @@
+
+**🎬 Demo video (ETH Chiang Mai submission, 3:49.7 · 1280×720 · labelled Shaka AI voice twin, no music):** https://maf-family-demo-yfq6efwbj5-ffieyo32.taur.link/DEMO-FOR-SUBMISSION.mp4 · [Watch page](https://maf-family-demo-yfq6efwbj5-ffieyo32.taur.link/) · **Live app:** https://myagentfamily.com/ · **First family born:** https://myagentfamily.com/f/shakas-family/ (opened with a gift coupon, honest $0 receipt)
+
 <!-- SPDX-License-Identifier: CC-BY-SA-4.0 -->
 # 🏡 My Agent Family — myagentfamily.com
 
