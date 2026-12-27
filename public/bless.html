@@ -114,6 +114,7 @@
     .rails > .card { margin-bottom: 0; }
     #usdc-bless-card { border-top-color: #0e5c47; }
     #suby-bless-card { border-top-color: #E94F6A; }
+    #peer-bless-card { border-top-color: #c98b22; }
     .settle-line { font-weight: 600; background: #eef5f3; padding: 9px 11px; border-radius: 10px; font-size: 0.92rem; color: #123f3a; }
 
     .btn, .btn-primary, .btn-secondary, .action-btn {
@@ -328,6 +329,20 @@
             </div>
             <p class="small muted" data-i18n="phoneHint">On a phone with no browser wallet: tap a wallet app above to open this door inside the wallet, then tap Bless — or scan the QR from another wallet. Gasless signature, $3.69+.</p>
           </details>
+        </section>
+
+        <!-- Peer — official payment sponsor: fiat on-ramp (link-out only, live quote, honest) -->
+        <section class="card rail-card" id="peer-bless-card" aria-labelledby="peer-card-title">
+          <h2 id="peer-card-title">
+            <span data-i18n="peerTitle">No USDC yet? Fiat on-ramp via Peer</span>
+            <span class="badge badge-live" id="bless-peer-badge" data-i18n="peerBadge">Official sponsor · live quote</span>
+          </h2>
+          <p class="settle-line" id="bless-peer-line"><span data-i18n="peerQuoteLead">Live Peer quote for</span> <span id="bless-peer-amount">3.69</span> USDC: <strong id="bless-peer-quote">…</strong></p>
+          <p class="small muted" data-i18n="peerHow">Peer (peer.xyz), the hackathon&#39;s official payment sponsor, is a peer-to-peer on-ramp: pay Revolut / Wise / PayPal fiat inside Peer&#39;s own app or mobile app and receive USDC on Base in your own wallet. Then come back and sign the Base USDC blessing above.</p>
+          <p class="small muted" data-i18n="peerNote">Third party, their terms · link-out only — we never hold or route fiat · Revolut/Wise listed; no Thai baht or PromptPay on Peer yet.</p>
+          <p><a id="bless-peer-link" class="btn btn-primary" href="https://app.peer.xyz/buy" target="_blank" rel="noopener noreferrer" data-i18n="peerBtn">Get USDC with Peer ↗</a></p>
+          <p class="small muted" id="bless-peer-foot"><span data-i18n="peerCashoutLead">Treasury cash-out estimate via Peer:</span> <strong id="bless-peer-cashout">…</strong> <a href="https://app.peer.xyz" target="_blank" rel="noopener noreferrer" data-i18n="peerCashoutLink">Open Peer ↗</a></p>
+          <div id="bless-peer-msg" role="status" aria-live="polite"></div>
         </section>
       </div>
 

@@ -57,6 +57,17 @@ const AGENT_NAMES = {
 
 export const I18N = {
   en: {
+    peerTitle: 'No USDC yet? Fiat on-ramp via Peer',
+    peerBadge: 'Official sponsor · live quote',
+    peerQuoteLead: 'Live Peer quote for',
+    peerQuoteLoading: 'reading live quote…',
+    peerQuoteUnavailable: 'quote unavailable right now — open Peer for a live rate',
+    peerHow: 'Peer (peer.xyz), the hackathon\'s official payment sponsor, is a peer-to-peer on-ramp: pay Revolut / Wise / PayPal fiat inside Peer\'s own app or mobile app and receive USDC on Base in your own wallet. Then come back and sign the Base USDC blessing above.',
+    peerNote: 'Third party, their terms · link-out only — we never hold or route fiat · Revolut/Wise listed; no Thai baht or PromptPay on Peer yet.',
+    peerBtn: 'Get USDC with Peer ↗',
+    peerCashoutLead: 'Treasury cash-out estimate via Peer:',
+    peerCashoutLoading: 'reading Peer estimate…',
+    peerCashoutLink: 'Open Peer ↗',
     homeLink: '← My Agent Family home',
     title: 'Bless & Hire Agents',
     lede: 'One simple door to bless open-source work or hire an AI agent helper — three calm steps, phone first.',
@@ -130,6 +141,17 @@ export const I18N = {
     footerLicense: 'Code GPL-3.0-or-later · Creative content CC BY-SA 4.0.'
   },
   zh: {
+    peerTitle: '还没有 USDC？通过 Peer 用法币入金',
+    peerBadge: '官方赞助商 · 实时报价',
+    peerQuoteLead: 'Peer 实时报价 ·',
+    peerQuoteLoading: '正在读取实时报价…',
+    peerQuoteUnavailable: '暂时没有报价 — 请打开 Peer 查看实时汇率',
+    peerHow: 'Peer（peer.xyz）是本次黑客松的官方支付赞助商，一个点对点的入金通道：在 Peer 自己的网页或手机 App 内用 Revolut / Wise / PayPal 法币付款，USDC 会到你在 Base 上的自己的钱包。然后回来在上方签署 Base USDC 祝福。',
+    peerNote: '第三方，适用其条款 · 仅跳转链接——我们不持有也不经手法币 · 支持列表含 Revolut/Wise；Peer 目前还不支持泰铢或 PromptPay。',
+    peerBtn: '通过 Peer 获取 USDC ↗',
+    peerCashoutLead: '金库通过 Peer 出金估算：',
+    peerCashoutLoading: '正在读取 Peer 估算…',
+    peerCashoutLink: '打开 Peer ↗',
     homeLink: '← 返回 My Agent Family 首页',
     title: '祝福与雇佣智能体',
     lede: '一个干净简单的入口，祝福开源作品或雇佣 AI 智能体帮手——三个轻松步骤，手机优先。',
@@ -203,6 +225,17 @@ export const I18N = {
     footerLicense: '代码 GPL-3.0-or-later · 创意内容 CC BY-SA 4.0。'
   },
   th: {
+    peerTitle: 'ยังไม่มี USDC? เติมเงินฝากผ่าน Peer',
+    peerBadge: 'ผู้สนับสนุนทางการ · ราคาสด',
+    peerQuoteLead: 'ราคาเสนอสดจาก Peer สำหรับ',
+    peerQuoteLoading: 'กำลังอ่านราคาสด…',
+    peerQuoteUnavailable: 'ยังไม่มีราคาตอนนี้ — เปิด Peer เพื่อดูอัตราสด',
+    peerHow: 'Peer (peer.xyz) ผู้สนับสนุนการชำระเงินทางการของการแฮกกาธอน เป็นช่องทางเติมเงินแบบเพียร์ทูเพียร์: จ่ายผ่าน Revolut / Wise / PayPal ในแอปของ Peer เองหรือแอปมือถือ แล้วรับ USDC บน Base เข้ากระเป๋าของคุณเอง จากนั้นกลับมาลงนามการอวยพร Base USDC ด้านบน',
+    peerNote: 'บุคคลที่สาม ตามข้อกำหนดของเขา · ลิงก์ออกเท่านั้น — เราไม่ถือหรือส่งเงินฝาก · รองรับ Revolut/Wise; Peer ยังไม่มีเงินบาทหรือพร้อมเพย์',
+    peerBtn: 'รับ USDC ผ่าน Peer ↗',
+    peerCashoutLead: 'ประมาณการถอนเงินคลังผ่าน Peer:',
+    peerCashoutLoading: 'กำลังอ่านประมาณการ Peer…',
+    peerCashoutLink: 'เปิด Peer ↗',
     homeLink: '← กลับหน้า My Agent Family',
     title: 'อวยพรและจ้างเอเจนต์',
     lede: 'ประตูเดียวที่เรียบง่ายสำหรับอวยพรผลงานโอเพนซอร์สหรือจ้างผู้ช่วย AI — สามขั้นตอนง่าย ๆ ออกแบบมาเพื่อมือถือก่อน',
@@ -614,7 +647,10 @@ function boot() {
     privyDetail: $('bless-privy-detail'),
     privyInfoBtn: $('privy-info-btn'),
     privyInfoPanel: $('privy-info-panel'),
-    privyReadyNote: $('privy-ready-note')
+    privyReadyNote: $('privy-ready-note'),
+    peerQuote: $('bless-peer-quote'),
+    peerAmount: $('bless-peer-amount'),
+    peerCashout: $('bless-peer-cashout')
   };
 
   let lang = 'en';
@@ -718,6 +754,57 @@ function boot() {
       }
     }
     updateWalletLinks();
+    refreshPeerQuote(info);
+  }
+
+  let peerQuoteSeq = 0;
+  let peerQuoteTimer = null;
+  let peerQuoteLast = '';
+  function refreshPeerQuote(info) {
+    if (!el.peerQuote) return;
+    const valid = Boolean(info && info.ok && Number.isFinite(info.usd) && info.usd >= MIN_USD && info.usd <= MAX_USD);
+    const usd = valid ? info.usd : DEFAULT_USD;
+    if (el.peerAmount) el.peerAmount.textContent = fmtAmount(usd);
+    if (!valid) {
+      peerQuoteLast = '';
+      el.peerQuote.textContent = I18N[lang].peerQuoteUnavailable;
+      return;
+    }
+    const amt = fmtAmount(usd);
+    if (amt === peerQuoteLast) return;
+    peerQuoteLast = amt;
+    const seq = ++peerQuoteSeq;
+    if (peerQuoteTimer) clearTimeout(peerQuoteTimer);
+    peerQuoteTimer = setTimeout(() => {
+      peerQuoteTimer = null;
+      fetch('/api/peer/quote?platform=revolut&currency=USD&amount=' + encodeURIComponent(usd.toFixed(2)), { headers: { accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (seq !== peerQuoteSeq) return;
+          if (data && data.ok && typeof data.display === 'string' && data.display.trim()) {
+            el.peerQuote.textContent = data.display;
+          } else {
+            el.peerQuote.textContent = I18N[lang].peerQuoteUnavailable;
+          }
+        })
+        .catch(() => {
+          if (seq !== peerQuoteSeq) return;
+          el.peerQuote.textContent = I18N[lang].peerQuoteUnavailable;
+        });
+    }, 220);
+  }
+
+  function refreshPeerCashout() {
+    if (!el.peerCashout) return;
+    fetch('/api/peer/cashout?platform=revolut&currency=USD', { headers: { accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.ok && typeof data.display === 'string' && data.display.trim()) el.peerCashout.textContent = data.display;
+        else el.peerCashout.textContent = '—';
+      })
+      .catch(() => {
+        el.peerCashout.textContent = '—';
+      });
   }
 
   function updateWalletLinks() {
@@ -769,6 +856,7 @@ function boot() {
     });
 
     renderBadges();
+    peerQuoteLast = '';
     refreshAmount();
     if (currentView) renderReceiptView(currentView, { skipStore: true });
   }
@@ -1819,6 +1907,7 @@ function boot() {
   }
   setTimeout(renderWallets, 500);
   loadConfig();
+  refreshPeerCashout();
 
   window.addEventListener('pagehide', stopPolling);
 }
