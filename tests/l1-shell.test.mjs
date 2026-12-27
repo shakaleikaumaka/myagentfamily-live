@@ -197,7 +197,7 @@ test('home page: hero, agent-first card, six scene doors, honest REAL/NEXT and m
     'Arweave · mainnet, permanent & locked',
     'Two must agree — verified by independent read-back.',
     'example format — real seal receipts appear on family pages after sealing',
-    'NEXT direction (not built yet): private storage routing and stronger zero-knowledge proofs',
+    'LIVE today: encrypted capsule · private-cloud mirror via our S3 driver (see shakas-family Mirrors) — NEXT (not built yet): self-serve cloud routing and zero-knowledge proofs',
     'Encrypt & save my note file',
     'Decrypt a saved note',
     'REAL: encrypted in your browser, key from your passphrase — you hold the file. NEXT direction: zero-knowledge proofs about notes (not built).',

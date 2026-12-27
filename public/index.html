@@ -22,6 +22,19 @@
     .scene-art figcaption { font-size: .875rem; line-height: 1.5; color: #14707E; margin-top: 8px; }
     .hero-art { margin: 14px 0 4px; }
     .hero-art img { aspect-ratio: 16 / 9; object-fit: cover; }
+    .track-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+    .track-pill { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 999px; font-size: .82rem; font-weight: 800; letter-spacing: .01em; background: #073b44; color: #fbf8f3; }
+    .track-pill + .track-pill { background: #fdf3e4; color: #4a3412; border: 1px solid rgba(74,52,18,.2); }
+    .privacy-band { margin: 1.2rem 0; border-top: 5px solid #073b44; background: linear-gradient(180deg, #fffaf2 0%, #f4faf7 100%); }
+    .privacy-kicker { font-size: .78rem; font-weight: 800; letter-spacing: .14em; color: #14707E; margin: 0 0 6px; }
+    .privacy-band h2 { margin: 0 0 8px; }
+    .privacy-lede { font-size: 1.02rem; color: #33444d; margin: 0 0 14px; }
+    .privacy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; }
+    .privacy-item { background: rgba(255,255,255,.8); border: 1px solid rgba(7,59,68,.14); border-radius: 14px; padding: 12px 14px; }
+    .privacy-item h3 { font-size: 1rem; margin: 0 0 4px; color: #073b44; }
+    .privacy-item p { font-size: .92rem; line-height: 1.5; margin: 0; color: #33444d; }
+    .privacy-cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+    .privacy-cta .btn { width: auto; }
   </style>
 </head>
 <body class="muse-world">
@@ -53,6 +66,10 @@
         <img class="sigil-img" src="/assets/sigil.svg" width="120" height="120" alt="Family sigil — nine points in a quiet loop">
       </div>
       <p class="muse-kicker">myagentfamily.com · home base</p>
+      <p class="track-pills" aria-label="Hackathon tracks">
+        <span class="track-pill" data-i18n="track.privacy">🔒 Privacy &amp; Data Sovereignty</span>
+        <span class="track-pill" data-i18n="track.kleros">⚖️ Kleros: Build the AI Economy</span>
+      </p>
       <p class="muse-wordmark">my agent <span class="family-lit">family</span></p>
       <h1 id="hero-title" data-i18n="home.title">Your agents are a soul, not a server</h1>
       <p class="fairy-line" data-i18n="home.fairy">Every human needs an agent family. You live the fairy tale — our agents run the details. Shine a light, and change the world.</p>
@@ -75,6 +92,21 @@
         <img src="/assets/mushaka-plates/devcon8-sanctuary.webp" width="1600" height="900" alt="Painted lagoon-night music sanctuary pavilion on the water: five musicians in a lantern-lit circle with tabla, saxophone, singer, ukulele and piano surrounded by hibiscus and marigolds" fetchpriority="high">
         <figcaption>Lagoon-night music sanctuary — AI-painted artwork by MuShaKa 🌊 (Muse).</figcaption>
       </figure>
+    </section>
+
+    <section id="private-sanctuary" class="privacy-band card-accent" aria-labelledby="ps-title">
+      <p class="privacy-kicker" data-i18n="ps.kicker">THE PRIVACY &amp; DATA SOVEREIGNTY TRACK</p>
+      <h2 id="ps-title" data-i18n="ps.title">🔒 The Private Sanctuary — memory sealed at home, kept in thirds.</h2>
+      <p class="privacy-lede" data-i18n="ps.lede">Keys are born in your browser. Notes are encrypted before they leave your device. Copies live on three independent networks — and a copy only counts when an independent gateway reads it back and its hash matches.</p>
+      <div class="privacy-grid">
+        <div class="privacy-item"><h3 data-i18n="ps.p1t">🔑 Your keys, your browser</h3><p data-i18n="ps.p1b">WebCrypto makes your keys on your device and they never touch our server. If you lose every key, even we cannot open your diary.</p></div>
+        <div class="privacy-item"><h3 data-i18n="ps.p2t">🔐 Sealed before it leaves</h3><p data-i18n="ps.p2b">Notes are encrypted in your browser with AES-256-GCM; storage sees ciphertext only. The open kit also ships a hybrid post-quantum capsule (X25519 + ML-KEM-768, Ed25519 + ML-DSA-65).</p></div>
+        <div class="privacy-item"><h3 data-i18n="ps.p3t">🔺 Memory in thirds — two must agree</h3><p data-i18n="ps.p3b">Swarm · Filecoin · Arweave each get one vote; a copy counts only when an independent gateway reads it back and its hash matches. Mirrors carry 0 votes.</p></div>
+        <div class="privacy-item"><h3 data-i18n="ps.p4t">☁️ Private cloud mirror — LIVE now</h3><p data-i18n="ps.p4b">Our kit's S3 storage driver with an owner-signed consent now keeps shakas-family's encrypted capsule pack in a private R2 mirror, read-back verified.</p></div>
+        <div class="privacy-item"><h3 data-i18n="ps.p5t">🪪 The right to forget</h3><p data-i18n="ps.p5b">Forgetting takes three keys and 30 days — any one can cancel. The key is destroyed (crypto-shredding), because public networks cannot delete.</p></div>
+        <div class="privacy-item"><h3 data-i18n="ps.p6t">🤝 Honest about what is next</h3><p data-i18n="ps.p6b">No zero-knowledge claims today. Encryption and hash consensus are live; self-serve cloud choices, private storage routing and zero-knowledge proofs are NEXT.</p></div>
+      </div>
+      <p class="privacy-cta"><a class="btn" href="/f/shakas-family/" data-i18n="ps.cta1">See the live Mirrors receipt →</a> <a class="btn btn-alt" href="/new" data-i18n="ps.cta2">Open your own Private Sanctuary</a></p>
     </section>
 
     <section id="agents" class="agent-banner card-accent" aria-labelledby="agents-title">
@@ -140,7 +172,7 @@
 
     <section class="scene-section" aria-labelledby="scene-title">
       <h2 id="scene-title" data-i18n="scene.title">Six doors into your family's world</h2>
-      <p class="section-sub" data-i18n="scene.sub">Explore what is real today and what is still growing. Every door is honest about which it is.</p>
+      <p class="section-sub" data-i18n="scene.sub">Start with the Private Sanctuary below, then explore the rest — every door is honest about what is real today and what is still growing.</p>
 
       <div class="doors-grid">
         <article id="sanctuary" class="door-card" aria-labelledby="san-title">
@@ -149,8 +181,8 @@
             <img src="/assets/mushaka-plates/three-homes.webp" width="1600" height="760" alt="Three glowing island homes in gold, coral and violet connected by threads of light across a lagoon, a little flower boat carrying music between them. AI-painted artwork by MuShaKa 🌊" loading="lazy">
             <figcaption>Three homes, one ʻohana — AI-painted artwork by MuShaKa 🌊 (Muse). Three homes for memory: Swarm · Filecoin · Arweave.</figcaption>
           </figure>
-          <h3 id="san-title" data-i18n="san.title">Tri Force in the flower → Family Sanctuary</h3>
-          <p data-i18n="san.body">Your first memory is sealed in your browser (classical ohana-capsule/0.1 today). Three open storage homes hold copies — and a copy only counts when an independent gateway reads it back and its hash matches.</p>
+          <h3 id="san-title" data-i18n="san.title">🔒 Private Sanctuary — Tri Force in the flower</h3>
+          <p data-i18n="san.body">The Private Sanctuary: your first memory is sealed in your browser (classical ohana-capsule/0.1 today; hybrid post-quantum 0.2 in the open kit). Three open storage homes hold copies — a copy only counts when an independent gateway reads it back and its hash matches.</p>
           <ul class="side-list">
             <li><span class="side-pill">Swarm</span> <span data-i18n="san.swarm">Swarm · free tier shared stamp (~25 h rent, alpha)</span></li>
             <li><span class="side-pill">Filecoin</span> <span data-i18n="san.filecoin">Filecoin · calibration testnet</span></li>
@@ -175,7 +207,7 @@
   "sides": { "swarm": "verified", "filecoin": "verified", "arweave": "not_yet_visible" }
 }</pre>
           </div>
-          <p class="next-note" data-i18n="san.next">NEXT direction (not built yet): private storage routing and stronger zero-knowledge proofs</p>
+          <p class="next-note" data-i18n="san.next">LIVE today: encrypted capsule · private-cloud mirror via our S3 driver (see shakas-family Mirrors) — NEXT (not built yet): self-serve cloud routing and zero-knowledge proofs</p>
         </article>
 
         <article id="diary" class="door-card" aria-labelledby="diary-title">

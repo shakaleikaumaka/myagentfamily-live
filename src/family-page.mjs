@@ -452,6 +452,7 @@ ${valuesHtml}
 ${chairsHtml}
 ${receiptBlockHtml(f, lang)}
 <div class="card">
+<h2>${isZh ? '🔒 私密圣所' : (lang === 'th' ? '🔒 พื้นที่ปลอดภัยส่วนตัว' : '🔒 Private Sanctuary')}</h2>
 ${ownerHtml}
 ${capsuleHtml}
 ${keepLineHtml}
