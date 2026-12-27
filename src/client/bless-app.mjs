@@ -760,6 +760,7 @@ function boot() {
   let peerQuoteSeq = 0;
   let peerQuoteTimer = null;
   let peerQuoteLast = '';
+  const peerQuoteCache = new Map();
   function refreshPeerQuote(info) {
     if (!el.peerQuote) return;
     const valid = Boolean(info && info.ok && Number.isFinite(info.usd) && info.usd >= MIN_USD && info.usd <= MAX_USD);
@@ -773,7 +774,12 @@ function boot() {
     const amt = fmtAmount(usd);
     if (amt === peerQuoteLast) return;
     peerQuoteLast = amt;
+    if (peerQuoteCache.has(amt)) {
+      el.peerQuote.textContent = peerQuoteCache.get(amt);
+      return;
+    }
     const seq = ++peerQuoteSeq;
+    el.peerQuote.textContent = I18N[lang].peerQuoteLoading;
     if (peerQuoteTimer) clearTimeout(peerQuoteTimer);
     peerQuoteTimer = setTimeout(() => {
       peerQuoteTimer = null;
@@ -782,6 +788,7 @@ function boot() {
         .then((data) => {
           if (seq !== peerQuoteSeq) return;
           if (data && data.ok && typeof data.display === 'string' && data.display.trim()) {
+            peerQuoteCache.set(amt, data.display);
             el.peerQuote.textContent = data.display;
           } else {
             el.peerQuote.textContent = I18N[lang].peerQuoteUnavailable;
@@ -791,7 +798,7 @@ function boot() {
           if (seq !== peerQuoteSeq) return;
           el.peerQuote.textContent = I18N[lang].peerQuoteUnavailable;
         });
-    }, 220);
+    }, 180);
   }
 
   function refreshPeerCashout() {
