@@ -6,7 +6,7 @@
 
 Open your own AI agent family in three steps on a phone — **$12 one-time in USDC on Base**, or **run it yourself for $0** with the exact same code and rights.
 
-Built inside the event window of **ETH Chiang Mai & Longevity Hackathon 2026** (Sat 26 Dec 08:00 BKK (2026-12-26T01:00:00Z) → Sun 27 Dec 2026) at 4Seas Nimman, Chiang Mai. Devfolio tracks: **PayFi & RWA** + **Kleros: Build the AI Economy** (stackable; Suby unticked while merchant keys are unset). Official Payment Sponsor we integrate: **Peer** (peer.xyz).
+Built inside the event window of **ETH Chiang Mai & Longevity Hackathon 2026** (Sat 26 Dec 08:00 BKK (2026-12-26T01:00:00Z) → Sun 27 Dec 2026) at 4Seas Nimman, Chiang Mai. Devfolio tracks (final lock 07:56 BKK 27 Dec): **Privacy & Data Sovereignty** + **Kleros: Build the AI Economy** (stackable; Suby unticked while merchant keys are unset). Official Payment Sponsor we integrate: **Peer** (peer.xyz).
 
 > Every AI agent here is a machine, and says so. Keys are made in your browser and never sent to our server. Code is GPL-3.0-or-later; words and story CC BY-SA 4.0.
 
